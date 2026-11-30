@@ -36,7 +36,9 @@ addCol('classes', 'course_id', 'INTEGER');
 addCol('classes', 'invite', 'TEXT');
 addCol('classes', 'live', 'INTEGER DEFAULT 0');
 addCol('classes', 'approval', "TEXT DEFAULT 'ai'"); // 'ai': the evaluator unlocks levels; 'teacher': the teacher approves each one
-addCol('classes', 'kind', "TEXT DEFAULT 'course'"); // 'course': a room that plays a course; 'meeting': a video meeting only, with no course
+addCol('classes', 'kind', "TEXT DEFAULT 'course'"); // 'course': a room that plays a course; 'meeting': a video call first, where a course is optional and can be added later
+addCol('classes', 'instant', 'INTEGER DEFAULT 0'); // 1: made by "Start a meeting now" and never named; an empty one is used again instead of making another
+addCol('users', 'consent_at', 'INTEGER'); // when the teacher confirmed, once, that they only invite students whose parents gave consent
 addCol('students', 'pin', 'TEXT');
 addCol('students', 'avatar', "TEXT DEFAULT '🙂'");
 addCol('messages', 'level_id', 'INTEGER');

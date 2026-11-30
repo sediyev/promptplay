@@ -400,6 +400,88 @@ test('video meeting room: no course needed, the call opens with the session and 
   T.close(); for (const x of S) x.close(); page.close();
 });
 
+test('start a meeting now: one request, consent asked once, and a course can join or leave the meeting while it runs', async () => {
+  await call('adm', 'POST', '/api/admin/teachers', { name: 'Nigar', email: 'n@x.com', password: 'secret5' });
+  await call('tn', 'POST', '/api/login', { email: 'n@x.com', password: 'secret5' });
+  assert.equal((await call('tn', 'GET', '/api/me')).data.consent_at, null);
+
+  // one request makes the room, opens it and its call; parental consent is confirmed the first time only
+  const now = { kind: 'meeting', instant: true, start: true, name: 'Meeting with Nigar' };
+  assert.equal((await call('tn', 'POST', '/api/classes', now)).data.error, 'consent', 'the first room needs the confirmation');
+  const first = (await call('tn', 'POST', '/api/classes', { ...now, consent: true })).data;
+  assert.ok(first.id && first.invite, 'the answer carries the link to share');
+  assert.ok((await call('tn', 'GET', '/api/me')).data.consent_at > 0, 'remembered for this teacher');
+  let room = (await call('tn', 'GET', '/api/classes/' + first.id)).data;
+  assert.deepEqual([room.kind, room.live, room.call.open, room.call.max, room.course_id], ['meeting', 1, true, 8, null]);
+  const list = (await call('tn', 'GET', '/api/classes')).data;
+  assert.deepEqual([list[0].invite, list[0].live], [first.invite, 1], 'the list of rooms has each link, to copy it in one click');
+
+  // pressed again before anyone came: the same room and link, not one more empty room
+  assert.equal((await call('tn', 'POST', '/api/classes', now)).data.id, first.id, 'no consent needed any more, and no second room');
+  assert.equal((await call('tn', 'POST', '/api/classes', { ...now, consent: false })).data.error, 'consent', 'an explicit "no" is always refused');
+  assert.equal((await call('tn', 'GET', '/api/classes')).data.length, 1);
+
+  // a student comes in with the link and a nickname
+  assert.equal((await call('n1', 'POST', '/api/join', { invite: first.invite, nickname: 'Kamran' })).status, 200);
+  let me = (await call('n1', 'GET', '/api/student/me')).data;
+  assert.deepEqual([me.kind, me.has_course, me.levels, me.call.open], ['meeting', false, [], true]);
+  // once somebody has been in a meeting it is a room of its own: "now" makes the next one
+  const second = (await call('tn', 'POST', '/api/classes', now)).data;
+  assert.notEqual(second.id, first.id);
+
+  // a name of its own
+  assert.equal((await call('tn', 'PATCH', '/api/classes/' + first.id, { name: '  ' })).data.error, 'name');
+  await call('tn', 'PATCH', '/api/classes/' + first.id, { name: 'Tuesday group' });
+  assert.equal((await call('x', 'GET', '/api/invite/' + first.invite)).data.name, 'Tuesday group');
+
+  // the teacher brings a course into the running meeting: students get the level map, the call goes on
+  const page = stream('n1', '/api/student/events'); await page.ready;
+  const course = (await call('tn', 'POST', '/api/courses', { title: 'Mini', levels: [{ title: 'Hero', task: 'Invent a hero' }] })).data.id;
+  assert.equal((await call('tn', 'PATCH', '/api/classes/' + first.id, { course_id: 99999 })).data.error, 'course');
+  assert.equal((await call('tn', 'PATCH', '/api/classes/' + first.id, { course_id: course })).status, 200);
+  await page.next('state');
+  me = (await call('n1', 'GET', '/api/student/me')).data;
+  assert.deepEqual([me.kind, me.has_course, me.course, me.levels.length, me.call.open, me.call.max], ['meeting', true, 'Mini', 1, true, 8]);
+  assert.equal((await call('n1', 'GET', '/api/student/levels/' + me.levels[0].id)).status, 200, 'the level opens');
+  // straight from the library, without a visit to it
+  assert.equal((await call('tn', 'PATCH', '/api/classes/' + first.id, { library: 'no-such-course' })).status, 404);
+  assert.equal((await call('tn', 'PATCH', '/api/classes/' + first.id, { library: 'trial-class', lang: 'en' })).status, 200);
+  me = (await call('n1', 'GET', '/api/student/me')).data;
+  assert.deepEqual([me.course, me.levels.length], ['Trial Class: Make Your First Game with AI', 4]);
+  room = (await call('tn', 'GET', '/api/classes/' + first.id)).data;
+  assert.deepEqual([room.kind, room.course.title, room.levels.length, room.call.open, room.live], ['meeting', me.course, 4, true, 1]);
+  // and takes it away again: back to a plain video meeting
+  assert.equal((await call('tn', 'PATCH', '/api/classes/' + first.id, { course_id: null })).status, 200);
+  me = (await call('n1', 'GET', '/api/student/me')).data;
+  assert.deepEqual([me.has_course, me.levels, me.call.open], [false, [], true]);
+  page.close();
+
+  // a room made for a course keeps its course
+  const classic = (await call('tn', 'POST', '/api/classes', { name: 'Classic', course_id: course })).data;
+  assert.ok(classic.id && classic.invite, 'no consent box after the first room');
+  assert.equal((await call('tn', 'PATCH', '/api/classes/' + classic.id, { course_id: null })).data.error, 'kind');
+  // starting it with the room in one request works for a course room too, and opens no call by itself
+  const started = (await call('tn', 'POST', '/api/classes', { name: 'Started', course_id: course, start: true })).data;
+  room = (await call('tn', 'GET', '/api/classes/' + started.id)).data;
+  assert.deepEqual([room.live, room.call.open], [1, false]);
+
+  // deleting: not while live, not with student work in it; an unused room goes, with its link
+  assert.equal((await call('tn', 'DELETE', '/api/classes/' + second.id)).data.error, 'room_live');
+  await call('tn', 'PATCH', '/api/classes/' + second.id, { live: false });
+  assert.equal((await call('tn', 'DELETE', '/api/classes/' + second.id)).status, 200);
+  assert.equal((await call('tn', 'GET', '/api/classes/' + second.id)).status, 404);
+  assert.equal((await call('x', 'GET', '/api/invite/' + second.invite)).status, 404);
+  assert.equal((await call('n2', 'POST', '/api/join', { invite: started.invite, nickname: 'Lala' })).status, 200);
+  const lv = (await call('n2', 'GET', '/api/student/me')).data.levels[0].id;
+  assert.equal((await call('n2', 'POST', '/api/chat', { text: 'justtalk', level_id: lv })).status, 200);
+  await call('tn', 'PATCH', '/api/classes/' + started.id, { live: false });
+  assert.equal((await call('tn', 'DELETE', '/api/classes/' + started.id)).data.error, 'has_work', 'chats are never deleted this way');
+  assert.equal((await call('tv', 'DELETE', '/api/classes/' + first.id)).status, 404, "another teacher's room");
+  await call('tn', 'PATCH', '/api/classes/' + first.id, { live: false });
+  assert.equal((await call('tn', 'DELETE', '/api/classes/' + first.id)).status, 200, 'students who never wrote anything go with the room');
+  assert.equal((await call('n1', 'GET', '/api/student/me')).status, 401);
+});
+
 test('tutor replies: old games are not sent again, cut-off and declined replies are handled', async () => {
   await call('th', 'POST', '/api/login', { email: 'z@x.com', password: 'secret4' });
   const course = (await call('th', 'POST', '/api/courses', { title: 'One game', levels: [{ title: 'Tap', task: 'Make a tap game', output: 'game' }] })).data.id;

@@ -1,0 +1,30 @@
+/* Teacher pages only (teacher.html), on top of style.css: kept out of style.css so the public home page stays light. */
+/* teacher home: start a meeting first, then the rooms, courses last */
+.home { max-width:1120px; margin:0 auto; padding:14px 20px 40px; display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+.startcard { display:grid; grid-template-columns:1fr auto; gap:.5rem 1.4rem; align-items:center; padding:1.4rem;
+  background:linear-gradient(135deg,var(--brand-soft),var(--card) 70%); border-color:color-mix(in srgb,var(--brand) 35%,var(--line)); }
+.startcard h1 { font-size:1.6rem; margin:0 0 .15em; } .startcard p { margin:0; }
+.startbtn { font-size:1.2rem; padding:.9em 1.5em; border-radius:16px; white-space:nowrap; }
+.startcard .consentline, .startcard .err { grid-column:1 / -1; } .startcard .err { margin:0; } .startcard .err:empty { display:none; }
+.consentline { display:flex; gap:.5rem; align-items:flex-start; margin:.3rem 0 0; color:inherit; font-weight:500; font-size:.9rem; } .consentline input { margin-top:.3rem; }
+.homecols { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:14px; align-items:start; }
+.roomrow { display:flex; gap:.5rem; align-items:center; padding:.5rem .55rem .5rem .9rem; border:1px solid var(--line); border-radius:12px; margin-bottom:8px; }
+.roomrow:hover { border-color:var(--brand); } .roomrow.live { border-color:color-mix(in srgb,var(--bad) 55%,var(--line)); }
+.rr-main { flex:1; min-width:0; display:flex; flex-direction:column; color:var(--ink); } .rr-main:hover { text-decoration:none; }
+.rr-main > * { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.roomrow button { padding:.45em .9em; white-space:nowrap; } .roomrow a.pill { padding:.45em .9em; white-space:nowrap; }
+button.icon { padding:.3em .55em; line-height:1.3; } button.mini { padding:.1em .65em; font-size:.8rem; box-shadow:none; }
+.newroom { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.9rem; padding-top:.9rem; border-top:1px solid var(--line); }
+.newroom input { flex:2 1 12rem; width:auto; min-width:0; } .newroom select { flex:1 1 9rem; width:9rem; min-width:0; } .newroom + .err:empty { display:none; }
+.classlink { gap:.5rem; } .classlink .pill { white-space:nowrap; } .classlink > .row { flex-wrap:wrap; justify-content:flex-end; }
+@media (max-width:900px) { .homecols, .startcard { grid-template-columns:minmax(0,1fr); } .startbtn { width:100%; } }
+@media (max-width:600px) { .home { padding-inline:12px; } .newroom input { flex-basis:100%; } .startbtn { white-space:normal; } }
+/* room header: the link to send, with the ways to send it right next to it */
+.sharebar { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; padding:.55rem .7rem; border:1px solid var(--line); border-radius:12px; background:var(--bg); }
+.sharebar.lonely { background:var(--brand-soft); border-color:var(--brand); }
+.sharebar .linkbox { flex:1; width:auto; min-width:12rem; } .sharebar button, .sharebar .btnlink { padding:.45em .9em; font-size:.95rem; }
+.codesm { letter-spacing:.15em; color:var(--link); font-size:1.05rem; }
+.roomtop h2 button.icon { font-size:.8rem; vertical-align:middle; }
+.pickbox { overflow:auto; max-height:70vh; display:flex; flex-direction:column; gap:6px; } .pickbox h3 { margin:.6rem 0 0; }
+.pick { display:flex; flex-direction:column; align-items:flex-start; width:100%; text-align:left; } .pick[aria-current] { border-color:var(--brand); background:var(--brand-soft); }
+@media (max-width:600px) { .settings > div { position:fixed; left:12px; right:12px; top:auto; width:auto; } } /* the gear can sit anywhere in a wrapped header */

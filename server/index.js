@@ -75,7 +75,7 @@ function startSession(res, kind, ref) {
 }
 function auth(req, _res, next) {
   const u = one("SELECT * FROM sessions WHERE token=? AND kind='user'", cookie(req, COOKIE.user) || '');
-  if (u) req.user = one('SELECT id,email,name,role FROM users WHERE id=?', u.ref);
+  if (u) req.user = one('SELECT id,email,name,role,consent_at FROM users WHERE id=?', u.ref);
   const s = one("SELECT * FROM sessions WHERE token=? AND kind='student'", cookie(req, COOKIE.student) || '');
   if (s) req.student = one('SELECT * FROM students WHERE id=?', s.ref);
   next();
@@ -220,10 +220,10 @@ app.post('/api/library/:id/copy', needTeacher, visibleLibraryCourse, (req, res) 
   res.json({ id: libraryCopy(req.user.id, req.lib, courseLang(req.body?.lang), true) }));
 // "Open a room": the whole path in one request.
 app.post('/api/library/:id/room', needTeacher, visibleLibraryCourse, (req, res) => {
-  const f = roomFields(req.body);
+  const f = roomFields(req.body, req.user);
   if (f.error) return fail(res, 400, f.error);
   const courseId = libraryCopy(req.user.id, req.lib, courseLang(req.body.lang), false);
-  res.json({ id: insertRoom(req.user.id, f, courseId), course_id: courseId });
+  res.json({ id: insertRoom(req.user, f, courseId), course_id: courseId });
 });
 
 // ---------- level progress ----------
@@ -261,26 +261,46 @@ app.get('/api/me', (req, res) => (req.user ? res.json(req.user) : fail(res, 401,
 // ---------- teacher: rooms ----------
 const APPROVAL = ['ai', 'teacher'];
 // Room settings shared by "new room" and "open a room from the library"; checked before anything is created.
-function roomFields(body) {
+// Parental consent is confirmed once per teacher ("I only invite students whose parents agreed"), not once per room: after
+// that a request may leave `consent` out. An explicit `consent: false` is always refused.
+function roomFields(body, user) {
   const { name, consent, daily_limit, approval } = body || {};
   if (!String(name || '').trim()) return { error: 'name' };
-  if (consent !== true) return { error: 'consent' };
+  if (consent !== true && !(consent === undefined && user.consent_at)) return { error: 'consent' };
   return { name: String(name).trim().slice(0, 60), daily_limit: Math.max(1, +daily_limit || 30), approval: APPROVAL.includes(approval) ? approval : 'ai' };
 }
-// A room either plays a course (kind 'course') or is a video meeting only (kind 'meeting': no course, levels or AI chat).
-const insertRoom = (teacherId, f, courseId, kind = 'course') => +run('INSERT INTO classes(teacher_id,name,code,consent_at,daily_limit,course_id,invite,approval,kind,live,created) VALUES(?,?,?,?,?,?,?,?,?,0,?)',
-  teacherId, f.name, newClassCode(), now(), f.daily_limit, courseId, newInvite(), f.approval, kind, now()).lastInsertRowid;
+// A room either plays a course from the start (kind 'course') or is a video call first (kind 'meeting'): it needs nothing
+// prepared, its call opens with the session, and a course can be added, changed or taken away while it runs.
+function insertRoom(user, f, courseId, kind = 'course', instant = 0) {
+  if (!user.consent_at) run('UPDATE users SET consent_at=? WHERE id=?', (user.consent_at = now()), user.id);
+  return +run('INSERT INTO classes(teacher_id,name,code,consent_at,daily_limit,course_id,invite,approval,kind,instant,live,created) VALUES(?,?,?,?,?,?,?,?,?,?,0,?)',
+    user.id, f.name, newClassCode(), now(), f.daily_limit, courseId, newInvite(), f.approval, kind, instant, now()).lastInsertRowid;
+}
 const isMeeting = (room) => room?.kind === 'meeting';
+function goLive(room) {
+  run('UPDATE classes SET live=1 WHERE id=?', room.id);
+  if (isMeeting(room)) openCall(room.id); // a meeting is its call
+}
 app.post('/api/classes', needTeacher, (req, res) => {
-  const f = roomFields(req.body);
+  const f = roomFields(req.body, req.user), b = req.body || {};
   if (f.error) return fail(res, 400, f.error);
-  if (req.body.kind === 'meeting') return res.json({ id: insertRoom(req.user.id, f, null, 'meeting') }); // "like Zoom": nothing to prepare
-  if (!one('SELECT 1 FROM courses WHERE id=? AND teacher_id=?', +req.body.course_id, req.user.id)) return fail(res, 400, 'course');
-  res.json({ id: insertRoom(req.user.id, f, +req.body.course_id) });
+  let room;
+  if (b.kind === 'meeting') { // "like Zoom": nothing to prepare
+    // "Start a meeting now" (instant) uses the teacher's empty, unnamed meeting again if there is one, so pressing it
+    // twice, or starting and leaving before anyone came, does not fill "My rooms" with rooms nobody was ever in.
+    room = b.instant ? one(`SELECT * FROM classes c WHERE teacher_id=? AND instant=1 AND kind='meeting' AND course_id IS NULL
+      AND NOT EXISTS (SELECT 1 FROM students s WHERE s.class_id=c.id) ORDER BY id DESC`, req.user.id) : null;
+    room ||= one('SELECT * FROM classes WHERE id=?', insertRoom(req.user, f, null, 'meeting', b.instant ? 1 : 0));
+  } else {
+    if (!one('SELECT 1 FROM courses WHERE id=? AND teacher_id=?', +b.course_id, req.user.id)) return fail(res, 400, 'course');
+    room = one('SELECT * FROM classes WHERE id=?', insertRoom(req.user, f, +b.course_id));
+  }
+  if (b.start === true) goLive(room); // one request from "nothing" to a live room with its link
+  res.json({ id: room.id, invite: room.invite });
 });
 app.get('/api/classes', needTeacher, (req, res) =>
-  res.json(all(`SELECT c.id,c.name,c.code,c.paused,c.live,c.kind,co.title course,(SELECT COUNT(*) FROM students s WHERE s.class_id=c.id) students
-    FROM classes c LEFT JOIN courses co ON co.id=c.course_id WHERE c.teacher_id=? ORDER BY c.id DESC`, req.user.id)));
+  res.json(all(`SELECT c.id,c.name,c.code,c.invite,c.paused,c.live,c.kind,c.created,co.title course,(SELECT COUNT(*) FROM students s WHERE s.class_id=c.id) students
+    FROM classes c LEFT JOIN courses co ON co.id=c.course_id WHERE c.teacher_id=? ORDER BY c.live DESC, c.id DESC`, req.user.id)));
 
 app.get('/api/classes/:id', needTeacher, ownClass, (req, res) => {
   const levels = courseLevels(req.cls.course_id), course = one('SELECT id,title FROM courses WHERE id=?', req.cls.course_id);
@@ -298,14 +318,46 @@ app.get('/api/classes/:id', needTeacher, ownClass, (req, res) => {
   res.json({ ...req.cls, course, levels, students, pending, next: nextAdventures(source), teacherOnline: !!teacherConns.get(req.cls.id), call: callSummary(req.cls.id) });
 });
 app.patch('/api/classes/:id', needTeacher, ownClass, (req, res) => {
-  const { paused, daily_limit, live, approval, regen_invite } = req.body;
+  const { paused, daily_limit, live, approval, regen_invite, name, course_id, library } = req.body;
+  if (name !== undefined) { // a meeting with a name of its own is a room to keep
+    if (!str(name, 60)) return fail(res, 400, 'name');
+    run('UPDATE classes SET name=?, instant=0 WHERE id=?', str(name, 60), req.cls.id);
+  }
+  // A meeting does not belong to one course: the teacher can bring one in (their own, or straight from the library), swap it
+  // or take it away again, also while everyone is in the call. Progress is kept per level, so nothing is lost by switching.
+  if (course_id !== undefined || library !== undefined) {
+    if (!isMeeting(req.cls)) return fail(res, 400, 'kind');
+    let cid = null;
+    if (library) {
+      const c = libraryFor(req.user, String(library)).course;
+      if (!c) return fail(res, 404, 'not_found');
+      cid = libraryCopy(req.user.id, c, courseLang(req.body.lang), false);
+    } else if (course_id !== null) {
+      cid = one('SELECT id FROM courses WHERE id=? AND teacher_id=?', +course_id, req.user.id)?.id;
+      if (!cid) return fail(res, 400, 'course');
+    }
+    run('UPDATE classes SET course_id=?, instant=0 WHERE id=?', cid, req.cls.id);
+    publish(`t:${req.cls.id}`, { type: 'room' });
+  }
   if (paused !== undefined) run('UPDATE classes SET paused=? WHERE id=?', paused ? 1 : 0, req.cls.id);
   if (daily_limit !== undefined) run('UPDATE classes SET daily_limit=? WHERE id=?', Math.max(1, +daily_limit || 30), req.cls.id);
   if (APPROVAL.includes(approval)) run('UPDATE classes SET approval=? WHERE id=?', approval, req.cls.id);
   if (regen_invite) run('UPDATE classes SET invite=? WHERE id=?', newInvite(), req.cls.id);
-  if (live === true) { run('UPDATE classes SET live=1 WHERE id=?', req.cls.id); if (isMeeting(req.cls)) openCall(req.cls.id); } // a meeting is its call
+  if (live === true) goLive(req.cls);
   if (live === false && req.cls.live) closeRoom(req.cls.id);
   publish(`s:${req.cls.id}`, { type: 'state' });
+  res.json({ ok: true });
+});
+// A room can be removed while it is closed and holds no student work (chats, games, creations): an unused meeting, mostly.
+app.delete('/api/classes/:id', needTeacher, ownClass, (req, res) => {
+  const id = req.cls.id;
+  if (req.cls.live) return fail(res, 409, 'room_live');
+  if (one('SELECT 1 FROM messages WHERE class_id=?', id) || one('SELECT 1 FROM games WHERE class_id=?', id)) return fail(res, 409, 'has_work');
+  run("DELETE FROM sessions WHERE kind='student' AND ref IN (SELECT id FROM students WHERE class_id=?)", id);
+  run('DELETE FROM progress WHERE student_id IN (SELECT id FROM students WHERE class_id=?)', id);
+  run('DELETE FROM students WHERE class_id=?', id);
+  run('DELETE FROM classes WHERE id=?', id);
+  clearTimeout(graceTimers.get(id)); graceTimers.delete(id);
   res.json({ ok: true });
 });
 const joinUrl = (req, invite) => `${process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`}/join/${invite}`;
@@ -434,7 +486,7 @@ function studentPage(stu, room) {
   const levels = levelMap(stu, room.course_id).map(({ id, position, title, emoji, output, status, stars }) => ({ id, position, title, emoji, output, status, stars }));
   const course = one('SELECT title,library_slug FROM courses WHERE id=?', room.course_id);
   const finished = levels.length > 0 && levels.every((l) => l.status === 'done');
-  return { nickname: stu.nickname, avatar: stu.avatar, room: room.name, kind: room.kind, course: course?.title, approval: room.approval, levels,
+  return { nickname: stu.nickname, avatar: stu.avatar, room: room.name, kind: room.kind, has_course: !!room.course_id, course: course?.title, approval: room.approval, levels,
     next: finished ? nextAdventures(course?.library_slug) : [], call: studentCall(room.id), ...studentState(stu, room) };
 }
 function studentLevel(stu, room, levelId) {

@@ -35,7 +35,7 @@
 <script type="module">
 import { md } from '/md.js';
 import { api, t, getLang, applyI18n, toggleLang, esc, $, onEvents, extractGame, gameFrame, creationCard, stars, toast, langHtml } from '/common.js';
-import { joinCall, inCall } from '/call.js';
+import { joinCall, inCall, currentCall } from '/call.js';
 applyI18n(); $('#lang').innerHTML = langHtml(); $('#lang').onclick = toggleLang;
 let me, level = null, current = null, busy = false;
 // "Student view": the teacher opens this page with ?student=<id> to see what the student sees, read-only.
@@ -72,8 +72,8 @@ function showOutput(content, kind = level?.output) {
 const tag = (kind) => (kind === 'creation' ? 'creation' : 'html');
 
 function renderState() {
-  $('#me').textContent = `${me.avatar} ${me.nickname}`; $('#course').textContent = `${me.room} · ${meeting() ? t('mt_label') : me.course || ''}`;
-  $('#left').hidden = meeting(); if (meeting() && !viewId) $('#seen').textContent = t('seenMeet');
+  $('#me').textContent = `${me.avatar} ${me.nickname}`; $('#course').textContent = `${me.room} · ${me.course || t('mt_label')}`;
+  $('#left').hidden = stage(); if (!viewId) $('#seen').textContent = t(stage() ? 'seenMeet' : 'seen');
   const left = Math.max(0, me.limit - me.used); // phones show "💬 28", the full sentence stays in the tooltip
   $('#left').innerHTML = `<span aria-hidden="true">💬</span> ${left} <span class="wide-t">${esc(t('left'))}</span>`; $('#left').title = `${left} ${t('left')}`;
   const msg = me.classPaused ? 'paused' : me.paused ? 'pausedYou' : left <= 0 ? 'limit' : me.budget ? 'budget' : null;
@@ -85,33 +85,53 @@ function renderState() {
   if (lv) $('#lvStars').textContent = lv.status === 'done' ? stars(lv.stars) : '';
   renderCall();
 }
-// The teacher's video call: a banner to join while it is open; the call itself is a panel over the page (call.js).
-const meeting = () => me?.kind === 'meeting'; // a video meeting room: no course, the call is the page
-function renderCall() {
-  if (meeting()) return renderMeet();
-  const c = me?.call, show = !viewId && c?.open && !inCall();
-  $('#callBanner').hidden = !show; if (!show) return;
-  $('#callBanner').innerHTML = `📹 ${t('call_banner')} ` + (c.full ? `<b>${t('call_full')}</b>` : `<button id="joinCall">${t('call_join')}</button> <span>${c.count}/${c.max}</span>`);
-  if ($('#joinCall')) $('#joinCall').onclick = async () => {
-    $('#joinCall').disabled = true;
-    await joinCall({ events: '/api/student/call/events', me: { name: me.nickname, avatar: me.avatar }, mic: false, cam: false, onLeave: renderCall });
-    renderCall();
-  };
+// The teacher's video call (call.js). In a meeting (a room that is a video call first) everyone who comes in is in the call,
+// like in a video call app: no second button to find. With no course the call is the page itself (the "stage"); once the
+// teacher brings a course in, the level map takes the page and the call floats over it. In a course room the call is the
+// teacher's choice, so there a banner offers it.
+const callFirst = () => me?.kind === 'meeting';
+const stage = () => callFirst() && !me.has_course;
+let entering = false, leftCall = false; // leftCall: they left (or were taken out), so only their own press brings them back
+async function enterCall() {
+  if (entering || inCall()) return;
+  entering = true; leftCall = false; $('#callBanner').hidden = true;
+  const mount = stage() ? $('#meet') : null; mount?.replaceChildren();
+  const c = await joinCall({ events: '/api/student/call/events', me: { name: me.nickname, avatar: me.avatar }, mic: false, cam: false, mount, compact: callFirst(),
+    onLeave: () => { leftCall = true; renderCall(); } });
+  entering = false; if (!c) leftCall = true; // this browser cannot make video calls
+  renderCall();
 }
-// Meeting room: wait for the teacher, then one button into the call, which then fills the page.
+function renderCall() {
+  const c = me?.call, can = !viewId && c?.open && !inCall() && !entering;
+  if (can && callFirst() && !leftCall && !c.full) return enterCall();
+  if (stage()) return renderMeet();
+  $('#callBanner').hidden = !can; if (!can) return;
+  $('#callBanner').innerHTML = `📹 ${t('call_banner')} ` + (c.full ? `<b>${t('call_full')}</b>` : `<button id="joinCall">${t('call_join')}</button> <span>${c.count}/${c.max}</span>`);
+  if ($('#joinCall')) $('#joinCall').onclick = enterCall;
+}
+// Meeting with no course: the call fills the page. Before it opens, or after leaving it, the page says what to do.
 function renderMeet() {
   $('#callBanner').hidden = true;
-  if (inCall() || viewId) return;
+  if (inCall() || entering || viewId) return;
   const c = me.call, can = c?.open && !c.full;
   $('#meet').innerHTML = `<div class="meetwait"><div class="bigicon" aria-hidden="true">📹</div><h2>${esc(me.room)}</h2>
     <p>${t(can ? 'mt_ready' : c?.open ? 'call_full' : 'mt_wait')}</p>${can ? `<button id="meetGo">${t('call_join')} (${c.count}/${c.max})</button><p class="muted">${t('call_private')}</p>` : ''}</div>`;
-  if ($('#meetGo')) $('#meetGo').onclick = async () => {
-    $('#meet').replaceChildren();
-    await joinCall({ events: '/api/student/call/events', me: { name: me.nickname, avatar: me.avatar }, mic: false, cam: false, mount: $('#meet'), onLeave: renderCall });
-    renderCall();
-  };
+  if ($('#meetGo')) $('#meetGo').onclick = enterCall;
 }
-async function refresh() { me = await api(urls.me); renderState(); if (!$('#mapView').hidden) renderMap(); }
+// The teacher brought a course into the meeting, swapped it or took it away: show the right page, and move the call with it.
+function relayout() {
+  if (level && !me.levels.some((l) => l.id === level.id)) history.replaceState(null, '', location.pathname + location.search); // that level is gone
+  route(); if (!stage()) loadGames();
+  const call = currentCall();
+  if (call && stage()) $('#meet').replaceChildren();
+  call?.dock(stage() ? $('#meet') : null);
+}
+async function refresh() {
+  const was = stage();
+  me = await api(urls.me);
+  if (was !== stage() || (level && !me.levels.some((l) => l.id === level.id))) relayout();
+  renderState(); if (!$('#mapView').hidden) renderMap();
+}
 
 // Winding path: one node per level, the student's avatar sits on the current one.
 function renderMap() {
@@ -157,8 +177,12 @@ function pane(p) {
 }
 const freshOutput = () => { if ($('#levelView').dataset.pane !== 'out') $('#tabOut').classList.add('new'); };
 $('#tabChat').textContent = '💬 ' + t('chat'); $('#tabChat').onclick = () => pane('chat'); $('#tabOut').onclick = () => pane('out');
-const showMeet = () => { level = null; $('#levelView').hidden = true; $('#mapView').hidden = true; $('#meetView').hidden = false; renderState(); };
-const route = () => { if (meeting()) return showMeet(); const id = +(location.hash.match(/level=(\d+)/)?.[1] || 0); id ? openLevel(id) : showMap(); };
+const showMeet = () => { level = null; $('#levelView').hidden = true; $('#mapView').hidden = true; $('#meetView').hidden = false; document.body.classList.remove('inlevel'); renderState(); };
+const route = () => {
+  if (stage()) return showMeet();
+  $('#meetView').hidden = true;
+  const id = +(location.hash.match(/level=(\d+)/)?.[1] || 0); id ? openLevel(id) : showMap();
+};
 window.onhashchange = route;
 $('#toMap').onclick = () => (location.hash = '');
 
@@ -253,7 +277,7 @@ if (viewId) {
   const cur = !location.hash && me.levels.find((l) => l.status === 'current' || l.status === 'pending');
   if (cur) history.replaceState(null, '', '#level=' + cur.id);
 }
-route(); if (!meeting()) loadGames();
+route(); if (!stage()) loadGames();
 if (viewId) {
   let rt, tt;
   const soon = () => { clearTimeout(rt); rt = setTimeout(() => refresh().catch(() => {}), 300); };

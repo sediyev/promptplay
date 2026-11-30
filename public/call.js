@@ -87,7 +87,8 @@ let active = null; // one call per page
 /**
  * Joins the call and shows the panel. Resolves to the call, or null when it could not start.
  * opts: { events: stream url, teacher: bool, classId, me: {name, avatar}, mic: bool, cam: bool, label(info): extra tile text, onLeave(reason),
- *         mount: element to show the call in as a full "stage" (a meeting room) instead of the floating panel, meeting: bool }
+ *         mount: element to show the call in as a full "stage" (a meeting with no course) instead of the floating panel (see dock()),
+ *         meeting: bool (the call lasts as long as the session), compact: bool (on a phone the floating panel starts small) }
  */
 export async function joinCall(opts) {
   if (active) return active;
@@ -98,6 +99,7 @@ export async function joinCall(opts) {
   return call;
 }
 export const inCall = () => !!active;
+export const currentCall = () => active;
 
 class Call {
   constructor(opts) {
@@ -307,11 +309,8 @@ class Call {
   // ---------- panel ----------
   buildPanel() {
     const el = this.panel = document.createElement('section');
-    const stage = !!this.opts.mount; // a meeting room shows the call as the page itself
-    el.className = 'callbox' + (stage ? ' stage' : ''); el.setAttribute('aria-label', t('call_title'));
-    el.innerHTML = `<div class="callhead"><b>${t('call_title')}</b><span class="muted" data-count></span><span class="grow"></span>
-        ${stage ? `<span class="muted callhint">${t('call_pin')}</span>` : `<button class="ghost icon" data-act="size" title="${t('call_max')}" aria-label="${t('call_max')}">⤢</button>
-        <button class="ghost icon" data-act="min" title="${t('call_min')}" aria-label="${t('call_min')}">▁</button>`}</div>
+    el.className = 'callbox'; el.setAttribute('aria-label', t('call_title'));
+    el.innerHTML = `<div class="callhead"><b>${t('call_title')}</b><span class="muted" data-count></span><span class="grow"></span><span class="calltools"></span></div>
       <div class="tiles"></div>
       <button class="callsound" data-act="sound" hidden>${t('call_sound')}</button>
       <p class="callwarn" role="status" hidden></p>
@@ -325,7 +324,8 @@ class Call {
     el.onclick = (e) => {
       const b = e.target.closest('[data-act]');
       // On the stage a click on a picture makes it the big one (and a second click puts it back).
-      if (!b) { const tile = stage && e.target.closest('.tile'); if (tile) for (const x of el.querySelectorAll('.tile')) x.classList.toggle('zoomed', x === tile && !x.classList.contains('zoomed')); return; }
+      if (!b && el.classList.contains('min') && e.target.closest('.callhead')) return el.classList.remove('min');
+      if (!b) { const tile = this.stage && e.target.closest('.tile'); if (tile) for (const x of el.querySelectorAll('.tile')) x.classList.toggle('zoomed', x === tile && !x.classList.contains('zoomed')); return; }
       const act = b.dataset.act;
       if (act === 'mic') this.setMic(!this.mic?.enabled);
       if (act === 'cam') this.setCam(!this.cam);
@@ -340,7 +340,24 @@ class Call {
     this.mine = this.makeTile(true);
     this.mine.video.srcObject = this.local;
     el.querySelector('.tiles').append(this.mine.el);
-    (this.opts.mount || document.body).append(el);
+    this.dock(this.opts.mount);
+  }
+  // Where the call is shown: inside `mount` as a full "stage" (a meeting with no course: the call is the page), or with no
+  // mount as a panel floating over the page. A call moves between the two while it runs, when a course joins or leaves the meeting.
+  dock(mount) {
+    const el = this.panel, stage = !!mount, home = mount || document.body;
+    if (this.stage === stage && el.parentNode === home) return;
+    this.stage = stage;
+    el.classList.toggle('stage', stage); el.classList.remove('big');
+    // On a phone a floating call covers the page it floats over. Where nobody pressed "join" (opts.compact: a meeting puts
+    // everyone in its call) it starts as a small bar instead: the sound is on, and a tap on the bar opens the pictures.
+    el.classList.toggle('min', !stage && !!this.opts.compact && matchMedia('(max-width:600px)').matches);
+    for (const x of el.querySelectorAll('.tile.zoomed')) x.classList.remove('zoomed');
+    el.querySelector('.calltools').innerHTML = stage ? `<span class="muted callhint">${t('call_pin')}</span>`
+      : `<button class="ghost icon" data-act="size" title="${t('call_max')}" aria-label="${t('call_max')}">⤢</button>
+        <button class="ghost icon" data-act="min" title="${t('call_min')}" aria-label="${t('call_min')}">▁</button>`;
+    home.append(el);
+    for (const v of el.querySelectorAll('video')) v.play().catch(() => {}); // a picture stops when its element is moved
   }
   makeTile(me) {
     const el = document.createElement('div'); el.className = 'tile' + (me ? ' me' : '');

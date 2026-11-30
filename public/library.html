@@ -98,7 +98,7 @@ async function detail(id) {
           <label for="rn">${t('roomName')}</label><input id="rn" maxlength="60" value="${esc(pick(c.title).slice(0, 60))}" required>
           <label for="ap">${t('approvalMode')}</label><select id="ap"><option value="ai">${t('approval_ai')}</option><option value="teacher">${t('approval_teacher')}</option></select>
           <label for="dl">${t('dailyLimit')}</label><input id="dl" type="number" min="1" value="30">
-          <label style="display:flex;gap:.5rem;align-items:flex-start;color:inherit"><input type="checkbox" id="cc" style="width:auto;margin-top:.3rem">${t('consent')}</label>
+          ${me.consent_at ? '' : `<label style="display:flex;gap:.5rem;align-items:flex-start;color:inherit"><input type="checkbox" id="cc" style="width:auto;margin-top:.3rem">${t('consentAll')}</label>`}
           <p class="err" id="err" role="alert"></p><button id="mk">${t('create')}</button></form>
         <p class="muted help" style="margin-top:.6rem">${t('lib_copyHelp')}</p><button class="ghost" id="copy">${t('lib_copy')}</button>`}
       <button class="ghost" id="parent">${t('lib_parent')}</button>
@@ -114,9 +114,10 @@ async function detail(id) {
   $('#openRoom').onclick = () => { $('#roomForm').hidden = !$('#roomForm').hidden; $('#openRoom').setAttribute('aria-expanded', String(!$('#roomForm').hidden)); if (!$('#roomForm').hidden) $('#rn').focus(); };
   $('#roomForm').onsubmit = async (e) => {
     e.preventDefault();
-    if (!$('#cc').checked) return ($('#err').textContent = t('consentNeeded'));
+    if ($('#cc') && !$('#cc').checked) return ($('#err').textContent = t('consentNeeded')); // asked once per teacher, the first time they make a room
     try {
-      const r = await api(`/api/library/${encodeURIComponent(c.id)}/room`, 'POST', { lang: cl, name: $('#rn').value, consent: true, daily_limit: +$('#dl').value, approval: $('#ap').value });
+      const r = await api(`/api/library/${encodeURIComponent(c.id)}/room`, 'POST', { lang: cl, name: $('#rn').value, ...($('#cc') ? { consent: true } : {}), daily_limit: +$('#dl').value, approval: $('#ap').value });
+      me.consent_at ||= Date.now();
       location = '/teacher.html?class=' + r.id;
     } catch (x) { $('#err').textContent = x.code === 'name' ? t('roomName') : t(x.code); }
   };

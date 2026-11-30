@@ -1,31 +1,55 @@
 <!doctype html>
 <html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PromptPlay – Teacher</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/library.css"></head>
+<title>PromptPlay – Teacher</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/library.css"><link rel="stylesheet" href="/teacher.css"></head>
 <body>
 <div class="top"><b class="logo">🎮 PromptPlay</b><span class="grow"></span><button class="ghost" id="lang"></button><button class="ghost" id="out" data-t="logout"></button></div>
 <div id="root"></div>
 <dialog id="modal" class="modal" aria-labelledby="mt"><div><div class="row"><b class="grow" id="mt"></b><button class="ghost" id="mc" data-t="close"></button></div><div id="mb" class="pane grow"></div></div></dialog>
 <script type="module">
 import { api, t, getLang, applyI18n, toggleLang, esc, $, onEvents, gameFrame, creationCard, stars, toast, langHtml, addStrings } from '/common.js';
-import '/library-i18n.js';
-import { joinCall, inCall } from '/call.js';
+import { fmt } from '/library-i18n.js';
+import { joinCall, inCall, currentCall } from '/call.js';
 addStrings({
   en: { aw_tab: 'on another tab', aw_window: 'in another window', aw_left: 'left the PromptPlay page', aw_away: 'away', aw_min: 'min', aw_lt1: '<1 min',
     aw_notify: '🔔 Tell me when a student leaves the page', aw_hint: 'Not on the PromptPlay page right now (they may have a good reason). This is only a status.',
     aw_summary: 'Left the page {n} times this session, {m} in total.', aw_once: 'Left the page once this session, {m} in total.', aw_none: 'Stayed on the page this session.',
-    mt_new: '📹 Video meeting', mt_sub: 'Meet your students face to face, like a video call app. No course to prepare: share the link and start.',
-    mt_name: 'Meeting name', mt_create: '📹 Create meeting room', mt_label: '📹 Video meeting', mt_start: '▶ Start meeting', mt_end: '■ End meeting',
-    mt_join: '📹 Join the meeting', mt_closed: 'The meeting has not started. Press "Start meeting": your camera and microphone turn on and students can come in with the link.',
+    mt_new: '📹 Video meeting',
+    mt_label: '📹 Video meeting', mt_start: '▶ Start meeting', mt_end: '■ End meeting',
+    mt_join: '📹 Join the meeting', mt_closed: 'The meeting has not started. Press "Start meeting": your camera and microphone turn on, and students come in with the link.',
     mt_running: 'The meeting is running. Join it to see and hear everyone.', mt_people: 'People', mt_room: 'up to {n} people',
-    mt_confirmEnd: 'End the meeting? Everyone will be logged out until you start it again.', cutOff: 'cut off (too long)' },
+    mt_confirmEnd: 'End the meeting? Everyone will be logged out until you start it again.', cutOff: 'cut off (too long)',
+    hm_title: 'Start a meeting', hm_sub: 'One click and you are in a video call, with a link to send to your students. Nothing to prepare and no course needed: you can bring one in later.',
+    hm_now: '📹 Start a meeting now', hm_name: 'Meeting with {name}',
+    hm_roomsHelp: 'A room keeps its link. Use the same room for the same students every week: they open the same link each time.',
+    hm_roomPh: 'Room name, like "Tuesday group"', hm_noCourse: '📹 Video meeting, no course', hm_create: '➕ Make room',
+    hm_start: '▶ Start', hm_copy: 'Copy the invite link', hm_noRooms: 'No rooms yet. Start a meeting now, or give a room a name to keep its link.',
+    sh_invite: 'Invite students:', sh_none: 'Nobody is here yet. Send this link to your students:', sh_copy: '📋 Copy link', sh_copied: 'Link copied. Send it to your students.',
+    sh_share: 'Share…', sh_msg: 'Join our lesson on PromptPlay. Open this link and write a nickname:',
+    rn_title: 'Rename the room', cr_add: '📚 Add a course', cr_change: 'Change course', cr_title: 'Course for this meeting',
+    cr_help: 'Pick a course and your students see its level map at once. The video call keeps going.', cr_lib: 'Ready-made courses',
+    cr_none: '📹 No course: video meeting only', cr_added: 'Course added. Your students see the level map now.', cr_removed: 'Course taken away. The meeting goes on as a video call.',
+    del_room: '🗑️ Delete this room', del_confirm: 'Delete this room? Its link will stop working and its students will be removed.',
+    has_work: 'This room holds student work, so it is kept.', room_live: 'End the session first.' },
   az: { aw_tab: 'başqa vərəqdədir', aw_window: 'başqa pəncərədədir', aw_left: 'PromptPlay səhifəsindən çıxdı', aw_away: 'kənarda', aw_min: 'dəq', aw_lt1: '<1 dəq',
     aw_notify: '🔔 Şagird səhifədən çıxanda mənə xəbər ver', aw_hint: 'Hazırda PromptPlay səhifəsində deyil (səbəbi ola bilər). Bu, sadəcə vəziyyət məlumatıdır.',
     aw_summary: 'Bu dərsdə səhifədən {n} dəfə çıxıb, cəmi {m}.', aw_once: 'Bu dərsdə səhifədən 1 dəfə çıxıb, cəmi {m}.', aw_none: 'Bu dərsdə səhifədə qalıb.',
-    mt_new: '📹 Video görüş', mt_sub: 'Şagirdlərlə video zəng proqramındakı kimi üz-üzə görüşün. Kurs hazırlamaq lazım deyil: linki paylaşın və başlayın.',
-    mt_name: 'Görüşün adı', mt_create: '📹 Görüş otağı aç', mt_label: '📹 Video görüş', mt_start: '▶ Görüşü başlat', mt_end: '■ Görüşü bitir',
+    mt_new: '📹 Video görüş',
+    mt_label: '📹 Video görüş', mt_start: '▶ Görüşü başlat', mt_end: '■ Görüşü bitir',
     mt_join: '📹 Görüşə qoşul', mt_closed: 'Görüş hələ başlamayıb. «Görüşü başlat» düyməsini basın: kamera və mikrofonunuz açılacaq, şagirdlər isə linklə daxil ola biləcək.',
     mt_running: 'Görüş davam edir. Hamını görmək və eşitmək üçün qoşulun.', mt_people: 'İştirakçılar', mt_room: '{n} nəfərədək',
-    mt_confirmEnd: 'Görüş bitirilsin? Yenidən başladana qədər hamı çıxarılacaq.', cutOff: 'yarımçıq qaldı (çox uzun idi)' },
+    mt_confirmEnd: 'Görüş bitirilsin? Yenidən başladana qədər hamı çıxarılacaq.', cutOff: 'yarımçıq qaldı (çox uzun idi)',
+    hm_title: 'Görüşə başla', hm_sub: 'Bir kliklə video zəngdəsiniz və şagirdlərə göndərmək üçün linkiniz hazırdır. Heç nə hazırlamaq, kurs seçmək lazım deyil: kursu sonra da əlavə edə bilərsiniz.',
+    hm_now: '📹 İndi görüşə başla', hm_name: '{name} ilə görüş',
+    hm_roomsHelp: 'Otağın linki dəyişmir. Eyni şagirdlər üçün hər həftə eyni otaqdan istifadə edin: onlar hər dəfə eyni linki açır.',
+    hm_roomPh: 'Otağın adı, məsələn «Çərşənbə axşamı qrupu»', hm_noCourse: '📹 Video görüş, kurssuz', hm_create: '➕ Otaq aç',
+    hm_start: '▶ Başlat', hm_copy: 'Dəvət linkini kopyala', hm_noRooms: 'Hələ otaq yoxdur. İndi görüşə başlayın və ya linki saxlamaq üçün otağa ad verin.',
+    sh_invite: 'Şagirdləri dəvət edin:', sh_none: 'Hələ heç kim qoşulmayıb. Bu linki şagirdlərə göndərin:', sh_copy: '📋 Linki kopyala', sh_copied: 'Link kopyalandı. Şagirdlərə göndərin.',
+    sh_share: 'Paylaş…', sh_msg: 'PromptPlay dərsimizə qoşul. Bu linki aç və ləqəbini yaz:',
+    rn_title: 'Otağın adını dəyiş', cr_add: '📚 Kurs əlavə et', cr_change: 'Kursu dəyiş', cr_title: 'Bu görüş üçün kurs',
+    cr_help: 'Kurs seçin, şagirdlər dərhal onun səviyyə xəritəsini görəcək. Video zəng davam edir.', cr_lib: 'Hazır kurslar',
+    cr_none: '📹 Kurssuz: yalnız video görüş', cr_added: 'Kurs əlavə olundu. Şagirdlər artıq səviyyə xəritəsini görür.', cr_removed: 'Kurs götürüldü. Görüş video zəng kimi davam edir.',
+    del_room: '🗑️ Bu otağı sil', del_confirm: 'Bu otaq silinsin? Linki işləməyəcək, şagirdləri isə çıxarılacaq.',
+    has_work: 'Bu otaqda şagird işləri var, ona görə saxlanılır.', room_live: 'Əvvəlcə dərsi bitirin.' },
 });
 // "Away" is a status, never a warning: how long a student has not had the PromptPlay page in front of them.
 const mins = (ms) => (ms < 60000 ? t('aw_lt1') : `${Math.floor(ms / 60000)} ${t('aw_min')}`);
@@ -41,9 +65,21 @@ $('#out').onclick = async () => { await api('/api/logout', 'POST'); location = '
 $('#mc').onclick = () => $('#modal').close();
 $('#modal').onclose = () => $('#mb').replaceChildren(); // stops a game or the student view that was open
 const root = $('#root');
-try { await api('/api/me'); } catch { location = '/join#teacher'; await new Promise(() => {}); } // leaving: do not run the rest of the page
+let me;
+try { me = await api('/api/me'); } catch { location = '/join#teacher'; await new Promise(() => {}); } // leaving: do not run the rest of the page
 const classId = new URLSearchParams(location.search).get('class');
 classId ? roomPage(+classId) : listPage();
+// From the list straight into a room without loading the page again, so the click that started a meeting can still copy its
+// link. Going back loads the list fresh.
+function go(id, opts) { history.pushState(null, '', '?class=' + id); window.scrollTo(0, 0); roomPage(id, opts); }
+addEventListener('popstate', () => location.reload());
+const inviteUrl = (invite) => `${location.origin}/join/${invite}`;
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const ta = Object.assign(document.createElement('textarea'), { value: text }); ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.append(ta); ta.select();
+  try { return document.execCommand('copy'); } catch { return false; } finally { ta.remove(); }
+}
 
 function openModal(title, el, size) { // size: 'small' or 'wide'
   $('#mt').textContent = title; $('#mb').replaceChildren(el);
@@ -52,39 +88,66 @@ function openModal(title, el, size) { // size: 'small' or 'wide'
 }
 const outputEl = (g) => (g.kind === 'creation' ? creationCard(g.html) : Object.assign(gameFrame(g.html), { className: 'game' }));
 
-// ---------- rooms and courses ----------
+// ---------- start, rooms and courses ----------
+// The page is in the order of what a teacher wants most often: start a meeting now (one click), start or share one of
+// their rooms (one click each), make a room, and last the courses.
 async function listPage() {
   const [rooms, courses] = await Promise.all([api('/api/classes'), api('/api/courses')]);
-  root.innerHTML = `<div class="layout">
-    <div><a class="card libcta" href="/library.html"><span class="lc-emoji" aria-hidden="true">📚</span><span><b>${t('lib_quick')}</b><br><span class="muted">${t('lib_quickSub')}</span></span></a>
-    <div class="card" style="margin-top:12px"><h2>${t('mt_new')}</h2><p class="muted" style="margin-top:0">${t('mt_sub')}</p>
-      <label for="mn">${t('mt_name')}</label><input id="mn" maxlength="60">
-      <label style="display:flex;gap:.5rem;align-items:flex-start;color:inherit"><input type="checkbox" id="mc2" style="width:auto;margin-top:.3rem">${t('consent')}</label>
-      <p class="err" id="merr"></p><button id="mm">${t('mt_create')}</button></div>
-    <div class="card" style="margin-top:12px"><h2>${t('newRoom')}</h2>
-      ${courses.length ? `<label>${t('roomName')}</label><input id="cn" maxlength="60">
-      <label>${t('course')}</label><select id="co">${courses.map((c) => `<option value="${c.id}">${esc(c.title)} (${c.levels} ${t('levelsN')})</option>`).join('')}</select>
-      <label>${t('approvalMode')}</label><select id="ap"><option value="ai">${t('approval_ai')}</option><option value="teacher">${t('approval_teacher')}</option></select>
-      <label>${t('dailyLimit')}</label><input id="dl" type="number" min="1" value="30">
-      <label style="display:flex;gap:.5rem;align-items:flex-start;color:inherit"><input type="checkbox" id="cc" style="width:auto;margin-top:.3rem">${t('consent')}</label>
-      <p class="err" id="err"></p><button id="mk">${t('create')}</button>` : `<p class="muted">${t('noCourses')}</p>`}</div>
-    <div class="card" style="margin-top:12px"><div class="row wrapx"><h2 class="grow">${t('courses')}</h2></div>
-      <div class="row wrapx" style="margin-bottom:.6rem"><a class="btnlink" href="/course.html">${t('newCourse')}</a><button class="ghost" id="st">${t('starter')}</button>
-        <label class="ghost btnlike" style="margin:0">${t('importCourse')}<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
-      <p class="err" id="ierr"></p>
-      ${courses.map((c) => `<a class="classlink" href="/course.html?id=${c.id}"><span><b>${esc(c.title)}</b><br><span class="muted">${c.levels} ${t('levelsN')} · ${c.rooms} ${t('roomsN')}</span></span><span class="row">${c.library_slug ? `<span class="pill soft">📚 ${t('lib_made')}</span>` : ''}<span class="pill">${t('edit')}</span></span></a>`).join('') || `<p class="muted">${t('empty')}</p>`}
-    </div></div>
-    <div class="card"><h2>${t('rooms')}</h2>${rooms.map((c) => `<a class="classlink" href="?class=${c.id}"><span><b>${esc(c.name)}</b><br><span class="muted">${c.kind === 'meeting' ? t('mt_label') : esc(c.course || '')} · ${c.students} ${t('studentsN')}</span></span>
-      <span class="pill ${c.live ? 'live' : ''}">${c.live ? '● ' + t('liveNow') : t('closedRoom')}</span></a>`).join('') || `<p class="muted">${t('empty')}</p>`}</div></div>`;
-  $('#mm').onclick = async () => {
-    if (!$('#mc2').checked) return ($('#merr').textContent = t('consentNeeded'));
-    try { const r = await api('/api/classes', 'POST', { kind: 'meeting', name: $('#mn').value || t('mt_new').replace('📹 ', ''), consent: true }); location = '?class=' + r.id; }
-    catch (x) { $('#merr').textContent = x.code; }
+  // Parental consent is confirmed once, the first time a teacher makes a room. After that every start is a single click.
+  let consented = !!me.consent_at;
+  const consentOk = (err) => {
+    if (consented || $('#okc').checked) return true;
+    err.textContent = t('consentNeeded'); $('#okc').focus(); $('#okc').scrollIntoView({ block: 'center' }); return false;
   };
-  if ($('#mk')) $('#mk').onclick = async () => {
-    if (!$('#cc').checked) return ($('#err').textContent = t('consentNeeded'));
-    try { const r = await api('/api/classes', 'POST', { name: $('#cn').value, consent: true, daily_limit: +$('#dl').value, course_id: +$('#co').value, approval: $('#ap').value }); location = '?class=' + r.id; }
-    catch (x) { $('#err').textContent = x.code; }
+  const consent = () => (consented ? {} : { consent: true });
+  const meetName = () => (me.name ? t('hm_name').replace('{name}', () => me.name) : t('mt_new').replace('📹 ', '')).slice(0, 60);
+  const kindOf = (c) => (c.course ? `${c.kind === 'meeting' ? '📹 ' : ''}${esc(c.course)}` : t('mt_label'));
+  root.innerHTML = `<div class="home">
+    <section class="card startcard"><div><h1>${t('hm_title')}</h1><p class="muted">${t('hm_sub')}</p></div>
+      <button id="now" class="startbtn">${t('hm_now')}</button>
+      ${consented ? '' : `<label class="consentline"><input type="checkbox" id="okc">${t('consentAll')}</label>`}
+      <p class="err" id="nerr" role="alert"></p></section>
+    <div class="homecols">
+      <section class="card"><h2>${t('rooms')}</h2>
+        ${rooms.map((c) => `<div class="roomrow ${c.live ? 'live' : ''}">
+          <a class="rr-main" href="?class=${c.id}"><b>${esc(c.name)}</b><span class="muted">${kindOf(c)} · ${c.students} ${t('studentsN')}</span></a>
+          <button class="ghost icon" data-copy="${esc(c.invite)}" title="${t('hm_copy')}" aria-label="${t('hm_copy')}: ${esc(c.name)}">🔗</button>
+          ${c.live ? `<a class="pill live" href="?class=${c.id}">● ${t('liveNow')}</a>` : `<button class="ok" data-start="${c.id}">${t('hm_start')}</button>`}</div>`).join('') || `<p class="muted">${t('hm_noRooms')}</p>`}
+        <form class="newroom" id="nr"><input id="rn" maxlength="60" placeholder="${esc(t('hm_roomPh'))}" aria-label="${t('roomName')}">
+          <select id="rc" aria-label="${t('course')}"><option value="">${t('hm_noCourse')}</option>${courses.map((c) => `<option value="${c.id}">${esc(c.title)} (${c.levels} ${t('levelsN')})</option>`).join('')}</select>
+          <button class="ghost">${t('hm_create')}</button></form>
+        <p class="err" id="rerr" role="alert"></p><p class="muted" style="margin:0">${t('hm_roomsHelp')}</p></section>
+      <div><a class="card libcta" href="/library.html"><span class="lc-emoji" aria-hidden="true">📚</span><span><b>${t('lib_quick')}</b><br><span class="muted">${t('lib_quickSub')}</span></span></a>
+        <div class="card" style="margin-top:12px"><h2>${t('courses')}</h2>
+          <div class="row wrapx" style="margin-bottom:.6rem"><a class="btnlink" href="/course.html">${t('newCourse')}</a><button class="ghost" id="st">${t('starter')}</button>
+            <label class="ghost btnlike" style="margin:0">${t('importCourse')}<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+          <p class="err" id="ierr"></p>
+          ${courses.map((c) => `<a class="classlink" href="/course.html?id=${c.id}"><span><b>${esc(c.title)}</b><br><span class="muted">${c.levels} ${t('levelsN')} · ${c.rooms} ${t('roomsN')}</span></span><span class="row">${c.library_slug ? `<span class="pill soft">📚 ${t('lib_made')}</span>` : ''}<span class="pill">${t('edit')}</span></span></a>`).join('') || `<p class="muted">${t('empty')}</p>`}
+        </div></div>
+    </div></div>`;
+  // "Start a meeting now": one request makes the room (or takes the teacher's empty one again), opens it and its call.
+  $('#now').onclick = async () => {
+    if (!consentOk($('#nerr'))) return;
+    $('#now').disabled = true;
+    try {
+      const r = await api('/api/classes', 'POST', { kind: 'meeting', instant: true, start: true, name: meetName(), ...consent() });
+      go(r.id, { enter: true, copied: await copyText(inviteUrl(r.invite)) });
+    } catch (x) { $('#now').disabled = false; $('#nerr').textContent = t(x.code); }
+  };
+  root.querySelectorAll('[data-start]').forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    try { await api('/api/classes/' + b.dataset.start, 'PATCH', { live: true }); go(+b.dataset.start, { enter: true }); } catch (x) { b.disabled = false; toast(t(x.code), 'bad'); }
+  }));
+  root.querySelectorAll('[data-copy]').forEach((b) => (b.onclick = async () => { if (await copyText(inviteUrl(b.dataset.copy))) toast(t('sh_copied'), 'ok'); }));
+  // A room with a name: only the name is asked (and even that has a default). Its other settings are in the room's ⚙️ menu.
+  $('#nr').onsubmit = async (e) => {
+    e.preventDefault();
+    if (!consentOk($('#rerr'))) return;
+    const course = courses.find((c) => c.id === +$('#rc').value), name = $('#rn').value.trim() || course?.title.slice(0, 60) || meetName();
+    try {
+      const r = await api('/api/classes', 'POST', { name, ...(course ? { course_id: course.id } : { kind: 'meeting' }), ...consent() });
+      go(r.id, { copied: await copyText(inviteUrl(r.invite)) });
+    } catch (x) { $('#rerr').textContent = t(x.code); }
   };
   // The starter is the library's bilingual "Junior Explorers", copied in the teacher's language.
   // The older English-only starter is the fallback if the admin has hidden that library course.
@@ -99,7 +162,8 @@ async function listPage() {
 }
 
 // ---------- live room dashboard ----------
-async function roomPage(id) {
+// opts: { enter: go straight into the call of a meeting that was just started, copied: its link is on the clipboard already }
+async function roomPage(id, opts = {}) {
   let cls, sel = '', levelFilter = '', date = '', games = [], alerts = [];
   const typing = new Map(), live = new Map(); // student id -> typing timer / streaming bubble
   root.innerHTML = `<div class="top roomtop" id="head"></div>
@@ -116,47 +180,92 @@ async function roomPage(id) {
         <div class="feed" id="feed"></div></div>
       <div class="card courseonly" style="margin-top:12px"><h3>${t('outputs')}</h3><div class="grid" id="games"></div></div>
     </div></div>`;
-  let meeting = false; // a video meeting room: no course, so the call takes the place of the map, the chats and the gallery
+  // callFirst: a meeting, a room that is a video call first (its call opens with the session, a course is optional).
+  // meeting: such a room with no course right now, so the call takes the place of the map, the chats and the gallery.
+  let callFirst = false, meeting = false;
   const stu = (sid) => cls?.students.find((s) => s.id == sid);
   const levelOf = (lid) => cls?.levels.find((l) => l.id === lid);
 
   function renderHead() {
     const open = $('.settings')?.open, dl = open && $('#dl').value; // live refreshes must not close the menu mid-edit
-    const link = `${location.origin}/join/${cls.invite}`;
-    $('#head').innerHTML = `<div class="row wrapx"><a href="/teacher.html">${t('back')}</a><div class="grow"><h2 style="margin:0">${esc(cls.name)}</h2><span class="muted">${meeting ? `${t('mt_label')} · ${t('mt_room').replace('{n}', cls.call?.max || '')}` : esc(cls.course?.title || '')}</span>${cls.next?.length ? `<br><span class="muted">${t('nextAdv')}: ${cls.next.map((n) => `<a href="/library.html#${esc(n.id)}">${esc(n.emoji)} ${esc(n.title[getLang()] || n.title.en || n.title.az)}</a>`).join(', ')}</span>` : ''}</div>
+    const link = inviteUrl(cls.invite), msg = `${t('sh_msg')} ${link}`;
+    const lonely = cls.live && !cls.students.some((s) => s.online); // live with nobody in yet: the link is what matters now
+    const nativeShare = navigator.share && matchMedia('(pointer:coarse)').matches; // phones and tablets: their own share sheet
+    $('#head').innerHTML = `<div class="row wrapx"><a href="/teacher.html">${t('back')}</a><div class="grow"><h2 style="margin:0">${esc(cls.name)} <button class="ghost icon" id="rn" title="${t('rn_title')}" aria-label="${t('rn_title')}">✏️</button></h2>
+        <span class="muted">${meeting ? `${t('mt_label')} · ${t('mt_room').replace('{n}', cls.call?.max || '')}` : `${callFirst ? '📹 ' : ''}${esc(cls.course?.title || '')}`}</span>
+        ${callFirst ? `<button class="ghost mini" id="cr">${t(meeting ? 'cr_add' : 'cr_change')}</button>` : ''}${cls.next?.length ? `<br><span class="muted">${t('nextAdv')}: ${cls.next.map((n) => `<a href="/library.html#${esc(n.id)}">${esc(n.emoji)} ${esc(n.title[getLang()] || n.title.en || n.title.az)}</a>`).join(', ')}</span>` : ''}</div>
       ${cls.live ? `<span class="pill live">● ${t('liveNow')}</span>` : ''}
-      <button id="lv" class="${cls.live ? 'bad' : 'ok'}">${t(cls.live ? (meeting ? 'mt_end' : 'endSession') : meeting ? 'mt_start' : 'startSession')}</button>
+      <button id="lv" class="${cls.live ? 'bad' : 'ok'}">${t(cls.live ? (callFirst ? 'mt_end' : 'endSession') : callFirst ? 'mt_start' : 'startSession')}</button>
       ${callHead()}
       <details class="settings"><summary aria-label="${t('roomSettings')}" title="${t('roomSettings')}">⚙️</summary><div>
         <div class="courseonly"><label>${t('approvalMode')}</label><select id="ap"><option value="ai">${t('approval_ai')}</option><option value="teacher">${t('approval_teacher')}</option></select>
         <label>${t('dailyLimit')}</label><div class="row"><input id="dl" type="number" min="1" value="${cls.daily_limit}"><button class="ghost" id="dls">${t('save2')}</button></div></div>
         <label style="display:flex;gap:.5rem;align-items:center;color:inherit"><input type="checkbox" id="an" ${awayNotify ? 'checked' : ''}>${t('aw_notify')}</label>
         <p></p><button id="pa" class="courseonly ${cls.paused ? 'ok' : 'bad'}">${cls.paused ? t('resumeAll') : t('pauseAll')}</button>
+        <div class="row wrapx" style="margin-top:.6rem"><button class="ghost" id="nl">🔗 ${t('newLink')}</button>${cls.live ? '' : `<button class="ghost" id="del">${t('del_room')}</button>`}</div>
         <p class="muted">${t('autoClose')}</p></div></details></div>
-      <div class="row wrapx"><span class="muted">${t('code2')}:</span><span class="code">${esc(cls.code)}</span>
-        <span class="muted">${t('inviteLink')}:</span><input readonly value="${esc(link)}" id="link" class="linkbox" aria-label="${t('inviteLink')}">
-        <button class="ghost" id="cp">${t('copy')}</button><button class="ghost" id="qr">${t('qr')}</button><button class="ghost" id="nl">${t('newLink')}</button></div>`;
+      <div class="sharebar ${lonely ? 'lonely' : ''}"><b>${t(lonely ? 'sh_none' : 'sh_invite')}</b>
+        <input readonly value="${esc(link)}" id="link" class="linkbox" aria-label="${t('inviteLink')}">
+        <button id="cp">${t('sh_copy')}</button><a class="btnlink" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a>
+        ${nativeShare ? `<button class="ghost" id="shr">${t('sh_share')}</button>` : ''}<button class="ghost" id="qr">${t('qr')}</button>
+        <span class="muted">${t('code2')}: <b class="codesm">${esc(cls.code)}</b></span></div>`;
     $('#ap').value = cls.approval;
     if (open) { $('.settings').open = true; $('#dl').value = dl; }
     if ($('#callGo')) $('#callGo').onclick = startCall;
     if ($('#callEnd')) $('#callEnd').onclick = async () => { if (confirm(t('call_confirmEnd'))) await api(`/api/classes/${id}/call`, 'POST', { open: false }); };
     $('#lv').onclick = async () => {
-      if (cls.live && !confirm(t(meeting ? 'mt_confirmEnd' : 'confirmEnd'))) return;
+      if (cls.live && !confirm(t(callFirst ? 'mt_confirmEnd' : 'confirmEnd'))) return;
       const start = !cls.live;
       await api('/api/classes/' + id, 'PATCH', { live: start }); await refresh();
-      if (start && meeting) startCall(); // starting a meeting takes the teacher straight into it
+      if (start && callFirst) startCall(); // starting a meeting takes the teacher straight into it
     };
-    $('#cp').onclick = async () => { $('#link').select(); try { await navigator.clipboard.writeText(link); } catch { document.execCommand('copy'); } toast(t('copied'), 'ok'); };
+    $('#rn').onclick = rename;
+    if ($('#cr')) $('#cr').onclick = pickCourse;
+    $('#cp').onclick = async () => { $('#link').select(); if (await copyText(link)) toast(t('sh_copied'), 'ok'); };
+    $('#link').onfocus = (e) => e.target.select();
+    if ($('#shr')) $('#shr').onclick = () => navigator.share({ title: cls.name, text: t('sh_msg'), url: link }).catch(() => {});
     $('#qr').onclick = () => {
       const box = document.createElement('div'); box.className = 'qrbox';
       box.innerHTML = `<img src="/api/classes/${id}/qr.svg?v=${encodeURIComponent(cls.invite)}" alt="QR"><p>${t('share2')}</p><b>${esc(link)}</b>`;
       openModal(cls.name, box);
     };
     $('#nl').onclick = async () => { if (!confirm(t('confirmNewLink'))) return; await api('/api/classes/' + id, 'PATCH', { regen_invite: true }); refresh(); };
+    if ($('#del')) $('#del').onclick = async () => {
+      if (!confirm(t('del_confirm'))) return;
+      try { await api('/api/classes/' + id, 'DELETE'); location = '/teacher.html'; } catch (x) { toast(t(x.code), 'bad'); }
+    };
     $('#ap').onchange = async (e) => { await api('/api/classes/' + id, 'PATCH', { approval: e.target.value }); refresh(); };
     $('#dls').onclick = async () => { await api('/api/classes/' + id, 'PATCH', { daily_limit: +$('#dl').value }); refresh(); };
     $('#an').onchange = (e) => { awayNotify = e.target.checked; try { localStorage.setItem('awayNotify', awayNotify ? '1' : '0'); } catch {} };
     $('#pa').onclick = async () => { await api('/api/classes/' + id, 'PATCH', { paused: !cls.paused }); refresh(); };
+  }
+  function rename() {
+    const f = document.createElement('form');
+    f.innerHTML = `<label for="rnn" style="margin-top:0">${t('roomName')}</label><input id="rnn" maxlength="60" value="${esc(cls.name)}" required>
+      <div class="row" style="justify-content:flex-end;margin-top:.8rem"><button>${t('save2')}</button></div>`;
+    f.onsubmit = async (e) => { e.preventDefault(); await api('/api/classes/' + id, 'PATCH', { name: f.querySelector('input').value }); $('#modal').close(); refresh(); };
+    openModal(t('rn_title'), f, 'small'); f.querySelector('input').select();
+  }
+  // A meeting is not tied to a course: the teacher brings one in when they want (their own, or straight from the library),
+  // swaps it or takes it away, also in the middle of the call. One click on a course does it.
+  async function pickCourse() {
+    const box = Object.assign(document.createElement('div'), { className: 'pickbox' });
+    openModal(t('cr_title'), box, 'small');
+    const [mine, lib] = await Promise.all([api('/api/courses'), api('/api/library').then((r) => r.courses, () => [])]);
+    let lang = getLang(); try { const l = localStorage.getItem('courseLang'); if (l === 'az' || l === 'en') lang = l; } catch {} // the language chosen in the library
+    const loc = (v) => v[lang] || v.en || v.az;
+    const fresh = lib.filter((c) => !mine.some((m) => m.library_slug === c.id && m.library_lang === lang && !m.edited)); // not already in "My courses"
+    const item = (attr, title, sub, on) => `<button class="ghost pick" ${attr} ${on ? 'aria-current="true"' : ''}><b>${title}</b>${sub ? `<span class="muted">${sub}</span>` : ''}</button>`;
+    box.innerHTML = `<p class="muted" style="margin:0">${t('cr_help')}</p>
+      ${mine.length ? `<h3>${t('courses')}</h3>` + mine.map((c) => item(`data-c="${c.id}"`, esc(c.title), `${c.levels} ${t('levelsN')}`, c.id === cls.course_id)).join('') : ''}
+      ${fresh.length ? `<h3>${t('cr_lib')}</h3>` + fresh.map((c) => item(`data-l="${esc(c.id)}"`, `${esc(c.emoji)} ${esc(loc(c.title))}`, `${c.levels} ${t('levelsN')} · ${esc(fmt(t('lib_agesFmt'), { a: c.age.min, b: c.age.max }))}`)).join('') : ''}
+      ${cls.course_id ? `<h3></h3>${item('data-c=""', t('cr_none'))}` : ''}`;
+    box.onclick = async (e) => {
+      const b = e.target.closest('.pick'); if (!b) return;
+      const body = b.dataset.l ? { library: b.dataset.l, lang } : { course_id: +b.dataset.c || null };
+      try { await api('/api/classes/' + id, 'PATCH', body); toast(t(body.course_id === null ? 'cr_removed' : 'cr_added'), 'ok'); } catch (x) { toast(t(x.code), 'bad'); }
+      $('#modal').close(); refresh();
+    };
   }
   // Video call: the teacher opens it for the room and joins with camera and microphone on; students join from their page.
   function callHead() {
@@ -164,15 +273,16 @@ async function roomPage(id) {
     if (!cls.live || meeting) return ''; // a meeting shows its call on the page (renderMeet)
     if (!c?.open) return `<button class="ghost" id="callGo">${t('call_start')}</button>`;
     if (inCall()) return `<span class="pill">📹 ${c.peers.length}/${c.max}</span>`;
-    return `<button id="callGo">${t('call_join')} (${c.peers.length}/${c.max})</button><button class="ghost" id="callEnd" title="${t('call_end')}">■</button>`;
+    // in a meeting the call lasts as long as the session, so only "End meeting" ends it
+    return `<button id="callGo">${t('call_join')} (${c.peers.length}/${c.max})</button>${callFirst ? '' : `<button class="ghost" id="callEnd" title="${t('call_end')}">■</button>`}`;
   }
   async function startCall() {
     if (inCall()) return;
     for (const b of [$('#callGo'), $('#meetGo')]) if (b) b.disabled = true;
     try { cls.call = await api(`/api/classes/${id}/call`, 'POST', { open: true }); } catch (x) { toast(t(x.code), 'bad'); renderMeet(); return renderHead(); }
     if (meeting) $('#meet').replaceChildren(); // the call fills the stage
-    callUi = await joinCall({ events: `/api/classes/${id}/call/events`, teacher: true, classId: id, me: { name: t('teacher'), avatar: '🧑‍🏫' }, mic: true, cam: true,
-      mount: meeting ? $('#meet') : null, meeting,
+    callUi = await joinCall({ events: `/api/classes/${id}/call/events`, teacher: true, classId: id, me: { name: me.name || t('teacher'), avatar: '🧑‍🏫' }, mic: true, cam: true,
+      mount: meeting ? $('#meet') : null, meeting: callFirst,
       label: (info) => { const s = info.student_id && stu(info.student_id); return s && awayNow(s) ? `↗ ${t('aw_' + s.away)}` : ''; },
       onLeave: () => { callUi = null; renderHead(); renderMeet(); } });
     renderHead();
@@ -182,8 +292,9 @@ async function roomPage(id) {
     $('#meet').hidden = !meeting;
     if (!meeting || inCall()) return;
     $('#meet').innerHTML = `<div class="meetwait"><div class="bigicon" aria-hidden="true">📹</div><p>${t(cls.live ? 'mt_running' : 'mt_closed')}</p>
-      ${cls.live ? `<button id="meetGo">${t('mt_join')} (${cls.call?.peers.length || 0}/${cls.call?.max || ''})</button>` : ''}</div>`;
+      ${cls.live ? `<button id="meetGo">${t('mt_join')} (${cls.call?.peers.length || 0}/${cls.call?.max || ''})</button>` : `<button id="meetStart" class="ok">${t('mt_start')}</button>`}</div>`;
     if ($('#meetGo')) $('#meetGo').onclick = startCall;
+    if ($('#meetStart')) $('#meetStart').onclick = () => $('#lv').click();
   }
   let callUi = null;
   const inCallIds = () => new Set((cls.call?.peers || []).map((p) => p.student_id).filter(Boolean));
@@ -266,10 +377,13 @@ async function roomPage(id) {
     $('#lf').value = levelFilter;
   }
   async function refresh() {
-    cls = await api('/api/classes/' + id);
-    meeting = cls.kind === 'meeting'; root.classList.toggle('meeting', meeting);
+    try { cls = await api('/api/classes/' + id); } catch (x) { if (x.status === 404) location = '/teacher.html'; throw x; }
+    callFirst = cls.kind === 'meeting'; meeting = callFirst && !cls.course_id; root.classList.toggle('meeting', meeting);
     for (const s of cls.students) s.at = Date.now();
     renderHead(); renderStudents(); renderMap(); renderPending(); renderProgress(); renderFilters(); renderGames(); renderMeet();
+    // a course came into the meeting or left it while the teacher is in the call: the call moves between the page and its floating panel
+    const call = currentCall();
+    if (call && call.stage !== meeting) { if (meeting) $('#meet').replaceChildren(); call.dock(meeting ? $('#meet') : null); }
   }
   function select(s) { sel = s; renderStudents(); renderMap(); renderProgress(); renderGames(); loadFeed(); }
 
@@ -310,6 +424,8 @@ async function roomPage(id) {
   $('#lf').onchange = (e) => { levelFilter = e.target.value; loadFeed(); };
 
   await refresh(); loadFeed(); loadGames();
+  if (opts.copied) toast(t('sh_copied'), 'ok');
+  if (opts.enter && cls.live && callFirst) startCall();
   setInterval(() => { if (cls.students.some(awayNow)) { renderStudents(); renderMap(); renderProgress(); } }, 20000); // keeps "away · 2 min" current
   let rt, gt;
   const soon = () => { clearTimeout(rt); rt = setTimeout(refresh, 300); };
@@ -323,7 +439,7 @@ async function roomPage(id) {
       if (left && awayNotify && s.online) toast(`${s.avatar} ${s.nickname} ${t('aw_left')} (${t('aw_' + ev.away)})`);
     }
     if (ev.type === 'call' && cls) { cls.call = ev.call; renderHead(); renderStudents(); renderMeet(); }
-    if (ev.type === 'presence') { const s = stu(ev.student_id); if (s) { s.online = ev.online; renderStudents(); renderMap(); } else soon(); }
+    if (ev.type === 'presence') { const s = stu(ev.student_id); if (s) { s.online = ev.online; renderStudents(); renderMap(); $('.sharebar')?.classList.toggle('lonely', cls.live && !cls.students.some((x) => x.online)); } else soon(); }
     if (ev.type === 'typing') {
       clearTimeout(typing.get(ev.student_id)); $('#ty' + ev.student_id)?.removeAttribute('hidden');
       typing.set(ev.student_id, setTimeout(() => { typing.delete(ev.student_id); $('#ty' + ev.student_id)?.setAttribute('hidden', ''); }, 4000));
