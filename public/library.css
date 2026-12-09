@@ -10,7 +10,7 @@
 .chipb[aria-pressed=true] { background:var(--brand-soft); border-color:var(--brand); font-weight:700; }
 .frow input[type=search] { max-width:16rem; } .frow select { width:auto; }
 .libgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; margin-top:14px; }
-.libcard { display:flex; flex-direction:column; gap:.7rem; padding:1.1rem; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); }
+.libcard { display:flex; flex-direction:column; gap:.7rem; color:var(--ink); }
 .libcard:hover { border-color:var(--brand); text-decoration:none; background:color-mix(in srgb,var(--brand-soft) 45%,var(--card)); }
 .libcard:focus-visible, .chipb:focus-visible { outline:3px solid var(--brand); outline-offset:2px; }
 .lc-top { display:flex; gap:.8rem; align-items:flex-start; }
@@ -38,7 +38,6 @@
 .lvn { width:1.9rem; height:1.9rem; border-radius:50%; background:var(--brand-soft); color:var(--ink); display:grid; place-items:center; font-weight:800; font-size:.85rem; flex:none; }
 .nextlist a { display:inline-block; margin:.2rem .4rem .2rem 0; }
 .note { padding:.6rem .9rem; border-radius:12px; background:var(--warn); color:var(--warn-ink); margin:.6rem 0; font-size:.92rem; }
-@media (prefers-reduced-motion:reduce) { .libcard { transition:none; } }
 
 /* teacher page: the card that leads to the library */
 .libcta { display:flex; gap:.9rem; align-items:center; color:var(--ink); background:linear-gradient(135deg,var(--brand-soft),var(--card)); border-color:var(--brand); }

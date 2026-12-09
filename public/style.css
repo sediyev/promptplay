@@ -59,7 +59,6 @@ label { display:block; margin:.8em 0 .25em; color:var(--muted); font-size:.85rem
 .pane { display:flex; flex-direction:column; min-height:0; }
 .log { flex:1; overflow:auto; display:flex; flex-direction:column; gap:10px; padding:6px 4px; }
 .msg { max-width:88%; padding:.6em .9em; border-radius:18px; white-space:pre-wrap; word-break:break-word; box-shadow:0 1px 2px rgba(20,24,50,.06); }
-.msg.assistant { white-space:normal; }
 .md > :first-child { margin-top:0 } .md > :last-child { margin-bottom:0 }
 .md p { margin:.4em 0 } .md ul, .md ol { margin:.4em 0; padding-left:1.4em } .md li { margin:.15em 0 }
 .md h4 { margin:.6em 0 .3em; font-size:1.05em } .md hr { border:0; border-top:1px solid var(--line); margin:.6em 0 }
@@ -67,16 +66,16 @@ label { display:block; margin:.8em 0 .25em; color:var(--muted); font-size:.85rem
 .md code { background:rgba(0,0,0,.07); padding:.05em .35em; border-radius:5px; font-size:.92em }
 .md pre { background:rgba(0,0,0,.07); padding:.6em .8em; border-radius:10px; overflow:auto; margin:.5em 0 } .md pre code { background:none; padding:0 }
 .msg.user { align-self:flex-end; background:linear-gradient(135deg,var(--g1),var(--g2)); color:#fff; border-bottom-right-radius:5px; }
-.msg.assistant { align-self:flex-start; background:var(--bg); border:1px solid var(--line); border-bottom-left-radius:5px; }
+.msg.assistant { align-self:flex-start; background:var(--bg); border:1px solid var(--line); border-bottom-left-radius:5px; white-space:normal; }
 .msg.note { align-self:center; background:var(--warn); color:var(--warn-ink); text-align:center; }
 .composer { display:flex; gap:8px; padding-top:10px; border-top:1px solid var(--line); } .composer textarea { resize:none; height:3.3em; }
 iframe.game { width:100%; flex:1; border:1px solid var(--line); border-radius:14px; background:#fff; min-height:0; }
-@media (max-width:800px) { .app { grid-template-columns:1fr; height:auto; } .pane { height:78vh; } }
 /* phones: one pane at a time, switched by tabs */
 .panetabs { display:none; }
 .panetabs button { position:relative; }
 .panetabs button.new::after { content:""; position:absolute; top:8px; right:12px; width:9px; height:9px; border-radius:50%; background:var(--coral); }
 @media (max-width:800px) {
+  .app { grid-template-columns:1fr; height:auto; } .pane { height:78vh; }
   .panetabs { display:grid; margin:10px 20px 0; }
   #levelView[data-pane=chat] .outpane, #levelView[data-pane=out] .chatpane { display:none; }
 }
@@ -132,13 +131,12 @@ table { border-collapse:collapse; width:100%; } td, th { text-align:left; paddin
 .map svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
 .map path { fill:none; stroke:var(--line); stroke-width:10; stroke-linecap:round; stroke-dasharray:2 18; vector-effect:non-scaling-stroke; }
 .node { position:absolute; transform:translate(-50%,-38px); display:flex; flex-direction:column; align-items:center; gap:4px; background:none; box-shadow:none; color:var(--ink);
-  padding:0; width:150px; font-weight:600; }
+  padding:0; width:150px; font-weight:600; --w:var(--brand); }
 .node:hover { box-shadow:none; } .node:disabled { opacity:1; }
 .ball { position:relative; width:76px; height:76px; border-radius:50%; display:grid; place-items:center; font-size:2rem; background:var(--card); border:4px solid var(--line);
   box-shadow:var(--shadow); transition:transform .15s; }
 .node:not(:disabled):hover .ball { transform:scale(1.08); }
 .node.done .ball { border-color:var(--ok); background:color-mix(in srgb,var(--ok) 14%,var(--card)); }
-.node { --w:var(--brand); }
 .node:nth-of-type(5n+2) { --w:var(--teal); } .node:nth-of-type(5n+3) { --w:var(--coral); } .node:nth-of-type(5n+4) { --w:var(--pink); } .node:nth-of-type(5n+5) { --w:var(--sun); }
 .node.current .ball { border-color:var(--w); background:color-mix(in srgb,var(--w) 16%,var(--card)); animation:pulse 1.8s infinite; }
 .node.pending .ball { border-color:var(--sun); background:var(--warn); }
@@ -173,8 +171,7 @@ table { border-collapse:collapse; width:100%; } td, th { text-align:left; paddin
 /* room header: controls, then what is shared with the class (code first) */
 .roomtop { flex-direction:column; align-items:stretch; position:static; }
 .roomtop > .row { gap:.6rem; } .roomtop .grow { flex:1 1 14rem; }
-.roomtop .linkbox { flex:1; width:auto; min-width:12rem; }
-.linkbox { width:16rem; font-size:.85rem; padding:.45em .6em; }
+.linkbox { flex:1; width:auto; min-width:12rem; font-size:.85rem; padding:.45em .6em; }
 .settings { position:relative; } .settings summary { list-style:none; cursor:pointer; font-size:1.3rem; }
 .settings > div { position:absolute; right:0; top:2.2rem; z-index:6; background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:1rem; width:300px; box-shadow:var(--shadow); }
 .dot { width:9px; height:9px; border-radius:50%; background:var(--line); flex:none; } .dot.on { background:var(--ok); }
@@ -204,7 +201,7 @@ iframe.studentview { flex:1; width:100%; min-height:0; border:1px solid var(--li
 .lvcard .emoji { width:3.6rem; text-align:center; font-size:1.2rem; padding:.4em; }
 .lvcard .grow { min-width:10rem; }
 .lvgrid { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; } .lvgrid label { margin-top:.6em; }
-@media (max-width:700px) { .lvgrid { grid-template-columns:1fr; } .linkbox { width:100%; } }
+@media (max-width:700px) { .lvgrid { grid-template-columns:1fr; } }
 
 /* Flags: inline SVG, as flag emoji show as letters on Windows */
 :root { --fa:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'><path fill='%2300b5e2' d='M0 0h30v7H0z'/><path fill='%23ef3340' d='M0 7h30v6H0z'/><path fill='%23509e2f' d='M0 13h30v7H0z'/><circle cx='13' cy='10' r='3.3' fill='%23fff'/><circle cx='14.1' cy='10' r='2.7' fill='%23ef3340'/></svg>"); --fe:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'><path fill='%23012169' d='M0 0h30v20H0z'/><path d='M0 0l30 20M30 0L0 20M15 0v20M0 10h30' stroke='%23fff' stroke-width='4'/><path d='M0 0l30 20M30 0L0 20M15 0v20M0 10h30' stroke='%23c8102e' stroke-width='2'/></svg>"); }

@@ -10,7 +10,7 @@
   <div class="card">
     <div class="seg"><button id="tabS" class="on" data-t="student" type="button"></button><button id="tabT" data-t="teacher" type="button"></button></div>
     <form id="join">
-      <div id="invited" hidden><p class="muted" style="margin:0"><span data-t="invitedTo"></span></p><h2 id="roomName" style="margin:.1em 0 0"></h2><p class="muted" id="courseName" style="margin:0 0 .4rem"></p></div>
+      <div id="invited" hidden><p class="muted" style="margin:0" data-t="invitedTo"></p><h2 id="roomName" style="margin:.1em 0 0"></h2><p class="muted" id="courseName" style="margin:0 0 .4rem"></p></div>
       <div id="codeBox"><label data-t="code"></label><input id="code" maxlength="8" autocomplete="off"></div>
       <p class="muted" id="newHere" data-t="newHere" style="margin:.6rem 0 0"></p>
       <label data-t="nickname"></label><input id="nick" maxlength="20" autocomplete="off" required>
@@ -30,8 +30,8 @@
   <p style="text-align:center"><button class="ghost" id="lang"></button></p>
 </div></div>
 <script type="module">
-import { api, codeForm, t, applyI18n, toggleLang, $, langHtml } from '/common.js';
-applyI18n(); $('#lang').innerHTML = langHtml(); $('#lang').onclick = toggleLang;
+import { api, codeForm, t, initPage, $ } from '/common.js';
+initPage();
 // The teacher tab asks for the access code; the email form (admin) is one click further.
 const tab = (st) => { $('#join').hidden = !st; $('#teach').hidden = st; $('#login').hidden = true; $('#tabS').classList.toggle('on', st); $('#tabT').classList.toggle('on', !st); };
 $('#codeHere').append(codeForm(() => (location = '/teacher.html')));
