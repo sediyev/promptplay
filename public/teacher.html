@@ -6,19 +6,18 @@
 <div id="root"></div>
 <dialog id="modal" class="modal" aria-labelledby="mt"><div><div class="row"><b class="grow" id="mt"></b><button class="ghost" id="mc" data-t="close"></button></div><div id="mb" class="pane grow"></div></div></dialog>
 <script type="module">
-import { api, teacherGate, t, getLang, applyI18n, toggleLang, esc, $, onEvents, gameFrame, creationCard, stars, toast, langHtml, addStrings } from '/common.js';
-import '/library-i18n.js';
+import { api, teacherGate, t, getLang, initPage, esc, $, onEvents, gameFrame, creationCard, stars, toast, addStrings } from '/common.js';
+import { modeOptions, approvalOptions, consentBox } from '/library-i18n.js';
 import { joinCall, inCall } from '/call.js';
 addStrings({
   en: { aw_tab: 'on another tab', aw_window: 'in another window', aw_left: 'left the PromptPlay page', aw_away: 'away', aw_min: 'min', aw_lt1: '<1 min',
     aw_notify: '🔔 Tell me when a student leaves the page', aw_hint: 'Not on the PromptPlay page right now (they may have a good reason). This is only a status.',
     aw_summary: 'Left the page {n} times this session, {m} in total.', aw_once: 'Left the page once this session, {m} in total.', aw_none: 'Stayed on the page this session.',
-    mt_new: '📹 Video meeting', mt_sub: 'Meet your students face to face, like a video call app. No course to prepare: share the link and start.',
-    mt_name: 'Meeting name', mt_create: '📹 Create meeting room', mt_label: '📹 Video meeting', mt_start: '▶ Start meeting', mt_end: '■ End meeting',
+    mt_sub: 'Meet your students face to face, like a video call app. No course to prepare: share the link and start.',
+    mt_name: 'Meeting name', mt_create: '📹 Create meeting room', mt_start: '▶ Start meeting', mt_end: '■ End meeting',
     mt_join: '📹 Join the meeting', mt_closed: 'The meeting has not started. Press "Start meeting": your camera and microphone turn on and students can come in with the link.',
     mt_running: 'The meeting is running. Join it to see and hear everyone.', mt_people: 'People', mt_room: 'up to {n} people',
-    mt_confirmEnd: 'End the meeting? Everyone will be logged out until you start it again.', cutOff: 'cut off (too long)',
-    sp_type: 'Room type', sp_live: 'Live lesson (open while you run the session)', sp_self: 'Self-paced (open until you close it)',
+    cutOff: 'cut off (too long)',
     sp_label: 'Self-paced', sp_open: 'OPEN', sp_openRoom: '▶ Open the room', sp_closeRoom: '■ Close the room',
     sp_confirmClose: 'Close the room? Students will be logged out and cannot come in until you open it again.',
     sp_stays: 'A self-paced room stays open day and night until you close it. Students come in with the link whenever they like. The daily message limit and the safety filter still apply.',
@@ -28,12 +27,11 @@ addStrings({
   az: { aw_tab: 'başqa vərəqdədir', aw_window: 'başqa pəncərədədir', aw_left: 'PromptPlay səhifəsindən çıxdı', aw_away: 'kənarda', aw_min: 'dəq', aw_lt1: '<1 dəq',
     aw_notify: '🔔 Şagird səhifədən çıxanda mənə xəbər ver', aw_hint: 'Hazırda PromptPlay səhifəsində deyil (səbəbi ola bilər). Bu, sadəcə vəziyyət məlumatıdır.',
     aw_summary: 'Bu dərsdə səhifədən {n} dəfə çıxıb, cəmi {m}.', aw_once: 'Bu dərsdə səhifədən 1 dəfə çıxıb, cəmi {m}.', aw_none: 'Bu dərsdə səhifədə qalıb.',
-    mt_new: '📹 Video görüş', mt_sub: 'Şagirdlərlə video zəng proqramındakı kimi üz-üzə görüşün. Kurs hazırlamaq lazım deyil: linki paylaşın və başlayın.',
-    mt_name: 'Görüşün adı', mt_create: '📹 Görüş otağı aç', mt_label: '📹 Video görüş', mt_start: '▶ Görüşü başlat', mt_end: '■ Görüşü bitir',
+    mt_sub: 'Şagirdlərlə video zəng proqramındakı kimi üz-üzə görüşün. Kurs hazırlamaq lazım deyil: linki paylaşın və başlayın.',
+    mt_name: 'Görüşün adı', mt_create: '📹 Görüş otağı aç', mt_start: '▶ Görüşü başlat', mt_end: '■ Görüşü bitir',
     mt_join: '📹 Görüşə qoşul', mt_closed: 'Görüş hələ başlamayıb. «Görüşü başlat» düyməsini basın: kamera və mikrofonunuz açılacaq, şagirdlər isə linklə daxil ola biləcək.',
     mt_running: 'Görüş davam edir. Hamını görmək və eşitmək üçün qoşulun.', mt_people: 'İştirakçılar', mt_room: '{n} nəfərədək',
-    mt_confirmEnd: 'Görüş bitirilsin? Yenidən başladana qədər hamı çıxarılacaq.', cutOff: 'yarımçıq qaldı (çox uzun idi)',
-    sp_type: 'Otağın növü', sp_live: 'Canlı dərs (siz dərsi apardıqca açıqdır)', sp_self: 'Sərbəst otaq (siz bağlayana qədər açıqdır)',
+    cutOff: 'yarımçıq qaldı (çox uzun idi)',
     sp_label: 'Sərbəst otaq', sp_open: 'AÇIQ', sp_openRoom: '▶ Otağı aç', sp_closeRoom: '■ Otağı bağla',
     sp_confirmClose: 'Otaq bağlansın? Şagirdlər çıxarılacaq və siz yenidən açana qədər daxil ola bilməyəcək.',
     sp_stays: 'Sərbəst otaq siz bağlayana qədər gecə-gündüz açıq qalır. Şagirdlər linklə istədikləri vaxt daxil olur. Günlük mesaj limiti və təhlükəsizlik filtri işləməyə davam edir.',
@@ -50,7 +48,7 @@ const awayPill = (s) => awayNow(s) ? `<span class="awaypill" title="${esc(t('aw_
 let awayNotify = true;
 try { awayNotify = localStorage.getItem('awayNotify') !== '0'; } catch {}
 import { md } from '/md.js';
-applyI18n(); $('#lang').innerHTML = langHtml(); $('#lang').onclick = toggleLang;
+initPage();
 $('#out').onclick = async () => { await api('/api/logout', 'POST'); location = '/join#teacher'; };
 $('#mc').onclick = () => $('#modal').close();
 $('#modal').onclose = () => $('#mb').replaceChildren(); // stops a game or the student view that was open
@@ -72,21 +70,21 @@ async function listPage() {
   root.innerHTML = `<div class="layout">
     <div><a class="card libcta" href="/library.html"><span class="lc-emoji" aria-hidden="true">📚</span><span><b>${t('lib_quick')}</b><br><span class="muted">${t('lib_quickSub')}</span></span></a>
     <a class="card libcta" href="/center" style="margin-top:12px"><span class="lc-emoji" aria-hidden="true">🧭</span><span><b>${t('ce_card')}</b><br><span class="muted">${t('ce_cardSub')}</span></span></a>
-    <div class="card" style="margin-top:12px"><h2>${t('mt_new')}</h2><p class="muted" style="margin-top:0">${t('mt_sub')}</p>
+    <div class="card" style="margin-top:12px"><h2>${t('mt_label')}</h2><p class="muted" style="margin-top:0">${t('mt_sub')}</p>
       <label for="mn">${t('mt_name')}</label><input id="mn" maxlength="60">
-      <label style="display:flex;gap:.5rem;align-items:flex-start;color:inherit"><input type="checkbox" id="mc2" style="width:auto;margin-top:.3rem">${t('consent')}</label>
+      ${consentBox('mc2')}
       <p class="err" id="merr"></p><button id="mm">${t('mt_create')}</button></div>
     <div class="card" style="margin-top:12px"><h2>${t('newRoom')}</h2>
       ${courses.length ? `<label>${t('roomName')}</label><input id="cn" maxlength="60">
       <label>${t('course')}</label><select id="co">${courses.map((c) => `<option value="${c.id}">${esc(c.title)} (${c.levels} ${t('levelsN')})</option>`).join('')}</select>
-      <label for="md">${t('sp_type')}</label><select id="md"><option value="live">${t('sp_live')}</option><option value="self">${t('sp_self')}</option></select>
-      <label>${t('approvalMode')}</label><select id="ap"><option value="ai">${t('approval_ai')}</option><option value="teacher">${t('approval_teacher')}</option></select>
+      <label for="md">${t('lib_roomType')}</label><select id="md">${modeOptions()}</select>
+      <label>${t('approvalMode')}</label><select id="ap">${approvalOptions()}</select>
       <label>${t('dailyLimit')}</label><input id="dl" type="number" min="1" value="30">
-      <label style="display:flex;gap:.5rem;align-items:flex-start;color:inherit"><input type="checkbox" id="cc" style="width:auto;margin-top:.3rem">${t('consent')}</label>
+      ${consentBox('cc')}
       <p class="err" id="err"></p><button id="mk">${t('create')}</button>` : `<p class="muted">${t('noCourses')}</p>`}</div>
     <div class="card" style="margin-top:12px"><div class="row wrapx"><h2 class="grow">${t('courses')}</h2></div>
       <div class="row wrapx" style="margin-bottom:.6rem"><a class="btnlink" href="/course.html">${t('newCourse')}</a><button class="ghost" id="st">${t('starter')}</button>
-        <label class="ghost btnlike" style="margin:0">${t('importCourse')}<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+        <label class="btnlike" style="margin:0">${t('importCourse')}<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
       <p class="err" id="ierr"></p>
       ${courses.map((c) => `<a class="classlink" href="/course.html?id=${c.id}"><span><b>${esc(c.title)}</b><br><span class="muted">${c.levels} ${t('levelsN')} · ${c.rooms} ${t('roomsN')}</span></span><span class="row">${c.library_slug ? `<span class="pill soft">📚 ${t('lib_made')}</span>` : ''}<span class="pill">${t('edit')}</span></span></a>`).join('') || `<p class="muted">${t('empty')}</p>`}
     </div></div>
@@ -94,7 +92,7 @@ async function listPage() {
       <span class="pill ${c.live ? 'live' : ''}">${c.live ? '● ' + t(c.mode === 'self' ? 'sp_open' : 'liveNow') : t('closedRoom')}</span></a>`).join('') || `<p class="muted">${t('empty')}</p>`}</div></div>`;
   $('#mm').onclick = async () => {
     if (!$('#mc2').checked) return ($('#merr').textContent = t('consentNeeded'));
-    try { const r = await api('/api/classes', 'POST', { kind: 'meeting', name: $('#mn').value || t('mt_new').replace('📹 ', ''), consent: true }); location = '?class=' + r.id; }
+    try { const r = await api('/api/classes', 'POST', { kind: 'meeting', name: $('#mn').value || t('mt_label').replace('📹 ', ''), consent: true }); location = '?class=' + r.id; }
     catch (x) { $('#merr').textContent = x.code; }
   };
   if ($('#mk')) $('#mk').onclick = async () => {
@@ -110,7 +108,7 @@ async function listPage() {
   };
   $('#imp').onchange = async (e) => {
     try { await api('/api/courses', 'POST', JSON.parse(await e.target.files[0].text())); listPage(); }
-    catch (x) { $('#ierr').textContent = x instanceof SyntaxError ? t('badFile') : (['title', 'levels'].includes(x.code) ? t(x.code + '_err') : t('badFile')); }
+    catch (x) { $('#ierr').textContent = ['title', 'levels'].includes(x.code) ? t(x.code + '_err') : t('badFile'); } // also a file that is not JSON
   };
 }
 
@@ -136,6 +134,7 @@ async function roomPage(id) {
   let meeting = false; // a video meeting room: no course, so the call takes the place of the map, the chats and the gallery
   const stu = (sid) => cls?.students.find((s) => s.id == sid);
   const levelOf = (lid) => cls?.levels.find((l) => l.id === lid);
+  const patch = async (body) => { await api('/api/classes/' + id, 'PATCH', body); await refresh(); }; // how every room setting is saved
 
   function renderHead() {
     const self = cls.mode === 'self' && !meeting;
@@ -146,8 +145,8 @@ async function roomPage(id) {
       <button id="lv" class="${cls.live ? 'bad' : 'ok'}">${t(cls.live ? (meeting ? 'mt_end' : self ? 'sp_closeRoom' : 'endSession') : meeting ? 'mt_start' : self ? 'sp_openRoom' : 'startSession')}</button>
       ${callHead()}
       <details class="settings"><summary aria-label="${t('roomSettings')}" title="${t('roomSettings')}">⚙️</summary><div>
-        <div class="courseonly"><label for="rm">${t('sp_type')}</label><select id="rm"><option value="live">${t('sp_live')}</option><option value="self">${t('sp_self')}</option></select>
-        <label>${t('approvalMode')}</label><select id="ap"><option value="ai">${t('approval_ai')}</option><option value="teacher">${t('approval_teacher')}</option></select>
+        <div class="courseonly"><label for="rm">${t('lib_roomType')}</label><select id="rm">${modeOptions()}</select>
+        <label>${t('approvalMode')}</label><select id="ap">${approvalOptions()}</select>
         <label>${t('dailyLimit')}</label><div class="row"><input id="dl" type="number" min="1" value="${cls.daily_limit}"><button class="ghost" id="dls">${t('save2')}</button></div></div>
         <label style="display:flex;gap:.5rem;align-items:center;color:inherit"><input type="checkbox" id="an" ${awayNotify ? 'checked' : ''}>${t('aw_notify')}</label>
         <p></p><button id="pa" class="courseonly ${cls.paused ? 'ok' : 'bad'}">${cls.paused ? t('resumeAll') : t('pauseAll')}</button>
@@ -156,14 +155,14 @@ async function roomPage(id) {
         <span class="muted">${t('inviteLink')}:</span><input readonly value="${esc(link)}" id="link" class="linkbox" aria-label="${t('inviteLink')}">
         <button class="ghost" id="cp">${t('copy')}</button><button class="ghost" id="qr">${t('qr')}</button><button class="ghost" id="nl">${t('newLink')}</button></div>`;
     $('#ap').value = cls.approval; $('#rm').value = self ? 'self' : 'live';
-    $('#rm').onchange = async (e) => { await api('/api/classes/' + id, 'PATCH', { mode: e.target.value }); refresh(); };
+    $('#rm').onchange = (e) => patch({ mode: e.target.value });
     if (open) { $('.settings').open = true; $('#dl').value = dl; }
     if ($('#callGo')) $('#callGo').onclick = startCall;
     if ($('#callEnd')) $('#callEnd').onclick = async () => { if (confirm(t('call_confirmEnd'))) await api(`/api/classes/${id}/call`, 'POST', { open: false }); };
     $('#lv').onclick = async () => {
-      if (cls.live && !confirm(t(meeting ? 'mt_confirmEnd' : self ? 'sp_confirmClose' : 'confirmEnd'))) return;
+      if (cls.live && !confirm(t(meeting ? 'call_confirmEndMeet' : self ? 'sp_confirmClose' : 'confirmEnd'))) return;
       const start = !cls.live;
-      await api('/api/classes/' + id, 'PATCH', { live: start }); await refresh();
+      await patch({ live: start });
       if (start && meeting) startCall(); // starting a meeting takes the teacher straight into it
     };
     $('#cp').onclick = async () => { $('#link').select(); try { await navigator.clipboard.writeText(link); } catch { document.execCommand('copy'); } toast(t('copied'), 'ok'); };
@@ -172,11 +171,11 @@ async function roomPage(id) {
       box.innerHTML = `<img src="/api/classes/${id}/qr.svg?v=${encodeURIComponent(cls.invite)}" alt="QR"><p>${t('share2')}</p><b>${esc(link)}</b>`;
       openModal(cls.name, box);
     };
-    $('#nl').onclick = async () => { if (!confirm(t('confirmNewLink'))) return; await api('/api/classes/' + id, 'PATCH', { regen_invite: true }); refresh(); };
-    $('#ap').onchange = async (e) => { await api('/api/classes/' + id, 'PATCH', { approval: e.target.value }); refresh(); };
-    $('#dls').onclick = async () => { await api('/api/classes/' + id, 'PATCH', { daily_limit: +$('#dl').value }); refresh(); };
+    $('#nl').onclick = () => { if (confirm(t('confirmNewLink'))) patch({ regen_invite: true }); };
+    $('#ap').onchange = (e) => patch({ approval: e.target.value });
+    $('#dls').onclick = () => patch({ daily_limit: +$('#dl').value });
     $('#an').onchange = (e) => { awayNotify = e.target.checked; try { localStorage.setItem('awayNotify', awayNotify ? '1' : '0'); } catch {} };
-    $('#pa').onclick = async () => { await api('/api/classes/' + id, 'PATCH', { paused: !cls.paused }); refresh(); };
+    $('#pa').onclick = () => patch({ paused: !cls.paused });
   }
   // Video call: the teacher opens it for the room and joins with camera and microphone on; students join from their page.
   function callHead() {
@@ -249,7 +248,7 @@ async function roomPage(id) {
         ${quiet ? '' : `<button class="ghost" id="seen">${t('sp_seen')}</button>`}</div>
       ${quiet ? `<p class="muted" style="margin:.4rem 0 0">${t('sp_quiet')}</p>` : `<div class="metas" style="margin:.6rem 0">${n('sp_active', d.active)}${n('sp_msgs', d.messages)}${n('sp_checked', d.checked)}${n('sp_waiting', cls.pending.length)}${n('sp_alerts', d.alerts.length)}</div>
         ${d.alerts.map((m) => `<div class="alert ${m.flag === 'self_harm' ? 'urgent' : ''}">🚨 ${esc(m.avatar)} <b>${esc(m.nickname)}</b>: ${esc(t('sc_' + m.flag))} · ${new Date(m.created).toLocaleString()}<br><span style="font-weight:400">${esc(m.content)}</span></div>`).join('') || `<p class="muted" style="margin:0">${t('sp_noAlerts')}</p>`}`}`;
-    if ($('#seen')) $('#seen').onclick = async () => { await api('/api/classes/' + id, 'PATCH', { seen: true }); refresh(); };
+    if ($('#seen')) $('#seen').onclick = () => patch({ seen: true });
   }
   function renderPending() {
     $('#pending').hidden = !cls.pending.length;

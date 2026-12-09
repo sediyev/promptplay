@@ -1,6 +1,7 @@
-// Strings of the course library (library.html), the library controls on the admin page and the library hints on the teacher page.
+// Strings of the course library (library.html), the library controls on the admin page and the library hints on the teacher page,
+// and the pieces of the room form that the teacher page and the library share.
 // Kept out of common.js so the public home page does not pay for them. The Azerbaijani text needs a native-speaker read-through before launch.
-import { addStrings } from '/common.js';
+import { addStrings, t } from '/common.js';
 
 addStrings({
   en: {
@@ -22,9 +23,9 @@ addStrings({
     lib_back: '← Library', lib_made: 'From the library',
     lib_roomType: 'Room type', lib_modeLive: 'Live lesson (open while you run the session)', lib_modeSelf: 'Self-paced (open until you close it)',
     lib_quick: 'Pick a ready-made course', lib_quickSub: 'Filter by age, theme and length, preview every level and open a room in a minute.',
-    adm_lib: 'Course library', adm_libHelp: 'Choose which library courses teachers can see. Hiding a course does not change rooms or copies that teachers already made.',
+    adm_libHelp: 'Choose which library courses teachers can see. Hiding a course does not change rooms or copies that teachers already made.',
     adm_visible: 'Visible', adm_hiddenL: 'Hidden', adm_add: 'Add an in-house course', adm_addHelp: 'Upload a course in the library JSON format (see the README). It appears in the library next to the built-in courses.',
-    adm_upload: '⬆ Upload library course (JSON)', adm_delete: 'Remove', adm_builtin: 'Built in', adm_inhouse: 'In-house', adm_preview: 'Preview', adm_download: '⬇ JSON',
+    adm_upload: '⬆ Upload library course (JSON)', adm_builtin: 'Built in', adm_inhouse: 'In-house', adm_preview: 'Preview', adm_download: '⬇ JSON',
     adm_bad: 'That file is not a valid library course. Problem with:', adm_exists: 'This id belongs to a built-in course. Choose another id.', adm_confirmDelete: 'Remove this in-house course from the library?',
   },
   az: {
@@ -46,12 +47,17 @@ addStrings({
     lib_back: '← Kitabxana', lib_made: 'Kitabxanadan',
     lib_roomType: 'Otağın növü', lib_modeLive: 'Canlı dərs (siz dərsi apardıqca açıqdır)', lib_modeSelf: 'Sərbəst otaq (siz bağlayana qədər açıqdır)',
     lib_quick: 'Hazır kurs seç', lib_quickSub: 'Yaşa, mövzuya və müddətə görə axtar, hər səviyyəyə bax və bir dəqiqəyə otaq aç.',
-    adm_lib: 'Kurs kitabxanası', adm_libHelp: 'Müəllimlərin hansı kitabxana kurslarını görəcəyini seç. Kursu gizlətmək müəllimlərin artıq düzəltdiyi otaqlara və nüsxələrə təsir etmir.',
+    adm_libHelp: 'Müəllimlərin hansı kitabxana kurslarını görəcəyini seç. Kursu gizlətmək müəllimlərin artıq düzəltdiyi otaqlara və nüsxələrə təsir etmir.',
     adm_visible: 'Görünür', adm_hiddenL: 'Gizli', adm_add: 'Öz kursunu əlavə et', adm_addHelp: 'Kursu kitabxana JSON formatında yüklə (README-yə bax). O, daxili kurslarla yanaşı kitabxanada görünəcək.',
-    adm_upload: '⬆ Kitabxana kursu yüklə (JSON)', adm_delete: 'Sil', adm_builtin: 'Daxili', adm_inhouse: 'Öz kursumuz', adm_preview: 'Bax', adm_download: '⬇ JSON',
+    adm_upload: '⬆ Kitabxana kursu yüklə (JSON)', adm_builtin: 'Daxili', adm_inhouse: 'Öz kursumuz', adm_preview: 'Bax', adm_download: '⬇ JSON',
     adm_bad: 'Bu fayl düzgün kitabxana kursu deyil. Problem burada:', adm_exists: 'Bu id daxili kursa məxsusdur. Başqa id seç.', adm_confirmDelete: 'Bu kurs kitabxanadan silinsin?',
   },
 });
 
 // "Ages {a} to {b}" -> filled in
 export const fmt = (s, vars) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+
+// Room form: the same choices on the teacher page (new room, room settings) and in the library (open a room).
+export const modeOptions = () => `<option value="live">${t('lib_modeLive')}</option><option value="self">${t('lib_modeSelf')}</option>`;
+export const approvalOptions = () => `<option value="ai">${t('approval_ai')}</option><option value="teacher">${t('approval_teacher')}</option>`;
+export const consentBox = (id) => `<label style="display:flex;gap:.5rem;align-items:flex-start;color:inherit"><input type="checkbox" id="${id}" style="margin-top:.3rem">${t('consent')}</label>`;

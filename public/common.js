@@ -1,8 +1,8 @@
 const DICT = {
   en: {
-    app: 'PromptPlay', join: 'Join class', code: 'Class code', nickname: 'Nickname (not your real name!)', go: '🚀 Go',
+    code: 'Class code', nickname: 'Nickname (not your real name!)', go: '🚀 Go',
     email: 'Email', password: 'Password', login: '🔑 Log in', logout: '🚪 Log out',
-    bad_code: 'Class code not found', bad_nick: 'Nickname is too short',
+    bad_nick: 'Nickname is too short',
     bad_login: 'Wrong email or password', bad_code: 'That code is not right', accessTitle: 'Teacher entrance', accessHelp: 'No account needed. Write the access code.', accessCode: 'Access code', enter: 'Enter', toHome: '← Home page', withEmail: 'Log in with email (admin)',
     seen: '👀 Your teacher can see everything you write here, and whether this page is open in front of you.',
     placeholder: 'Type your message…', send: '📨 Send', left: 'messages left today',
@@ -17,24 +17,23 @@ const DICT = {
     yourGame: '🎮 Your game', noGame: 'Ask the AI to make a game and it will appear here!', save: '💾 Save', saved: 'Saved!',
     share: '📤 Share with class', unshare: 'Stop sharing', delete: '🗑️ Delete', play: '▶️ Play', by: 'by',
     showcase: '⭐ Your teacher is showing a game', close: 'Close', chat: 'Chat',
-    classes: 'My classes', dailyLimit: 'Daily messages per student',
+    dailyLimit: 'Daily messages per student',
     consent: 'I confirm that parental consent was collected for every student in this class, including for video calls with the teacher.', create: '➕ Create',
     consentNeeded: 'Please confirm parental consent first.', students: '👥 Students', pauseAll: '⏸️ Pause class', resumeAll: '▶️ Resume class',
-    pause: 'Pause', resume: 'Resume', kick: 'Remove', live: '💬 Live chats', everyone: 'Everyone', date: 'Date',
-    title: 'Title',
-    games: 'Student games', showToClass: '📺 Show to class', noGames: 'No games yet.',
-    alerts: '🚨 Safety alerts', blockedMsg: 'blocked', today: 'today', save2: 'Save', back: '← Back', empty: 'Nothing yet.',
+    pause: 'Pause', resume: 'Resume', live: '💬 Live chats', everyone: 'Everyone',
+    title: 'Title', showToClass: '📺 Show to class', noGames: 'No games yet.',
+    blockedMsg: 'blocked', save2: 'Save', back: '← Back', empty: 'Nothing yet.',
     code2: 'Join code', admin: '🛡️ Admin', teachers: '🎓 Teachers', addTeacher: '➕ Add teacher', name: 'Name', usage: '📊 Usage',
     cap: 'Spending cap ($, 0 = none)', retention: 'Keep logs for (days)', spent: 'Spent', cost: 'Cost', tokens: 'Tokens',
-    teacher: 'Teacher', cls: 'Class', exists: 'Email already exists', invalid: 'Check the fields (password min 6 chars)',
+    cls: 'Class', exists: 'Email already exists', invalid: 'Check the fields (password min 6 chars)',
     sc_sexual: 'sexual content', sc_violence: 'violence', sc_self_harm: 'possible self-harm / danger',
     sc_hate: 'hate', sc_drugs: 'drugs', sc_personal_info: 'personal info', sc_jailbreak: 'rule bypass attempt', sc_other: 'unsafe',
     showing: 'Showing to class', lang: 'AZ', tagline: 'Learn to talk to AI by building games', student: 'Student', teacher: 'Teacher',
   },
   az: {
-    app: 'PromptPlay', join: 'Sinfə qoşul', code: 'Sinif kodu', nickname: 'Ləqəb (real adın yox!)', go: '🚀 Başla',
+    code: 'Sinif kodu', nickname: 'Ləqəb (real adın yox!)', go: '🚀 Başla',
     email: 'E-poçt', password: 'Parol', login: '🔑 Daxil ol', logout: '🚪 Çıxış',
-    bad_code: 'Sinif kodu tapılmadı', bad_nick: 'Ləqəb çox qısadır',
+    bad_nick: 'Ləqəb çox qısadır',
     bad_login: 'E-poçt və ya parol səhvdir', bad_code: 'Kod düz deyil', accessTitle: 'Müəllim girişi', accessHelp: 'Hesab lazım deyil. Giriş kodunu yazın.', accessCode: 'Giriş kodu', enter: 'Daxil ol', toHome: '← Ana səhifə', withEmail: 'E-poçt ilə daxil ol (admin)',
     seen: '👀 Müəllimin burada yazdığın hər şeyi və bu səhifənin qarşında açıq olub-olmadığını görə bilir.',
     placeholder: 'Mesajını yaz…', send: '📨 Göndər', left: 'mesaj qalıb (bu gün)',
@@ -49,16 +48,15 @@ const DICT = {
     yourGame: '🎮 Sənin oyunun', noGame: 'Süni intellektdən oyun düzəltməsini istə, burada görünəcək!', save: '💾 Yadda saxla', saved: 'Saxlanıldı!',
     share: '📤 Siniflə paylaş', unshare: 'Paylaşmanı dayandır', delete: '🗑️ Sil', play: '▶️ Oyna', by: 'müəllif:',
     showcase: '⭐ Müəllim bir oyun göstərir', close: 'Bağla', chat: 'Çat',
-    classes: 'Siniflərim', dailyLimit: 'Şagird üçün günlük mesaj sayı',
+    dailyLimit: 'Şagird üçün günlük mesaj sayı',
     consent: 'Bu sinifdəki bütün şagirdlər üçün valideyn razılığının, o cümlədən müəllimlə video zənglər üçün, alındığını təsdiq edirəm.', create: '➕ Əlavə et',
     consentNeeded: 'Əvvəlcə valideyn razılığını təsdiq edin.', students: '👥 Şagirdlər', pauseAll: '⏸️ Sinfi dayandır', resumeAll: '▶️ Sinfi davam etdir',
-    pause: 'Dayandır', resume: 'Davam', kick: 'Çıxar', live: '💬 Canlı çatlar', everyone: 'Hamı', date: 'Tarix',
-    title: 'Başlıq',
-    games: 'Şagird oyunları', showToClass: '📺 Sinfə göstər', noGames: 'Hələ oyun yoxdur.',
-    alerts: '🚨 Təhlükəsizlik xəbərdarlıqları', blockedMsg: 'bloklandı', today: 'bu gün', save2: 'Yadda saxla', back: '← Geri', empty: 'Hələ heç nə yoxdur.',
+    pause: 'Dayandır', resume: 'Davam', live: '💬 Canlı çatlar', everyone: 'Hamı',
+    title: 'Başlıq', showToClass: '📺 Sinfə göstər', noGames: 'Hələ oyun yoxdur.',
+    blockedMsg: 'bloklandı', save2: 'Yadda saxla', back: '← Geri', empty: 'Hələ heç nə yoxdur.',
     code2: 'Qoşulma kodu', admin: '🛡️ Admin', teachers: '🎓 Müəllimlər', addTeacher: '➕ Müəllim əlavə et', name: 'Ad', usage: '📊 İstifadə',
     cap: 'Xərc limiti ($, 0 = limitsiz)', retention: 'Qeydləri saxla (gün)', spent: 'Xərclənib', cost: 'Xərc', tokens: 'Token',
-    teacher: 'Müəllim', cls: 'Sinif', exists: 'Bu e-poçt artıq var', invalid: 'Sahələri yoxlayın (parol min. 6 simvol)',
+    cls: 'Sinif', exists: 'Bu e-poçt artıq var', invalid: 'Sahələri yoxlayın (parol min. 6 simvol)',
     sc_sexual: 'qeyri-münasib məzmun', sc_violence: 'zorakılıq', sc_self_harm: 'özünə zərər / təhlükə ehtimalı',
     sc_hate: 'nifrət', sc_drugs: 'narkotik', sc_personal_info: 'şəxsi məlumat', sc_jailbreak: 'qaydaları keçməyə cəhd', sc_other: 'təhlükəli',
     showing: 'Sinfə göstərilir', lang: 'EN', tagline: 'Oyun düzəldərək süni intellektlə danışmağı öyrən', student: 'Şagird', teacher: 'Müəllim',
@@ -76,7 +74,7 @@ Object.assign(DICT.en, {
   use_link: 'This nickname joined with the invite link. Open the link your teacher sent to come back in.',
   waitStart: 'The lesson has not started yet. Write your nickname and press "Go": you will get in as soon as your teacher starts.',
   waiting: '⏳ Waiting for your teacher…',
-  map: 'Map', level: 'Level', backToMap: '🗺️ Map', checkWork: '✅ Check my work', checking: 'Checking your work…', task: 'Your task',
+  level: 'Level', backToMap: '🗺️ Map', checkWork: '✅ Check my work', checking: 'Checking your work…', task: 'Your task',
   passed: 'Level complete!', notYet: 'Not quite yet!', pendingMsg: 'Sent to your teacher. Waiting for approval ⏳', pending: 'Waiting for teacher',
   no_work: 'Work on the task with the AI first!', no_output: 'Make your creation with the AI first, then check your work.',
   too_fast: 'Wait a few seconds before checking again.', locked: 'This level is still locked.', nextLevel: 'Next level →', keepGoing: 'Keep going',
@@ -116,7 +114,7 @@ Object.assign(DICT.az, {
   use_link: 'Bu ləqəb dəvət linki ilə qoşulub. Geri qayıtmaq üçün müəllimin göndərdiyi linki aç.',
   waitStart: 'Dərs hələ başlamayıb. Ləqəbini yaz və «Başla» düyməsini bas: müəllim dərsi başladan kimi içəri girəcəksən.',
   waiting: '⏳ Müəllimi gözləyirik…',
-  map: 'Xəritə', level: 'Səviyyə', backToMap: '🗺️ Xəritə', checkWork: '✅ İşimi yoxla', checking: 'İşin yoxlanılır…', task: 'Tapşırığın',
+  level: 'Səviyyə', backToMap: '🗺️ Xəritə', checkWork: '✅ İşimi yoxla', checking: 'İşin yoxlanılır…', task: 'Tapşırığın',
   passed: 'Səviyyə tamamlandı!', notYet: 'Hələ yox!', pendingMsg: 'Müəllimə göndərildi. Təsdiq gözlənilir ⏳', pending: 'Müəllim gözlənilir',
   no_work: 'Əvvəlcə süni intellektlə tapşırıq üzərində işlə!', no_output: 'Əvvəlcə süni intellektlə işini düzəlt, sonra yoxla.',
   too_fast: 'Yenidən yoxlamadan əvvəl bir neçə saniyə gözlə.', locked: 'Bu səviyyə hələ bağlıdır.', nextLevel: 'Növbəti səviyyə →', keepGoing: 'Davam et',
@@ -196,6 +194,8 @@ export async function api(url, method = 'GET', body) {
 }
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const $ = (s, r = document) => r.querySelector(s);
+// How a page starts: the texts are filled in and the language button (#lang) is wired.
+export function initPage() { applyI18n(); $('#lang').innerHTML = langHtml(); $('#lang').onclick = toggleLang; }
 
 // While the site is being tried out nobody needs an account: one shared code opens the teacher side (README "Access code").
 export function codeForm(done = () => location.reload()) {
@@ -235,7 +235,7 @@ export function extractGame(text, tag = 'html') {
 
 // Sandboxed iframe: scripts only, opaque origin, no network (CSP). Games can't touch the platform or each other.
 const CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; font-src data:; form-action 'none'">`;
-export function gameDoc(html) {
+function gameDoc(html) {
   const head = html.match(/<head[^>]*>/i);
   if (head) return html.replace(head[0], head[0] + CSP);
   return `<!doctype html><html><head><meta charset="utf-8">${CSP}</head><body>${html}</body></html>`;
