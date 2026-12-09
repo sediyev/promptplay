@@ -69,7 +69,7 @@ test('access code: the teacher side opens with one shared code and no account', 
   assert.equal((await call('c1', 'GET', '/api/classes')).status, 401, 'closed before the code');
   for (const code of ['', '2', '11', null]) {
     const r = await call('c1', 'POST', '/api/access', { code });
-    assert.deepEqual([r.status, r.data.error], [401, 'bad_code']);
+    assert.deepEqual([r.status, r.data.error], [401, 'bad_access']);
   }
   assert.deepEqual((await call('c1', 'POST', '/api/access', { code: ' 1 ' })).data, { role: 'teacher' });
   const me = (await call('c1', 'GET', '/api/me')).data;
@@ -87,6 +87,10 @@ test('access code: the teacher side opens with one shared code and no account', 
   // the pages ask for the code in a popup instead of sending people away
   for (const f of ['teacher.html', 'course.html', 'library.html']) assert.match(fs.readFileSync(path.join(ROOT, 'public', f), 'utf8'), /await teacherGate\(\)/, f);
   assert.match((await call('x', 'GET', '/join')).data, /id="codeHere"/, 'the teacher tab of the join page asks for the code');
+  // a wrong access code and a wrong class code are two different messages
+  const strings = fs.readFileSync(path.join(ROOT, 'public', 'common.js'), 'utf8');
+  for (const text of ["bad_code: 'Class code not found'", "bad_access: 'That code is not right'", "bad_code: 'Sinif kodu tapılmadı'", "bad_access: 'Kod düz deyil'"]) assert.ok(strings.includes(text), text);
+  assert.equal((await call('x', 'POST', '/api/join', { code: 'ZZZZZ', nickname: 'Ali', pin: '1234' })).data.error, 'bad_code');
 });
 
 test('access code: ACCESS_CODE= (empty) turns it off, another value replaces it', async () => {
