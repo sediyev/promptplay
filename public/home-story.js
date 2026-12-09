@@ -4,7 +4,7 @@
 // Each scene starts over when its chapter becomes current and pauses while the story is off screen or the tab is hidden.
 // The HTML already shows every scene's finished state, which is what reduced motion keeps.
 import { t } from '/common.js';
-import { $, $$, sleep, reduced, typeTo, burst } from '/home-fx.js';
+import { $, $$, sleep, reduced, replay, typeTo, burst } from '/home-fx.js';
 import { mini } from '/home-mini.js';
 
 const STOP = Symbol('stop');
@@ -28,12 +28,12 @@ function idea(el) {
 
 // ---------- 2. the prompt gets better, and each better prompt makes a better game ----------
 function prompt(el) {
-  const text = $('.prompt-t', el), tiers = $$('.tiers li', el), host = $('#miniPrompt'), game = mini(host, { ...SPACE, ramp: true, timer: true });
   const STEPS = [
     ['pu_p1', { theme: 'plain', square: true, player: false }],
     ['pu_p2', { theme: 'sky', item: '⭐' }],
     ['pu_p3', { ...SPACE, ramp: true, timer: true }],
   ];
+  const text = $('.prompt-t', el), tiers = $$('.tiers li', el), host = $('#miniPrompt'), game = mini(host, STEPS[2][1]);
   const tier = (i) => tiers.forEach((li, j) => li.classList.toggle('on', j === i));
   return {
     still() { text.textContent = t('pu_p3'); tier(2); game.set(STEPS[2][1]); game.pause(false); },
@@ -42,7 +42,7 @@ function prompt(el) {
       game.pause(false); text.textContent = ''; tier(-1); game.set(STEPS[0][1]); await wait(500);
       for (const [i, [key, cfg]] of STEPS.entries()) {
         tier(i); await type(text, key, i ? 26 : 50); await wait(260);
-        game.set(cfg, { fresh: true }); host.classList.remove('pop'); void host.offsetWidth; host.classList.add('pop');
+        game.set(cfg, { fresh: true }); replay(host, 'pop');
         if (i < 2) await wait(2300);
       }
     },
@@ -74,7 +74,7 @@ function build(el) {
       safe.classList.remove('show'); await type(usrT, 'pw_p2', 30); await wait(150);
       show(safe); bot.classList.add('think'); await wait(700);
       bot.classList.remove('think'); botT.textContent = ''; game.tune({ speed: 1.9 });
-      screen.classList.remove('zap'); void screen.offsetWidth; screen.classList.add('zap');
+      replay(screen, 'zap');
       await type(botT, 'pw_r2', 18);
     },
   };
@@ -144,9 +144,7 @@ export function initStory() {
   function show(i, again = false) {
     if (i === cur && !again) return;
     cur = i; const my = ++run;
-    steps.forEach((s, j) => s.classList.toggle('on', j === i));
-    scenes.forEach((s, j) => s.classList.toggle('on', j === i));
-    dots.forEach((d, j) => d.classList.toggle('on', j === i));
+    for (const list of [steps, scenes, dots]) list.forEach((e, j) => e.classList.toggle('on', j === i));
     SC.forEach((s, j) => j !== i && s.leave?.());
     if (reduced()) return SC[i].still();
     SC[i].play(tools(my)).catch((e) => { if (e !== STOP) throw e; });

@@ -5,16 +5,15 @@
 import { reduced } from '/home-fx.js';
 
 const N = 6, CYCLE = 20; // falling items at most, seconds in a round when the game has a timer
-const THEMES = ['plain', 'sky', 'space'];
 
-// cfg: { theme, item, player, gold, bombs, ramp, timer, speed }
+// cfg: { theme, item, player, square, gold, ramp, timer, speed }
 export function mini(host, cfg = {}) {
   host.classList.add('run');
   host.replaceChildren();
-  const el = (tag, cls, text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; host.append(e); return e; };
+  const el = (tag, cls, to = host) => { const e = document.createElement(tag); e.className = cls; to.append(e); return e; };
   const sq = el('b', 'mn-sq'), items = Array.from({ length: N }, () => el('i', 'mn-it')), pops = Array.from({ length: 4 }, () => el('em', 'mn-pop'));
-  const pl = el('b', 'mn-pl'), hud = el('span', 'mn-hud'), sc = document.createElement('b'), tm = document.createElement('u');
-  sc.className = 'mn-sc'; tm.className = 'mn-tm'; hud.append(sc, tm); pl.dataset.avatar = '';
+  const pl = el('b', 'mn-pl'), hud = el('span', 'mn-hud'), sc = el('b', 'mn-sc', hud), tm = el('u', 'mn-tm', hud);
+  pl.dataset.avatar = '';
   pl.textContent = document.querySelector('[data-avatar]')?.textContent || '🦊';
 
   let W = 0, H = 0, S = 24, px = 0.5, score = 0, clock = 0, spawn = 0, pop = 0, last = 0, raf = 0, seen = false, off = false, c = {};
@@ -40,17 +39,17 @@ export function mini(host, cfg = {}) {
     const at = [[0.18, 0.18], [0.72, 0.34], [0.44, 0.56], [0.86, 0.1]];
     st.forEach((o, i) => {
       o.on = i < at.length && !c.square; if (!o.on) return show(items[i], false);
-      o.x = at[i][0]; o.y = at[i][1] * (H - S * 2) - (fresh ? H * 0.5 : 0); o.v = H * 0.36; o.k = c.bombs && i === 3 ? 'b' : c.gold && i === 1 ? 'g' : 'n';
+      o.x = at[i][0]; o.y = at[i][1] * (H - S * 2) - (fresh ? H * 0.5 : 0); o.v = H * 0.36; o.k = c.gold && i === 1 ? 'g' : 'n';
       paint(i); show(items[i], true); place(i);
     });
     tm.style.transform = `scaleX(${1 - clock / CYCLE})`;
   }
-  function paint(i) { const k = st[i].k; items[i].textContent = k === 'b' ? '💣' : c.item; items[i].className = 'mn-it' + (k === 'g' ? ' g' : ''); }
+  function paint(i) { items[i].textContent = c.item; items[i].className = 'mn-it' + (st[i].k === 'g' ? ' g' : ''); }
 
   function add() {
     const i = st.findIndex((o) => !o.on); if (i < 0) return;
     const o = st[i], r = Math.random();
-    o.on = true; o.x = Math.random(); o.y = -S * 1.2; o.k = c.bombs && r < 0.22 ? 'b' : c.gold && r > 0.8 ? 'g' : 'n';
+    o.on = true; o.x = Math.random(); o.y = -S * 1.2; o.k = c.gold && r > 0.8 ? 'g' : 'n';
     o.v = H * (0.3 + Math.random() * 0.14);
     paint(i); show(items[i], true); place(i);
   }
@@ -61,11 +60,10 @@ export function mini(host, cfg = {}) {
     if (c.timer && clock >= CYCLE) { clock = 0; score = 0; paintScore(); }
     const mul = (c.speed || 1) * (c.ramp ? 1 + 0.9 * ((clock % CYCLE) / CYCLE) : 1);
     if ((spawn -= dt * mul) <= 0) { add(); spawn = 0.62 + Math.random() * 0.3; }
-    // the player heads for the lowest good item and steps away from bombs about to land
-    let goal = null, danger = null;
-    st.forEach((o) => { if (!o.on) return; if (o.k === 'b') { if (o.y > H * 0.45 && (!danger || o.y > danger.y)) danger = o; } else if (!goal || o.y > goal.y) goal = o; });
-    let want = goal ? goal.x : 0.5;
-    if (danger && Math.abs(danger.x - want) < 0.16) want = danger.x > 0.5 ? danger.x - 0.3 : danger.x + 0.3;
+    // the player heads for the lowest item
+    let goal = null;
+    st.forEach((o) => { if (o.on && (!goal || o.y > goal.y)) goal = o; });
+    const want = goal ? goal.x : 0.5;
     px += Math.max(-1.3 * dt, Math.min(1.3 * dt, want - px)); px = Math.max(0, Math.min(1, px)); placePl();
     const line = H - S * 2.2;
     st.forEach((o, i) => {
@@ -73,9 +71,8 @@ export function mini(host, cfg = {}) {
       o.y += o.v * mul * dt;
       if (o.y >= line && o.y < line + S && Math.abs(o.x * (W - S) - px * (W - S * 1.25)) < S * 0.9) {
         o.on = false; show(items[i], false);
-        const pts = o.k === 'b' ? -3 : o.k === 'g' ? 5 : 1; score = Math.max(0, score + pts); paintScore();
-        popAt(o.x * (W - S), line - S * 0.4, (pts > 0 ? '+' : '') + pts);
-        if (o.k === 'b') pl.animate([{ translate: '0 0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '0 0' }], { duration: 260 });
+        const pts = o.k === 'g' ? 5 : 1; score += pts; paintScore();
+        popAt(o.x * (W - S), line - S * 0.4, '+' + pts);
         return;
       }
       if (o.y > H) { o.on = false; show(items[i], false); return; }
@@ -90,9 +87,9 @@ export function mini(host, cfg = {}) {
   // a new game: fresh starts at zero with the first items still above the screen
   function set(next, { fresh = false } = {}) {
     c = { theme: 'sky', item: '⭐', player: true, ...next };
-    host.dataset.theme = THEMES.includes(c.theme) ? c.theme : 'sky';
-    host.classList.toggle('sq', !!c.square); host.classList.toggle('tmr', !!c.timer);
-    show(pl, c.player && !c.square); show(sq, !!c.square); show(hud, true);
+    host.dataset.theme = c.theme;
+    host.classList.toggle('tmr', !!c.timer);
+    show(pl, c.player && !c.square); show(sq, !!c.square);
     if (c.square) { st.forEach((o, i) => { o.on = false; show(items[i], false); }); score = 0; paintScore(); }
     else still(fresh && !reduced());
     go();

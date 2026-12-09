@@ -6,7 +6,7 @@
 // - the big numbers count up once
 // Only transform and opacity change (through CSS custom properties and the translate property).
 // Pointer effects need a mouse or trackpad (hover + fine pointer); with reduced motion nothing here runs and the page stays still.
-import { $, $$, reduced, burst } from '/home-fx.js';
+import { $, $$, reduced, burst, replay, arrivals } from '/home-fx.js';
 
 const fine = matchMedia('(hover:hover) and (pointer:fine)');
 const root = document.documentElement;
@@ -27,7 +27,8 @@ function spring(apply, { k = 0.1, eps = 0.002, x = 0, y = 0 } = {}) {
   const s = { x, y, tx: x, ty: y, k, eps, apply, to(tx, ty) { s.tx = tx; s.ty = ty; live.add(s); kick(); } };
   return s;
 }
-const rel = (e, el) => { const r = el.getBoundingClientRect(); return { px: e.clientX - r.left, py: e.clientY - r.top, w: r.width, h: r.height }; };
+// where the pointer is inside el: px/py in pixels from its corner, nx/ny from -1 to 1 across it
+const rel = (e, el) => { const r = el.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; return { px, py, nx: (px / r.width) * 2 - 1, ny: (py / r.height) * 2 - 1 }; };
 const prop = (el, name, v) => el.style.setProperty(name, v);
 
 // ---------- night sky: parallax layers, a light that follows the pointer, a trail of sparkles ----------
@@ -39,8 +40,8 @@ function sky(sec) {
   sec.addEventListener('pointerenter', (e) => { const { px, py } = rel(e, sec); light.x = light.tx = px; light.y = light.ty = py; light.apply(px, py); sec.classList.add('lit'); });
   sec.addEventListener('pointerleave', () => { sec.classList.remove('lit'); lean.to(0, 0); });
   sec.addEventListener('pointermove', (e) => {
-    const { px, py, w, h } = rel(e, sec);
-    lean.to((px / w) * 2 - 1, (py / h) * 2 - 1); light.to(px, py);
+    const { px, py, nx, ny } = rel(e, sec);
+    lean.to(nx, ny); light.to(px, py);
     if (Math.hypot(px - lastX, py - lastY) < 38 || sparks > 16 || e.target.closest('a,button')) return;
     lastX = px; lastY = py; sparks++;
     const p = document.createElement('i'); p.className = 'trail'; p.textContent = '✦';
@@ -57,9 +58,9 @@ function sky(sec) {
 function card(el) {
   const tilt = el.classList.contains('tilt') && spring((x, y) => { prop(el, '--tx', x.toFixed(4)); prop(el, '--ty', y.toFixed(4)); }, { k: 0.14 });
   el.addEventListener('pointermove', (e) => {
-    const { px, py, w, h } = rel(e, el);
+    const { px, py, nx, ny } = rel(e, el);
     prop(el, '--gx', px.toFixed(0) + 'px'); prop(el, '--gy', py.toFixed(0) + 'px');
-    if (tilt) tilt.to((px / w) * 2 - 1, (py / h) * 2 - 1);
+    if (tilt) tilt.to(nx, ny);
   });
   el.addEventListener('pointerleave', () => tilt && tilt.to(0, 0));
 }
@@ -92,12 +93,12 @@ function peek(img) {
 
 // ---------- mascots: pop in when their section arrives, hop with stars when clicked ----------
 function mascots() {
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+  const io = arrivals('-12%');
   $$('.mascot').forEach((m) => {
     io.observe(m);
     m.addEventListener('animationend', (e) => /^(jump|wiggle)$/.test(e.animationName) && m.classList.remove('hop'));
     m.addEventListener('click', () => {
-      m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop');
+      replay(m, 'hop');
       burst(m, { n: 14, spread: 110, up: 70, x: '50%', y: '30%', duration: 1100 });
     });
   });
