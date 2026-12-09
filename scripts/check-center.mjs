@@ -8,7 +8,7 @@ import { validateLevel, lintLevel } from '../server/center.js';
 import { loadBuiltin } from '../server/library.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), DIR = path.join(ROOT, 'server', 'center');
-const files = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => path.join(DIR, f));
+const args = process.argv.slice(2), files = args.length ? args : fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => path.join(DIR, f));
 const courseIds = loadBuiltin(path.join(ROOT, 'server', 'library')).map((c) => c.id);
 let problems = 0;
 for (const f of files) {
