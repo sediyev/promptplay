@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server/index.js",
     "dev": "node --watch --env-file-if-exists=.env server/index.js",
-    "test": "node --test",
+    "test": "node --test \"test/*.test.js\"",
     "home:sync": "node scripts/sync-home.mjs",
     "library:docs": "node scripts/sync-library-docs.mjs",
     "center:check": "node scripts/check-center.mjs"

@@ -2,16 +2,13 @@
 // end to end (spawned server, fake Anthropic API).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'node:http';
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ROOT, sleep, fakeAnthropic, startApp } from './helpers.js';
 import { loadCenter, validateLevel, lintLevel, summary, quickIds, MATERIAL_TYPES, QUICK_KINDS } from '../server/center.js';
 import { loadBuiltin } from '../server/library.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), DIR = path.join(ROOT, 'server', 'center');
+const DIR = path.join(ROOT, 'server', 'center');
 const levels = loadCenter(DIR), courses = loadBuiltin(path.join(ROOT, 'server', 'library'));
 const raw = (id) => JSON.parse(fs.readFileSync(path.join(DIR, id + '.json'), 'utf8'));
 
@@ -89,46 +86,15 @@ test('README explains the education centre and how to add a level', () => {
 });
 
 // ---------- end to end ----------
-const fake = http.createServer((req, res) => {
-  let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
-    const body = JSON.parse(b || '{}'), usage = { input_tokens: 10, output_tokens: 5 }, sys = String(body.system);
-    const base = { id: 'm', type: 'message', role: 'assistant', model: body.model, stop_reason: 'end_turn', stop_sequence: null, usage };
-    if (sys.includes('safety filter') || sys.includes('level evaluator')) {
-      const bad = sys.includes('safety filter') && body.messages[0].content.includes('badword');
-      res.setHeader('content-type', 'application/json');
-      return res.end(JSON.stringify({ ...base, content: [{ type: 'text', text: sys.includes('safety filter') ? (bad ? '{"ok":false,"category":"self_harm"}' : '{"ok":true}') : '{"pass":true,"stars":3,"feedback":"Great"}' }] }));
-    }
-    res.writeHead(200, { 'content-type': 'text/event-stream' });
-    const ev = (type, data) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
-    ev('message_start', { message: { ...base, content: [], usage: { input_tokens: 10, output_tokens: 1 } } });
-    ev('content_block_start', { index: 0, content_block: { type: 'text', text: '' } });
-    ev('content_block_delta', { index: 0, delta: { type: 'text_delta', text: 'Salam!' } });
-    ev('content_block_stop', { index: 0 });
-    ev('message_delta', { delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 5 } });
-    ev('message_stop', {}); res.end();
-  });
-});
-
-let server, base, dir;
-const jar = {};
-async function call(who, method, url, body) {
-  const r = await fetch(base + url, { method, redirect: 'manual', headers: { 'Content-Type': 'application/json', ...(jar[who] ? { cookie: jar[who] } : {}) }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(8000) });
-  const sc = r.headers.get('set-cookie'); if (sc) jar[who] = sc.split(';')[0];
-  return { status: r.status, location: r.headers.get('location'), data: (r.headers.get('content-type') || '').includes('json') ? await r.json() : await r.text() };
-}
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const fake = fakeAnthropic({ filter: ({ messages: [m] }) => (m.content.includes('badword') ? '{"ok":false,"category":"self_harm"}' : '{"ok":true}') });
+let app, base, jar, call;
 before(async () => {
-  await new Promise((r) => fake.listen(0, r));
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pp-center-'));
-  const port = 4000 + Math.floor(Math.random() * 300); base = `http://localhost:${port}`;
-  server = spawn('node', ['server/index.js'], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, PORT: port, SESSION_GRACE_MS: '400', DB_PATH: path.join(dir, 't.db'), ANTHROPIC_API_KEY: 'x',
-    ANTHROPIC_BASE_URL: `http://localhost:${fake.address().port}`, ADMIN_EMAIL: 'a@x.com', ADMIN_PASSWORD: 'adminpw' } });
-  for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/me'); break; } catch { await sleep(100); } }
+  app = await startApp(fake, { SESSION_GRACE_MS: '400' }, 4000, { redirect: 'manual' }); ({ base, jar, call } = app);
   await call('adm', 'POST', '/api/login', { email: 'a@x.com', password: 'adminpw' });
   await call('adm', 'POST', '/api/admin/teachers', { name: 'T', email: 't@x.com', password: 'secret1' });
   await call('t', 'POST', '/api/login', { email: 't@x.com', password: 'secret1' });
 });
-after(() => { server.kill(); fake.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+after(() => app.stop());
 
 test('the centre is open to everyone: pages and API need no login', async () => {
   for (const url of ['/center', '/center/explorer', '/center/explorer/mission/clear-or-foggy']) {
