@@ -3,7 +3,7 @@
 // The page is complete HTML without any of this, in Azerbaijani (the default language).
 import { t, getLang, setLang, applyI18n, addStrings } from '/common.js';
 import { HOME } from '/home-i18n.js';
-import { $, $$, reduced, getAvatar, saveAvatar, applyAvatar } from '/home-fx.js';
+import { $, $$, reduced, replay, arrivals, getAvatar, saveAvatar, applyAvatar } from '/home-fx.js';
 
 addStrings(HOME);
 const root = document.documentElement;
@@ -35,18 +35,14 @@ new IntersectionObserver(([e]) => bar.classList.toggle('is-compact', !e.isInters
 
 // ---------- the player of the story: saved for the join page, shown on the stage ----------
 const players = $$('#players input');
-let avatar = getAvatar();
-const select = () => players.forEach((i) => (i.checked = i.value === avatar));
-applyAvatar(avatar); select();
-players.forEach((i) => (i.onchange = () => {
-  avatar = i.value; saveAvatar(avatar); applyAvatar(avatar);
-  const kid = $('.kid'); kid.classList.remove('hop'); void kid.offsetWidth; kid.classList.add('hop');
-}));
-addEventListener('pageshow', () => { avatar = getAvatar(); applyAvatar(avatar); select(); }); // back from the join page
+const showPlayer = () => { const a = getAvatar(); applyAvatar(a); players.forEach((i) => (i.checked = i.value === a)); };
+showPlayer();
+players.forEach((i) => (i.onchange = () => { saveAvatar(i.value); applyAvatar(i.value); replay($('.kid'), 'hop'); }));
+addEventListener('pageshow', showPlayer); // back from the join page
 
 // ---------- after the story, blocks rise in as they arrive (skipped with reduced motion: the page is complete without it) ----------
-if (!reduced() && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+if (!reduced()) {
+  const io = arrivals('-10%');
   for (const sel of ['.ideas-h', '.story-h', '#nm-h', '.num-c', '.sk-head > *', '.bento .cell', '#fq-h', '.qa', '.final .wrap > :not(.btn):not(.mascot)']) {
     $$(sel).forEach((el) => { el.classList.add('rv'); el.style.setProperty('--i', [...el.parentElement.children].indexOf(el) % 8); io.observe(el); });
   }

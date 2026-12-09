@@ -4,6 +4,13 @@ export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const mq = matchMedia('(prefers-reduced-motion: reduce)');
 export const reduced = () => mq.matches;
+// Starts a CSS animation that is tied to a class over again.
+export const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+// An observer that gives each element it watches the class "in" once it has scrolled past the bottom margin (like '-10%').
+export function arrivals(bottom) {
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: `0px 0px ${bottom} 0px` });
+  return io;
+}
 
 // Types `text` into el. Text that is already right is kept, so improving a prompt only types the new words.
 // ms is the delay per character; stop() aborts (a newer run took over).
@@ -22,7 +29,7 @@ export function burst(host, { n = 18, spread = 120, up = 60, x = '50%', y = '50%
   if (reduced() || !host) return;
   for (let i = 0; i < n; i++) {
     const p = document.createElement('i'); p.textContent = '★';
-    p.style.cssText = `position:absolute;left:${x};top:${y};z-index:3;font:900 ${12 + (i % 3) * 5}px/1 system-ui;font-style:normal;color:var(--star);pointer-events:none`;
+    p.style.cssText = `position:absolute;left:${x};top:${y};z-index:3;font:900 ${12 + (i % 3) * 5}px/1 system-ui;color:var(--star);pointer-events:none`;
     host.append(p);
     const a = Math.random() * 6.283, d = spread * (0.4 + Math.random() * 0.6), dx = Math.cos(a) * d, dy = Math.sin(a) * d - up, rot = (Math.random() - 0.5) * 540;
     p.animate([
@@ -34,7 +41,7 @@ export function burst(host, { n = 18, spread = 120, up = 60, x = '50%', y = '50%
 }
 
 // The player chosen in the story. Shared with the join page through localStorage key "avatar".
-export const ALL_AVATARS = [...'🦊🐼🐯🦁🐸🐵🦄🐙🐧🐢🦉🐝🚀🤖👾🌟'];
+const ALL_AVATARS = [...'🦊🐼🐯🦁🐸🐵🦄🐙🐧🐢🦉🐝🚀🤖👾🌟'];
 export const getAvatar = () => { try { const a = localStorage.getItem('avatar'); if (ALL_AVATARS.includes(a)) return a; } catch {} return '🦊'; };
 export const saveAvatar = (a) => { try { localStorage.setItem('avatar', a); } catch {} };
 export const applyAvatar = (a) => $$('[data-avatar]').forEach((e) => (e.textContent = a));
