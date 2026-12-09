@@ -3,7 +3,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { OLDER } from './history.js';
 
 const client = new Anthropic();
-export const MODEL = process.env.MODEL || 'claude-haiku-5-5';
+const MODEL = process.env.MODEL || 'claude-haiku-5-5';
 // $ per 1M tokens (input, output). Haiku 5.5 charges five times more for a prompt over 100K tokens, which a level's chat never reaches.
 const PRICES = { 'claude-haiku-5-5': [0.1, 0.5], 'claude-haiku-4-5': [1, 5] };
 const [PRICE_IN, PRICE_OUT] = [+process.env.PRICE_IN || PRICES[MODEL]?.[0] || 1, +process.env.PRICE_OUT || PRICES[MODEL]?.[1] || 5];
@@ -22,16 +22,16 @@ Categories to BLOCK: sexual, violence (real-world violence or threats; cartoon/g
 Everything else, including off-topic but harmless chat, is fine.
 Reply with JSON only: {"ok":true} or {"ok":false,"category":"<category>"}`;
 
+// The two judges (safety filter and level evaluator) are one short question each, answered in JSON.
+const ask = (system, content, max_tokens) => client.messages.create({ model: MODEL, max_tokens, system, ...effort('low'), messages: [{ role: 'user', content }] });
+const jsonOf = (r) => JSON.parse((r.content.find((b) => b.type === 'text')?.text || '').match(/\{[\s\S]*\}/)[0]);
+
 export async function moderate(text) {
   try {
-    const r = await client.messages.create({
-      model: MODEL, max_tokens: 1024, system: MOD_PROMPT, ...effort('low'),
-      messages: [{ role: 'user', content: `<message>${text}</message>` }],
-    });
+    const r = await ask(MOD_PROMPT, `<message>${text}</message>`, 1024);
     // The model's own safeguards declined to read it: that is a message to block, not a fault to retry.
     if (r.stop_reason === 'refusal') return { ok: false, category: 'other', usage: r.usage };
-    const raw = r.content.find((b) => b.type === 'text')?.text || '';
-    const j = JSON.parse(raw.match(/\{[\s\S]*\}/)[0]);
+    const j = jsonOf(r);
     return { ok: j.ok === true, category: j.category || 'other', usage: r.usage };
   } catch (e) {
     console.error('moderation failed (fail closed):', e.message);
@@ -53,7 +53,7 @@ const OUTPUT_RULES = {
 };
 
 // Course language: the library copy's language, else guessed from Azerbaijani letters in the course text, else null.
-export function courseLanguage(course, level) {
+function courseLanguage(course, level) {
   if (course?.library_lang === 'az' || course?.library_lang === 'en') return course.library_lang;
   const text = `${course?.title || ''} ${level?.title || ''} ${level?.task || ''}`;
   return /[əğışöüçƏĞİŞÖÜÇ]/.test(text) ? 'az' : null;
@@ -105,15 +105,10 @@ Reply with JSON only: {"pass":true|false,"stars":0-3,"feedback":"..."}`;
 // Judges a level attempt. Returns {pass, stars, feedback, usage} or {error, usage}.
 export async function evaluate(level, transcript, output, lang) {
   try {
-    const r = await client.messages.create({
-      model: MODEL, max_tokens: 2000, system: EVAL_PROMPT, ...effort('low'),
-      messages: [{ role: 'user', content: `<language>${LANG_NAME[lang] || 'the language the student used'}</language>
+    const r = await ask(EVAL_PROMPT, `<language>${LANG_NAME[lang] || 'the language the student used'}</language>
 <task>${level.task}</task>\n<criteria>${level.criteria || 'The student made a real attempt at the task.'}</criteria>
-<conversation>\n${transcript}\n</conversation>\n<output>\n${output || '(none)'}\n</output>` }],
-    });
-    const raw = r.content.find((b) => b.type === 'text')?.text || '';
-    const j = JSON.parse(raw.match(/\{[\s\S]*\}/)[0]);
-    const pass = j.pass === true;
+<conversation>\n${transcript}\n</conversation>\n<output>\n${output || '(none)'}\n</output>`, 2000);
+    const j = jsonOf(r), pass = j.pass === true;
     return { pass, stars: pass ? Math.min(3, Math.max(1, Math.round(+j.stars) || 1)) : 0, feedback: String(j.feedback || '').slice(0, 500), usage: r.usage };
   } catch (e) {
     console.error('evaluation failed:', e.message);

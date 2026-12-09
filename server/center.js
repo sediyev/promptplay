@@ -1,16 +1,12 @@
 // Education centre: skill levels (server/center/*.json), each with materials for teachers and missions for children.
 // Every text is {"az": "...", "en": "..."}. Levels ship with the code, so both languages are required everywhere.
 // A level also names the library courses whose levels are its "AI missions" (played in a room a teacher opens).
-import fs from 'node:fs';
-import path from 'node:path';
+import { LANGS, SLUG, text, emojiOf, ageOf, isList, pick, loadDir } from './library.js';
 
-export const LANGS = ['az', 'en'];
 export const MATERIAL_TYPES = ['lesson-plan', 'worksheet', 'idea-cards', 'discussion', 'unplugged', 'parent-note'];
 export const QUICK_KINDS = ['choice', 'sort', 'order', 'match'];
-const SLUG = /^[a-z0-9][a-z0-9-]{2,39}$/;
 const LIMIT = { title: 90, tagline: 160, description: 800, skill: 160, summary: 220, body: 8000, intro: 400, q: 300, option: 200, why: 320, item: 160, bucket: 40, step: 240, side: 120, needs: 200, show: 260 };
 
-const text = (v) => (typeof v === 'string' ? v.trim() : '');
 // A long text (the body of a material) may be written as a list of lines, which is easier to read and review in JSON.
 const lines = (v) => Object.fromEntries(LANGS.map((l) => [l, Array.isArray(v?.[l]) ? v[l].join('\n') : v?.[l]]));
 // {az, en} -> trimmed copy, or null when a language is missing or too long.
@@ -33,17 +29,17 @@ const int = (v, min, max) => (Number.isInteger(v) && v >= min && v <= max ? v : 
 
 function quickMission(m, kind) {
   if (kind === 'choice') {
-    if (!Array.isArray(m.questions) || m.questions.length < 3 || m.questions.length > 8) return null;
+    if (!isList(m.questions, 3, 8)) return null;
     const questions = m.questions.map((q) => {
-      const options = Array.isArray(q?.options) && q.options.length >= 2 && q.options.length <= 4 ? q.options.map((o) => both(o, LIMIT.option)) : [null];
+      const options = isList(q?.options, 2, 4) ? q.options.map((o) => both(o, LIMIT.option)) : [null];
       const r = { q: both(q?.q, LIMIT.q), options, answer: int(q?.answer, 0, options.length - 1), why: both(q?.why, LIMIT.why) };
       return r.q && r.why && r.answer !== null && options.every(Boolean) ? r : null;
     });
     return questions.every(Boolean) ? { questions } : null;
   }
   if (kind === 'sort') {
-    const buckets = Array.isArray(m.buckets) && m.buckets.length >= 2 && m.buckets.length <= 3 ? m.buckets.map((b) => both(b, LIMIT.bucket)) : [null];
-    if (!buckets.every(Boolean) || !Array.isArray(m.items) || m.items.length < 6 || m.items.length > 12) return null;
+    const buckets = isList(m.buckets, 2, 3) ? m.buckets.map((b) => both(b, LIMIT.bucket)) : [null];
+    if (!buckets.every(Boolean) || !isList(m.items, 6, 12)) return null;
     const items = m.items.map((it) => {
       const r = { text: both(it?.text, LIMIT.item), bucket: int(it?.bucket, 0, buckets.length - 1) };
       if (it?.why !== undefined) { r.why = both(it.why, LIMIT.why); if (!r.why) return null; }
@@ -53,12 +49,12 @@ function quickMission(m, kind) {
     return { buckets, items };
   }
   if (kind === 'order') {
-    if (!Array.isArray(m.steps) || m.steps.length < 4 || m.steps.length > 7) return null;
+    if (!isList(m.steps, 4, 7)) return null;
     const steps = m.steps.map((s) => both(s, LIMIT.step)), why = both(m.why, LIMIT.why);
     return steps.every(Boolean) && why ? { steps, why } : null; // steps are stored in the right order; the page shuffles them
   }
   if (kind === 'match') {
-    if (!Array.isArray(m.pairs) || m.pairs.length < 4 || m.pairs.length > 6) return null;
+    if (!isList(m.pairs, 4, 6)) return null;
     const pairs = m.pairs.map((p) => ({ left: both(p?.left, LIMIT.side), right: both(p?.right, LIMIT.side) }));
     return pairs.every((p) => p.left && p.right) ? { pairs } : null;
   }
@@ -75,31 +71,30 @@ export function validateLevel(raw) {
   const title = both(raw.title, LIMIT.title); if (!title) return bad('title');
   const tagline = both(raw.tagline, LIMIT.tagline); if (!tagline) return bad('tagline');
   const description = both(raw.description, LIMIT.description); if (!description) return bad('description');
-  const age = { min: +raw.age?.min, max: +raw.age?.max };
-  if (!(Number.isInteger(age.min) && Number.isInteger(age.max) && age.min >= 4 && age.max <= 19 && age.min <= age.max)) return bad('age');
+  const age = ageOf(raw.age); if (!age) return bad('age');
   const skills = bothList(raw.skills, 3, 6, LIMIT.skill); if (!skills) return bad('skills');
   const courses = Array.isArray(raw.courses) ? [...new Set(raw.courses.map(text))] : [];
   if (courses.length > 6 || !courses.every((s) => SLUG.test(s))) return bad('courses');
 
   const seen = new Set(), fresh = (s) => SLUG.test(s) && !seen.has(s) && !!seen.add(s);
-  if (!Array.isArray(raw.materials) || !raw.materials.length || raw.materials.length > 20) return bad('materials');
+  if (!isList(raw.materials, 1, 20)) return bad('materials');
   const materials = [];
   for (const [i, m] of raw.materials.entries()) {
     const at = `materials[${i}]`, mid = text(m?.id);
     if (!fresh(mid)) return bad(`${at}.id`);
     if (!MATERIAL_TYPES.includes(m.type)) return bad(`${at}.type`);
-    const r = { id: mid, type: m.type, emoji: text(m.emoji).slice(0, 8) || '📄', minutes: int(m.minutes ?? 0, 0, 240),
+    const r = { id: mid, type: m.type, emoji: emojiOf(m.emoji, '📄'), minutes: int(m.minutes ?? 0, 0, 240),
       title: both(m.title, LIMIT.title), summary: both(m.summary, LIMIT.summary), body: both(lines(m.body), LIMIT.body) };
     for (const f of ['minutes', 'title', 'summary', 'body']) if (r[f] === null) return bad(`${at}.${f}`);
     materials.push(r);
   }
   seen.clear();
-  if (!Array.isArray(raw.missions) || !raw.missions.length || raw.missions.length > 30) return bad('missions');
+  if (!isList(raw.missions, 1, 30)) return bad('missions');
   const missions = [];
   for (const [i, m] of raw.missions.entries()) {
     const at = `missions[${i}]`, mid = text(m?.id);
     if (!fresh(mid)) return bad(`${at}.id`);
-    const r = { id: mid, type: m.type, emoji: text(m.emoji).slice(0, 8) || '⭐', title: both(m.title, LIMIT.title), intro: both(m.intro, LIMIT.intro) };
+    const r = { id: mid, type: m.type, emoji: emojiOf(m.emoji, '⭐'), title: both(m.title, LIMIT.title), intro: both(m.intro, LIMIT.intro) };
     if (!r.title) return bad(`${at}.title`);
     if (!r.intro) return bad(`${at}.intro`);
     if (m.type === 'quick') {
@@ -113,24 +108,18 @@ export function validateLevel(raw) {
     } else return bad(`${at}.type`);
     missions.push(r);
   }
-  return { level: { id, order, emoji: text(raw.emoji).slice(0, 8) || '⭐', title, tagline, description, age, skills, courses, materials, missions, az_reviewed: raw.az_reviewed === true } };
+  return { level: { id, order, emoji: emojiOf(raw.emoji, '⭐'), title, tagline, description, age, skills, courses, materials, missions, az_reviewed: raw.az_reviewed === true } };
 }
 
 // Levels ship as files next to the code, one per level, named after their id.
 export function loadCenter(dir) {
-  if (!fs.existsSync(dir)) return [];
-  const levels = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => {
-    const r = validateLevel(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
-    if (r.error) throw new Error(`centre level ${f} is invalid: ${r.error}`);
-    if (f !== r.level.id + '.json') throw new Error(`centre level ${f} must be named ${r.level.id}.json`);
-    return r.level;
-  }).sort((a, b) => a.order - b.order);
+  const levels = loadDir(dir, 'centre level', validateLevel, 'level').sort((a, b) => a.order - b.order);
   if (new Set(levels.map((l) => l.order)).size !== levels.length) throw new Error('centre levels must have different "order" values');
   return levels;
 }
 
 // Every text of a level: [where, language, string]. Used by the content rules below.
-export function* texts(level) {
+function* texts(level) {
   const pair = function* (where, v) { for (const l of LANGS) if (v?.[l]) yield [where, l, v[l]]; };
   const list = function* (where, v) { for (const l of LANGS) for (const [i, s] of (v?.[l] || []).entries()) yield [`${where}[${i}]`, l, s]; };
   for (const f of ['title', 'tagline', 'description']) yield* pair(f, level[f]);
@@ -187,7 +176,7 @@ export function lintLevel(level, courseIds) {
 export const quickIds = (level) => level.missions.filter((m) => m.type === 'quick').map((m) => m.id);
 // What the hub page needs: everything but the long texts.
 export function summary(level) {
-  return { id: level.id, order: level.order, emoji: level.emoji, title: level.title, tagline: level.tagline, age: level.age, skills: level.skills, courses: level.courses, az_reviewed: level.az_reviewed,
-    materials: level.materials.map(({ id, type, emoji, minutes, title, summary: s }) => ({ id, type, emoji, minutes, title, summary: s })),
-    missions: level.missions.map(({ id, type, kind, emoji, title }) => ({ id, type, kind, emoji, title })) };
+  return { ...pick(level, 'id', 'order', 'emoji', 'title', 'tagline', 'age', 'skills', 'courses', 'az_reviewed'),
+    materials: level.materials.map((m) => pick(m, 'id', 'type', 'emoji', 'minutes', 'title', 'summary')),
+    missions: level.missions.map((m) => pick(m, 'id', 'type', 'kind', 'emoji', 'title')) };
 }
