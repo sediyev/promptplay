@@ -28,19 +28,18 @@
 .lvpath::before { content:""; position:absolute; left:55px; top:40px; bottom:40px; border-left:6px dotted var(--line); }
 .clv { position:relative; display:grid; grid-template-columns:auto 1fr auto; gap:1.1rem; align-items:center; padding:1.1rem; background:var(--card); border:1px solid var(--line);
   border-left:8px solid var(--lv); border-radius:var(--r); box-shadow:var(--shadow); }
-.badge { width:78px; height:78px; flex:none; border-radius:50%; display:grid; place-items:center; font-size:2.2rem; border:4px solid var(--lv);
+.badge { width:78px; height:78px; border-radius:50%; display:grid; place-items:center; font-size:2.2rem; border:4px solid var(--lv);
   background:color-mix(in srgb,var(--lv) 22%,var(--card)); position:relative; }
 .badge.got::after { content:"✓"; position:absolute; right:-6px; bottom:-4px; width:28px; height:28px; border-radius:50%; background:var(--ok); color:#0b2a1b; font-size:1rem; font-weight:800; display:grid; place-items:center; border:3px solid var(--card); }
 .clv.locked .badge { filter:grayscale(1); opacity:.6; }
-.clv .eyebrow, .lvhead .eyebrow { font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.eyebrow { font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .clv h3 { font-size:1.35rem; margin:0; } .clv p { margin:.15rem 0 .5rem; }
-.clv .acts { display:grid; gap:.5rem; justify-items:stretch; text-align:center; min-width:11.5rem; }
+.clv .acts { display:grid; gap:.5rem; text-align:center; min-width:11.5rem; }
 .metas { display:flex; flex-wrap:wrap; gap:.35rem; align-items:center; }
 .metas .pill { font-size:.8rem; padding:.15em .6em; } .pill.soft { background:var(--bg); color:var(--ink); border:1px solid var(--line); }
 .pill.lvp { background:color-mix(in srgb,var(--lv) 26%,var(--card)); color:var(--ink); }
 .prog { height:10px; border-radius:999px; background:var(--bg); border:1px solid var(--line); overflow:hidden; margin:.5rem 0 .2rem; max-width:22rem; }
 .prog > i { display:block; height:100%; background:var(--lv); border-radius:999px; transition:width .4s; }
-.lockline { font-size:.9rem; color:var(--muted); margin:0; }
 @media (max-width:760px) { .lvpath::before { display:none; } .clv { grid-template-columns:auto 1fr; } .clv .acts { grid-column:1 / -1; grid-template-columns:1fr 1fr; min-width:0; } .badge { width:62px; height:62px; font-size:1.7rem; } }
 
 /* hub: the teacher library (materials of every level) */
@@ -74,8 +73,8 @@
 .badgecard { text-align:center; } .badgecard .badge { margin:.2rem auto .6rem; width:96px; height:96px; font-size:2.8rem; } .badgecard .prog { margin-inline:auto; }
 .badgecard .acts { display:grid; gap:.5rem; margin-top:.7rem; }
 .cmap { max-width:620px; margin:0 auto; }
-a.node, span.node { text-decoration:none; cursor:pointer; } span.node { cursor:default; }
-.node .kind { font-size:.72rem; color:var(--muted); font-weight:600; background:var(--bg); padding:0 .3em; border-radius:6px; }
+a.node { text-decoration:none; } span.node { cursor:default; }
+.node .kind { font-size:.72rem; color:var(--muted); background:var(--bg); padding:0 .3em; border-radius:6px; }
 .node .you { font-size:1.2rem; }
 .sidegrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
 .quest { display:flex; gap:.8rem; align-items:center; padding:.9rem 1rem; color:var(--ink); background:var(--card); border:2px dashed var(--line); border-radius:var(--r); }
@@ -122,18 +121,17 @@ a.node, span.node { text-decoration:none; cursor:pointer; } span.node { cursor:d
 .mcard .q { font-size:1.25rem; font-weight:700; margin:.3rem 0 1rem; line-height:1.35; }
 .opts { display:grid; gap:10px; }
 .opt { text-align:left; background:var(--card); color:var(--ink); border:2px solid var(--line); box-shadow:none; border-radius:14px; padding:.85em 1em; font-weight:500; line-height:1.4; }
-.opt:hover:not(:disabled) { border-color:var(--brand); background:var(--brand-soft); box-shadow:none; }
-.opt:disabled { opacity:1; cursor:default; }
+.opt:hover:not(:disabled), .bucket:hover:not(:disabled) { border-color:var(--brand); background:var(--brand-soft); box-shadow:none; }
+.opt:disabled, .bucket:disabled { opacity:1; cursor:default; }
 .opt.right { border-color:var(--ok); background:color-mix(in srgb,var(--ok) 16%,var(--card)); font-weight:700; }
 .opt.wrong { border-color:var(--bad); background:color-mix(in srgb,var(--bad) 8%,var(--card)); opacity:.6; text-decoration:line-through; }
 .fb { margin-top:14px; padding:.8rem 1rem; border-radius:14px; font-weight:500; } .fb:empty { display:none; }
 .fb.good { background:color-mix(in srgb,var(--ok) 16%,var(--card)); border:1px solid var(--ok); } .fb.bad { background:var(--warn); color:var(--warn-ink); }
 .fb b { display:block; }
-.mfoot { display:flex; gap:.6rem; justify-content:flex-end; align-items:center; margin-top:14px; } .mfoot .muted { margin-right:auto; }
+.mfoot { display:flex; gap:.6rem; justify-content:flex-end; align-items:center; margin-top:14px; }
 .item { font-size:1.3rem; font-weight:700; text-align:center; padding:1.4rem 1rem; border-radius:14px; border:2px dashed var(--lv); background:color-mix(in srgb,var(--lv) 10%,var(--card)); margin:.4rem 0 1rem; }
 .buckets { display:grid; grid-template-columns:repeat(var(--n,2),1fr); gap:10px; }
-.bucket { display:flex; flex-direction:column; gap:.4rem; align-items:stretch; text-align:center; background:var(--card); color:var(--ink); border:2px solid var(--line); box-shadow:none; border-radius:14px; padding:.8rem .6rem; min-height:7rem; }
-.bucket:hover:not(:disabled) { border-color:var(--brand); background:var(--brand-soft); box-shadow:none; } .bucket:disabled { opacity:1; cursor:default; }
+.bucket { display:flex; flex-direction:column; gap:.4rem; text-align:center; background:var(--card); color:var(--ink); border:2px solid var(--line); box-shadow:none; border-radius:14px; padding:.8rem .6rem; min-height:7rem; }
 .bucket > b { font-size:1.05rem; } .bucket .got { display:flex; flex-wrap:wrap; gap:.3rem; justify-content:center; }
 .bucket .got span { font-size:.78rem; font-weight:500; background:color-mix(in srgb,var(--ok) 18%,var(--card)); border-radius:8px; padding:.1em .5em; }
 .shake { animation:shake .35s; } @keyframes shake { 25% { transform:translateX(-6px); } 50% { transform:translateX(6px); } 75% { transform:translateX(-4px); } }
@@ -148,7 +146,7 @@ a.node, span.node { text-decoration:none; cursor:pointer; } span.node { cursor:d
 .pairs .opt.p2 { border-color:var(--sun); background:color-mix(in srgb,var(--sun) 20%,var(--card)); } .pairs .opt.p3 { border-color:var(--pink); background:color-mix(in srgb,var(--pink) 16%,var(--card)); }
 .pairs .opt.p4 { border-color:var(--brand2); background:color-mix(in srgb,var(--brand2) 16%,var(--card)); } .pairs .opt.p5 { border-color:var(--ok); background:color-mix(in srgb,var(--ok) 16%,var(--card)); }
 .pairs .opt .tag { font-weight:800; margin-right:.4rem; }
-@media (max-width:560px) { .pairs { gap:6px; } .pairs .opt { padding:.6em .6em; font-size:.92rem; } .buckets { gap:6px; } }
+@media (max-width:560px) { .pairs, .buckets { gap:6px; } .pairs .opt { padding:.6em; font-size:.92rem; } }
 .checks { display:grid; gap:8px; margin:.3rem 0 0; padding:0; list-style:none; }
 .checks label { display:flex; gap:.7rem; align-items:flex-start; margin:0; padding:.6rem .8rem; border:2px solid var(--line); border-radius:14px; color:var(--ink); font-size:1rem; font-weight:500; cursor:pointer; }
 .checks input { margin-top:.3rem; width:1.15rem; height:1.15rem; flex:none; } .checks label:has(input:checked) { border-color:var(--ok); background:color-mix(in srgb,var(--ok) 12%,var(--card)); }
@@ -163,7 +161,7 @@ a.node, span.node { text-decoration:none; cursor:pointer; } span.node { cursor:d
 /* printing a material or a certificate: only the sheet, in black on white */
 @media print {
   :root { --bg:#fff; --card:#fff; --ink:#000; --muted:#444; --line:#bbb; --field:#777; }
-  body { background:#fff; } .top, .banner, .tabs, .sheetbar, .lvhead, .noprint, .toast, .foot { display:none !important; }
+  .top, .banner, .tabs, .sheetbar, .lvhead, .noprint, .toast, .foot { display:none !important; }
   .cw { padding:0; max-width:none; } .sheet, .cert { box-shadow:none; max-width:none; } .sheet { border:0; padding:0; }
   .sheet .md li, .sheet .md blockquote, .sheet .md .wline { break-inside:avoid; } .sheet .md h2, .sheet .md h3 { break-after:avoid; }
   .cert { -webkit-print-color-adjust:exact; print-color-adjust:exact; }

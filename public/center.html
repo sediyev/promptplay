@@ -6,45 +6,40 @@
 <div class="banner previewbar" id="previewBar" hidden><span data-t="c_previewOn"></span><a href="/center" data-t="c_previewOff"></a></div>
 <main class="cw" id="main"></main>
 <script type="module">
-import { api, t, applyI18n, toggleLang, esc, $, langHtml } from '/common.js';
+import { api, t, esc, $ } from '/common.js';
 import '/center-i18n.js';
-import { pick, fmt, preview, pq, levelState, currentQuick, hasProgress, resetProgress } from '/center-lib.js';
-applyI18n(); $('#lang').innerHTML = langHtml(); $('#lang').onclick = toggleLang;
+import { pick, fmt, pq, levelState, quickOf, currentQuick, hasProgress, resetProgress, startPage, staffNav, badge, agePill, roomBtn, matCard } from '/center-lib.js';
+startPage();
 document.title = 'PromptPlay – ' + t('c_name');
-$('#previewBar').hidden = !preview;
 
 const { levels, viewer } = await api('/api/center');
-const staff = viewer.role === 'teacher' || viewer.role === 'admin';
-if (staff) { $('#navJoin').href = viewer.role === 'admin' ? '/admin.html' : '/teacher.html'; $('#navJoin').textContent = t('c_myRooms'); }
+const staff = staffNav(viewer);
 const TYPES = ['lesson-plan', 'worksheet', 'idea-cards', 'discussion', 'unplugged', 'parent-note'];
-const prevOf = (i) => (i ? { id: levels[i - 1].id, quick: levels[i - 1].missions.filter((m) => m.type === 'quick').map((m) => m.id) } : null);
+const prevOf = (i) => (i ? { id: levels[i - 1].id, quick: quickOf(levels[i - 1]).map((m) => m.id) } : null);
 const states = levels.map((l, i) => levelState(l, prevOf(i)));
 const filters = { type: '', level: '', q: '' };
 
 function levelCard(l, i) {
   const s = states[i], open = s.unlocked, cur = currentQuick(l);
-  const go = `/center/${l.id}${pq}`;
+  const go = `/center/${l.id}${pq}`, path = esc(fmt(t('c_pathDone'), { a: s.done, b: s.quick }));
   return `<article class="clv lv${l.order} ${open ? '' : 'locked'}">
-    <div class="badge ${s.complete ? 'got' : ''}" aria-hidden="true">${open ? esc(l.emoji) : '🔒'}</div>
+    ${badge(open ? l.emoji : '🔒', s.complete)}
     <div><span class="eyebrow">${esc(fmt(t('c_levelN'), { n: l.order }))}</span><h3>${esc(pick(l.title))}</h3><p>${esc(pick(l.tagline))}</p>
-      <div class="metas"><span class="pill lvp">${esc(fmt(t('c_agesFmt'), { a: l.age.min, b: l.age.max }))}</span>
+      <div class="metas">${agePill(l.age)}
         <span class="pill soft">${esc(fmt(t('c_missionsN'), { n: l.missions.length }))}</span><span class="pill soft">${esc(fmt(t('c_materialsN'), { n: l.materials.length }))}</span>
         <span class="pill soft">${esc(fmt(t('c_coursesN'), { n: l.courses.length }))}</span>${s.complete ? `<span class="pill">🏅 ${esc(t('c_badgeEarned'))}</span>` : ''}</div>
-      ${open ? `<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${s.quick}" aria-valuenow="${s.done}" aria-label="${esc(fmt(t('c_pathDone'), { a: s.done, b: s.quick }))}"><i style="width:${s.quick ? Math.round((s.done / s.quick) * 100) : 0}%"></i></div>
-        <span class="muted">${esc(fmt(t('c_pathDone'), { a: s.done, b: s.quick }))}${s.stars ? ` · <span class="stars">★</span> ${s.stars}` : ''}</span>`
-      : `<p class="lockline">🔒 ${esc(fmt(t('c_lockedBy'), { t: pick(levels[i - 1].title) }))}</p>`}</div>
-    <div class="acts">${open ? `<a class="btn" href="${go}">${esc(t(s.complete ? 'c_replay' : s.done || !cur ? 'c_continue' : 'c_start'))}</a>` : ''}
-      <a class="btnlink" href="/center/${l.id}${pq}#materials">${esc(t('c_materials'))}</a></div></article>`;
+      ${open ? `<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${s.quick}" aria-valuenow="${s.done}" aria-label="${path}"><i style="width:${s.pct}%"></i></div>
+        <span class="muted">${path}${s.stars ? ` · <span class="stars">★</span> ${s.stars}` : ''}</span>`
+      : `<p class="muted">🔒 ${esc(fmt(t('c_lockedBy'), { t: pick(levels[i - 1].title) }))}</p>`}</div>
+    <div class="acts">${open ? `<a class="btn" href="${go}">${esc(t(s.complete ? 'c_again' : s.done || !cur ? 'c_continue' : 'c_start'))}</a>` : ''}
+      <a class="btnlink" href="${go}#materials">${esc(t('c_materials'))}</a></div></article>`;
 }
 
 function render() {
   const total = states.reduce((a, s) => a + s.stars, 0), badges = states.filter((s) => s.complete).length;
   $('#main').innerHTML = `<div class="chero"><h1>${esc(t('c_h1'))}</h1><p class="lead">${esc(t('c_lead'))}</p>
-      <div class="doors">
-        <a class="door" href="#levels" style="--dc:var(--teal)"><span class="ico" aria-hidden="true">🗺️</span><b>${esc(t('c_d1'))}</b><span class="muted">${esc(t('c_d1s'))}</span></a>
-        <a class="door" href="#library" style="--dc:var(--coral)"><span class="ico" aria-hidden="true">📚</span><b>${esc(t('c_d2'))}</b><span class="muted">${esc(t('c_d2s'))}</span></a>
-        <a class="door" href="#rooms" style="--dc:var(--brand)"><span class="ico" aria-hidden="true">🏫</span><b>${esc(t('c_d3'))}</b><span class="muted">${esc(t('c_d3s'))}</span></a>
-      </div>
+      <div class="doors">${[['levels', 'teal', '🗺️', 'c_d1', 'c_d1s'], ['library', 'coral', '📚', 'c_lib', 'c_d2s'], ['rooms', 'brand', '🏫', 'c_d3', 'c_d3s']].map(([to, accent, ico, title, text]) =>
+        `<a class="door" href="#${to}" style="--dc:var(--${accent})"><span class="ico" aria-hidden="true">${ico}</span><b>${esc(t(title))}</b><span class="muted">${esc(t(text))}</span></a>`).join('')}</div>
       ${total || badges ? `<div class="mine"><span><span class="stars">★</span> ${esc(t('c_stars'))}: ${total}</span><span>🏅 ${esc(t('c_badges'))}: ${badges}/${levels.length}</span></div>` : ''}</div>
     <section id="levels"><h2>${esc(t('c_path'))}</h2><p class="sub">${esc(t('c_pathSub'))}</p><div class="lvpath">${levels.map(levelCard).join('')}</div></section>
     <section id="library"><h2>${esc(t('c_lib'))}</h2><p class="sub">${esc(t('c_libLead'))}</p>
@@ -53,7 +48,7 @@ function render() {
       <div class="matgrid" id="grid" aria-live="polite"></div></section>
     <section id="rooms"><div class="card roomcta"><div><h2>${esc(t('c_roomsH'))}</h2><p class="sub" style="margin:0">${esc(t('c_roomsLead'))}</p></div>
       <div class="acts">${staff ? `<a class="btn" href="${viewer.role === 'admin' ? '/library.html' : '/teacher.html'}">${esc(t('c_myRooms'))}</a>`
-        : `${viewer.student ? `<a class="btn" href="/student.html">${esc(fmt(t('c_aiContinue'), { room: viewer.student.room }))}</a>` : `<a class="btn" href="/join">${esc(t('c_roomsKid'))}</a>`}
+        : `${viewer.student ? roomBtn(viewer.student) : `<a class="btn" href="/join">${esc(t('c_haveLink'))}</a>`}
            <a class="btnlink" href="/join#teacher">${esc(t('c_roomsTeacher'))}</a>`}</div></div></section>
     <p class="foot">🔒 ${esc(t('c_privacy'))}${hasProgress() ? `<br><button class="ghost" id="reset">${esc(t('c_reset'))}</button>` : ''}</p>`;
   if ($('#reset')) $('#reset').onclick = () => { if (confirm(t('c_resetConfirm'))) { resetProgress(); location.reload(); } };
@@ -69,9 +64,7 @@ function chips() {
 }
 function grid() {
   const cards = levels.flatMap((l) => l.materials.filter((m) => (!filters.type || m.type === filters.type) && (!filters.level || l.id === filters.level)
-    && (!filters.q || [m.title.az, m.title.en, m.summary.az, m.summary.en].some((s) => s.toLowerCase().includes(filters.q)))).map((m) => `<a class="mat lv${l.order}" href="/center/${l.id}${pq}#m=${esc(m.id)}">
-      <div class="mt"><span class="ico" aria-hidden="true">${esc(m.emoji)}</span><b>${esc(pick(m.title))}</b></div><span class="muted">${esc(pick(m.summary))}</span>
-      <div class="metas"><span class="pill lvp">${esc(l.emoji)} ${esc(pick(l.title))}</span><span class="pill soft">${esc(t('mt_' + m.type))}</span>${m.minutes ? `<span class="pill soft">${esc(fmt(t('c_min'), { n: m.minutes }))}</span>` : ''}</div></a>`));
+    && (!filters.q || [m.title.az, m.title.en, m.summary.az, m.summary.en].some((s) => s.toLowerCase().includes(filters.q)))).map((m) => matCard(m, `/center/${l.id}${pq}#m=${esc(m.id)}`, l)));
   $('#grid').innerHTML = cards.join('') || `<p class="muted">${esc(t('c_none'))}</p>`;
 }
 render();
