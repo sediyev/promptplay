@@ -8,10 +8,12 @@ import { db, now, getSetting, setSetting, hashPassword, checkPassword, newToken,
 import { moderate, chat, evaluate, systemPrompt, pickLang, costOf } from './ai.js';
 import { buildHistory, cutOpenBlock } from './history.js';
 import { LANGS, loadBuiltin, sortCourses, validateCourse, summary, matches, flatten, contentHash, languages } from './library.js';
+import { loadCenter, summary as centerSummary, quickIds } from './center.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), PUBLIC = path.join(HERE, '..', 'public');
 const STARTER = JSON.parse(fs.readFileSync(path.join(HERE, 'starter-course.json'), 'utf8'));
 const BUILTIN_LIBRARY = loadBuiltin(path.join(HERE, 'library')); // ready-made courses shipped with the app
+const CENTER = loadCenter(path.join(HERE, 'center')); // the education centre: skill levels with materials and missions
 // A live room closes this long after the teacher's dashboard disconnects (closed tab, sleeping laptop).
 const GRACE = +process.env.SESSION_GRACE_MS || 15 * 60000;
 const SUBMIT_COOLDOWN = +process.env.SUBMIT_COOLDOWN_MS || 15000; // between two "check my work" presses
@@ -22,6 +24,11 @@ app.use(express.json({ limit: '300kb' }));
 app.use(express.static(PUBLIC));
 // "/" is the public home page (public/index.html, served by express.static); joining and logging in live at /join.
 app.get(['/join', '/join/:token'], (_req, res) => res.sendFile(path.join(PUBLIC, 'join.html')));
+// The education centre: /center is the hub, /center/<level> one level (missions, materials, AI courses), /center/<level>/mission/<id> the mission player.
+app.get('/center', (_req, res) => res.sendFile(path.join(PUBLIC, 'center.html')));
+app.get('/center/:level', (req, res) => (CENTER.some((l) => l.id === req.params.level) ? res.sendFile(path.join(PUBLIC, 'center-level.html')) : res.redirect('/center')));
+app.get('/center/:level/mission/:mission', (req, res) => (CENTER.find((l) => l.id === req.params.level)?.missions.some((m) => m.id === req.params.mission)
+  ? res.sendFile(path.join(PUBLIC, 'center-mission.html')) : res.redirect('/center')));
 
 // ---------- helpers ----------
 const one = (sql, ...p) => db.prepare(sql).get(...p);
@@ -45,8 +52,10 @@ const hangUp = (channel) => subs.get(channel)?.forEach((r) => r.end());
 // Presence: open dashboard tabs per room and open student tabs per student.
 const teacherConns = new Map(), studentConns = new Map(), graceTimers = new Map();
 const bump = (m, k, d) => { const n = (m.get(k) || 0) + d; n > 0 ? m.set(k, n) : m.delete(k); return n; };
+const selfPaced = (room) => room?.mode === 'self' && room.kind !== 'meeting';
 function armGrace(classId) {
   clearTimeout(graceTimers.get(classId));
+  if (selfPaced(one('SELECT mode,kind FROM classes WHERE id=?', classId))) return; // a self-paced room stays open while the teacher is away
   graceTimers.set(classId, setTimeout(() => {
     graceTimers.delete(classId);
     if (!teacherConns.get(classId) && one('SELECT live FROM classes WHERE id=?', classId)?.live) closeRoom(classId);
@@ -245,6 +254,34 @@ function setProgress(sid, levelId, status, stars, feedback, outputId) {
       output_id=COALESCE(excluded.output_id,output_id),created=excluded.created`, sid, levelId, status, stars, feedback, outputId ?? null, now());
 }
 
+// ---------- education centre ----------
+// Open to everyone: the levels, their materials for teachers and the missions children play alone (those are checked in the browser
+// and their progress stays in the browser, so nothing about a child is stored here). A level's "AI missions" are library courses,
+// played in a room a teacher opens; a visitor sees what such a course is about, never the tutor's hidden guidance.
+const centerNav = (l) => (l ? { id: l.id, emoji: l.emoji, title: l.title, quick: quickIds(l) } : null);
+function centerCourses(level) {
+  const hidden = hiddenSlugs();
+  return level.courses.map(libraryCourse).filter((c) => c && !hidden.has(c.id)).map((c) => ({ id: c.id, emoji: c.emoji, title: c.title, promise: c.promise, age: c.age,
+    sessions: c.sessions, minutes: c.minutes, goals: c.goals, levels: c.levels.map((l) => ({ emoji: l.emoji, output: l.output, title: l.title })) }));
+}
+// Who is looking: staff (may open rooms), and a student whose room is open right now (may carry on with its AI course).
+function centerViewer(req) {
+  const room = req.student && one('SELECT * FROM classes WHERE id=?', req.student.class_id);
+  let student = null;
+  if (room?.live && !isMeeting(room)) {
+    const map = levelMap(req.student, room.course_id), course = one('SELECT title,library_slug FROM courses WHERE id=?', room.course_id);
+    student = { nickname: req.student.nickname, avatar: req.student.avatar, room: room.name, course: course?.title ?? '', slug: course?.library_slug ?? null,
+      done: map.filter((l) => l.status === 'done').length, total: map.length, stars: map.reduce((a, l) => a + l.stars, 0) };
+  }
+  return { role: req.user?.role ?? null, student };
+}
+app.get('/api/center', (req, res) => res.json({ levels: CENTER.map(centerSummary), viewer: centerViewer(req) }));
+app.get('/api/center/:id', (req, res) => {
+  const i = CENTER.findIndex((l) => l.id === req.params.id);
+  if (i < 0) return fail(res, 404, 'not_found');
+  res.json({ level: CENTER[i], courses: centerCourses(CENTER[i]), prev: centerNav(CENTER[i - 1]), next: centerNav(CENTER[i + 1]), viewer: centerViewer(req) });
+});
+
 // ---------- auth ----------
 app.post('/api/login', (req, res) => {
   const u = one('SELECT * FROM users WHERE email=?', String(req.body.email || '').trim().toLowerCase());
@@ -260,16 +297,23 @@ app.get('/api/me', (req, res) => (req.user ? res.json(req.user) : fail(res, 401,
 
 // ---------- teacher: rooms ----------
 const APPROVAL = ['ai', 'teacher'];
+// 'live': a lesson the teacher runs (the room closes when they leave); 'self': self-paced, open day and night until the teacher closes it.
+const MODES = ['live', 'self'];
 // Room settings shared by "new room" and "open a room from the library"; checked before anything is created.
 function roomFields(body) {
   const { name, consent, daily_limit, approval } = body || {};
   if (!String(name || '').trim()) return { error: 'name' };
   if (consent !== true) return { error: 'consent' };
-  return { name: String(name).trim().slice(0, 60), daily_limit: Math.max(1, +daily_limit || 30), approval: APPROVAL.includes(approval) ? approval : 'ai' };
+  return { name: String(name).trim().slice(0, 60), daily_limit: Math.max(1, +daily_limit || 30), approval: APPROVAL.includes(approval) ? approval : 'ai',
+    mode: MODES.includes(body.mode) ? body.mode : 'live' };
 }
 // A room either plays a course (kind 'course') or is a video meeting only (kind 'meeting': no course, levels or AI chat).
-const insertRoom = (teacherId, f, courseId, kind = 'course') => +run('INSERT INTO classes(teacher_id,name,code,consent_at,daily_limit,course_id,invite,approval,kind,live,created) VALUES(?,?,?,?,?,?,?,?,?,0,?)',
-  teacherId, f.name, newClassCode(), now(), f.daily_limit, courseId, newInvite(), f.approval, kind, now()).lastInsertRowid;
+// A self-paced room is open from the moment it is made: the teacher only has to share the link.
+function insertRoom(teacherId, f, courseId, kind = 'course') {
+  const mode = kind === 'course' ? f.mode : 'live';
+  return +run('INSERT INTO classes(teacher_id,name,code,consent_at,daily_limit,course_id,invite,approval,kind,mode,live,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+    teacherId, f.name, newClassCode(), now(), f.daily_limit, courseId, newInvite(), f.approval, kind, mode, mode === 'self' ? 1 : 0, now()).lastInsertRowid;
+}
 const isMeeting = (room) => room?.kind === 'meeting';
 app.post('/api/classes', needTeacher, (req, res) => {
   const f = roomFields(req.body);
@@ -279,7 +323,7 @@ app.post('/api/classes', needTeacher, (req, res) => {
   res.json({ id: insertRoom(req.user.id, f, +req.body.course_id) });
 });
 app.get('/api/classes', needTeacher, (req, res) =>
-  res.json(all(`SELECT c.id,c.name,c.code,c.paused,c.live,c.kind,co.title course,(SELECT COUNT(*) FROM students s WHERE s.class_id=c.id) students
+  res.json(all(`SELECT c.id,c.name,c.code,c.paused,c.live,c.kind,c.mode,co.title course,(SELECT COUNT(*) FROM students s WHERE s.class_id=c.id) students
     FROM classes c LEFT JOIN courses co ON co.id=c.course_id WHERE c.teacher_id=? ORDER BY c.id DESC`, req.user.id)));
 
 app.get('/api/classes/:id', needTeacher, ownClass, (req, res) => {
@@ -295,10 +339,28 @@ app.get('/api/classes/:id', needTeacher, ownClass, (req, res) => {
   const pending = all(`SELECT p.student_id,p.level_id,p.stars,p.feedback,p.output_id,p.created,s.nickname,s.avatar,l.title,l.position FROM progress p
     JOIN students s ON s.id=p.student_id JOIN levels l ON l.id=p.level_id WHERE s.class_id=? AND p.status='pending' ORDER BY p.created`, req.cls.id);
   const source = one('SELECT library_slug FROM courses WHERE id=?', req.cls.course_id)?.library_slug;
-  res.json({ ...req.cls, course, levels, students, pending, next: nextAdventures(source), teacherOnline: !!teacherConns.get(req.cls.id), call: callSummary(req.cls.id) });
+  res.json({ ...req.cls, course, levels, students, pending, next: nextAdventures(source), teacherOnline: !!teacherConns.get(req.cls.id), call: callSummary(req.cls.id),
+    digest: selfPaced(req.cls) ? roomDigest(req.cls) : null });
 });
+// Self-paced rooms: what happened while the teacher was away, since they last pressed "I have seen this" (or since the room was made).
+// Every safety alert of that time is listed, because nobody was watching the live feed.
+function roomDigest(cls) {
+  const since = cls.seen_at || cls.created, n = (sql) => one(sql, cls.id, since).n;
+  return { since,
+    active: n("SELECT COUNT(DISTINCT student_id) n FROM messages WHERE class_id=? AND created>?"),
+    messages: n("SELECT COUNT(*) n FROM messages WHERE class_id=? AND role='user' AND created>?"),
+    checked: n('SELECT COUNT(*) n FROM progress p JOIN students s ON s.id=p.student_id WHERE s.class_id=? AND p.created>?'),
+    alerts: all(`SELECT m.id,m.flag,m.created,m.content,s.nickname,s.avatar FROM messages m JOIN students s ON s.id=m.student_id
+      WHERE m.class_id=? AND m.role='blocked' AND m.created>? ORDER BY m.id DESC LIMIT 30`, cls.id, since) };
+}
 app.patch('/api/classes/:id', needTeacher, ownClass, (req, res) => {
-  const { paused, daily_limit, live, approval, regen_invite } = req.body;
+  const { paused, daily_limit, live, approval, regen_invite, mode, seen } = req.body;
+  if (MODES.includes(mode) && !isMeeting(req.cls) && mode !== req.cls.mode) {
+    run('UPDATE classes SET mode=? WHERE id=?', mode, req.cls.id);
+    // back to a live lesson with the dashboard closed: the usual countdown starts; to self-paced: any countdown stops
+    if (mode === 'live' && req.cls.live && !teacherConns.get(req.cls.id)) armGrace(req.cls.id); else { clearTimeout(graceTimers.get(req.cls.id)); graceTimers.delete(req.cls.id); }
+  }
+  if (seen === true) run('UPDATE classes SET seen_at=? WHERE id=?', now(), req.cls.id);
   if (paused !== undefined) run('UPDATE classes SET paused=? WHERE id=?', paused ? 1 : 0, req.cls.id);
   if (daily_limit !== undefined) run('UPDATE classes SET daily_limit=? WHERE id=?', Math.max(1, +daily_limit || 30), req.cls.id);
   if (APPROVAL.includes(approval)) run('UPDATE classes SET approval=? WHERE id=?', approval, req.cls.id);

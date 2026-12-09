@@ -151,12 +151,14 @@ Object.assign(DICT.en, {
   mt_ready: 'Your teacher is in the meeting. Come in!', seenMeet: '👀 Your teacher can see whether this page is open in front of you. Nothing is recorded.',
   cutOffMsg: '✂️ That answer got too long and was cut off before it finished. Ask for something smaller or simpler, or ask for one change at a time.',
   refusedMsg: "I can't help with that one. Let's get back to our task. 😊",
+  centerLink: '🧭 Mission centre: missions you can play on your own',
 });
 Object.assign(DICT.az, {
   mt_label: '📹 Video görüş', mt_wait: 'Müəllim hələ görüşü açmayıb. Bu səhifədə qal: qoşulma düyməsi burada görünəcək.',
   mt_ready: 'Müəllim görüşdədir. Gəl, qoşul!', seenMeet: '👀 Müəllim bu səhifənin qarşında açıq olub-olmadığını görə bilir. Heç nə yazılmır.',
   cutOffMsg: '✂️ Cavab çox uzun oldu və yarımçıq qaldı. Daha kiçik və ya sadə bir şey istə, ya da dəyişiklikləri bir-bir istə.',
   refusedMsg: 'Bu barədə kömək edə bilmirəm. Gəl tapşırığımıza qayıdaq. 😊',
+  centerLink: '🧭 Missiya mərkəzi: sərbəst keçə biləcəyin missiyalar',
 });
 let lang = 'az';
 try { const saved = localStorage.getItem('lang'); if (DICT[saved]) lang = saved; } catch {}

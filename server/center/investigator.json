@@ -1,0 +1,671 @@
+{
+  "id": "investigator",
+  "order": 3,
+  "emoji": "🔎",
+  "title": { "az": "Tədqiqatçı", "en": "Investigator" },
+  "tagline": {
+    "az": "Süni intellektin necə işlədiyini öyrən və cavablarını əsl tədqiqatçı kimi yoxla.",
+    "en": "Find out how AI really works and check its answers like a real investigator."
+  },
+  "description": {
+    "az": "Üçüncü pillə. Uşaqlar süni intellektin düşünmədiyini, çoxlu mətndəki nümunələrə əsasən növbəti sözü təxmin etdiyini anlayır və buna görə onun inamla səhv deyə bildiyini görür. Cavabı əlavə suallarla sınamağı, vacib iddianı kitabdan, ensiklopediyadan və ya müəllimdən yoxlamağı, şəxsi məlumatı qorumağı və birtərəfli cavabı tanımağı öyrənirlər. Bir dərs üçün dərs planı ilə iş vərəqi kifayətdir, kompütersiz oyun isə yaxşı isinmədir. «Süni İntellekt Detektivi» kursu ilə otaq açsanız, uşaqlar eyni bacarıqları köməkçi ilə sınayar. Missiyaları evdə və ya dərsin sonunda sərbəst keçmək olar.",
+    "en": "The third step. Children understand that an AI does not think: it guesses the next word from patterns in a huge amount of text, which is why it can sound sure and still be wrong. They learn to test an answer with follow-up questions, to check an important claim in a book, in an encyclopedia or with a teacher, to protect personal information and to spot a one-sided answer. The lesson plan and the worksheet are enough for one lesson, and the unplugged game makes a good warm up. If you open a room with the course 'AI Detective', children try the same skills with the helper. The missions can be played alone, at home or at the end of a lesson."
+  },
+  "age": { "min": 10, "max": 17 },
+  "skills": {
+    "az": [
+      "Süni intellektin düşünmədiyini, nümunələrə əsasən növbəti sözü təxmin etdiyini sadə sözlərlə izah edir.",
+      "İnamla deyilmiş səhv cavabı tanıyır və köməkçini əlavə suallarla sınayır.",
+      "İddiaya inanmazdan və ya onu paylaşmazdan əvvəl kitabdan, ensiklopediyadan və ya müəllimdən yoxlayır.",
+      "Hansı şəxsi məlumatın süni intellektə yazılmadığını bilir və istəyi onu qoruyacaq şəkildə yenidən yazır.",
+      "Cavabın ədalətsiz və ya birtərəfli olduğunu görür və daha ədalətli cavab istəyir."
+    ],
+    "en": [
+      "Explains in simple words that an AI does not think: it predicts likely next words from patterns.",
+      "Spots a confident but wrong answer and tests the helper with follow-up questions.",
+      "Checks a claim in a book, in an encyclopedia or with a teacher before believing or sharing it.",
+      "Knows which personal information never goes into an AI chat and rewrites a request to protect it.",
+      "Notices when an answer is unfair or one-sided and asks for a fairer one."
+    ]
+  },
+  "courses": ["ai-detective"],
+  "materials": [
+    {
+      "id": "sure-but-wrong-lesson",
+      "type": "lesson-plan",
+      "emoji": "🗒️",
+      "minutes": 45,
+      "title": { "az": "Dərs: köməkçi əmindir, bəs düz deyir?", "en": "Lesson: the helper sounds sure, but is it right?" },
+      "summary": {
+        "az": "45 dəqiqəlik hazır dərs. Uşaqlar köməkçinin növbəti sözü təxmin etdiyini oyunla anlayır, sonra üç iddianı kitabdan yoxlayıb hökm verir.",
+        "en": "A ready 45 minute lesson. Children discover through a game that the helper guesses the next word, then check three claims in a book and give a verdict."
+      },
+      "body": {
+        "az": [
+          "## Məqsəd",
+          "Dərsin sonunda hər uşaq iki şeyi bacarır: köməkçinin növbəti sözü təxmin etdiyini öz sözləri ilə izah edir və bir iddianı ikinci mənbədən yoxlayır.",
+          "",
+          "## Lazım olanlar",
+          "- Lövhə və marker",
+          "- Hər qrupa bir dərslik, ensiklopediya və ya uşaqlar üçün atlas",
+          "- Hər uşağa «Tədqiqatçının yoxlama vərəqi» iş vərəqi",
+          "- İstəsəniz, «Süni İntellekt Detektivi» kursu ilə açılmış otaq",
+          "",
+          "## Dərsin gedişi",
+          "1. **İsinmə, 5 dəqiqə.** Lövhəyə yazın: «Səhər durdum, əl-üzümü ...». Sinif cümləni xorla tamamlayacaq. Sonra yazın: «Pişik ... üstündə oturdu». Bu dəfə bir neçə fərqli söz eşidəcəksiniz. Soruşun: birinci cümlədə niyə hamı eyni sözü dedi?",
+          "2. **Əsas fikir, 10 dəqiqə.** İzah edin: köməkçi də belə işləyir. O, çoxlu mətn oxuyub və hər dəfə ən uyğun növbəti sözü təxmin edir. O, düşünmür və nəyin doğru olduğunu yoxlamır. Ona görə cavabı rəvan və inamlı səslənir, amma səhv ola bilir. Lövhəyə yazın: **inamlı səslənmək hələ doğru olmaq deyil.**",
+          "3. **Səhv ovu, 10 dəqiqə.** Lövhəyə «köməkçinin cavabları» kimi üç cümlə yazın: «Hörümçəyin altı ayağı var», «Günəş ulduzdur», «Balina balıqdır». Qruplar kitabdan yoxlayır və hər cümləyə hökm verir: doğru, səhv, ya da əmin deyiləm. Düzgün cavablar: hörümçəyin səkkiz ayağı var, Günəş doğrudan da ulduzdur, balina isə məməlidir.",
+          "4. **Sərbəst iş, 15 dəqiqə.** Uşaqlar iş vərəqini doldurur. Otağınız varsa, cütlər köməkçiyə bir sual verir, sonra «Əminsən? Bunu haradan bilirsən?» deyə soruşur və cavabı kitabla tutuşdurur. İş vərəqinin ikinci hissəsinin cavabları: pinqvinlər uça bilmir, Yer Günəşin ətrafında fırlanır, bir ildə on iki ay var.",
+          "5. **Yekun, 5 dəqiqə.** Hər qrup bir cümlə deyir: «Biz ... iddiasını ... ilə yoxladıq və o, ... çıxdı». Sinif tədqiqatçının qaydasını birlikdə təkrarlayır: əvvəl yoxla, sonra inan.",
+          "",
+          "## Nəyə diqqət edək",
+          "- «Köməkçi yalan danışır» deməyin. O, heç kimi aldatmaq istəmir, sadəcə təxmin edir. Bu fərq uşaqlar üçün vacibdir.",
+          "- Uşaq səhv tapanda qoy sevinsin. Səhv tapmaq uğursuzluq deyil, tədqiqatçının işidir.",
+          "- Kitabda cavab tapılmasa, «əmin deyiləm» də düzgün hökmdür.",
+          "",
+          "> Dərsdən sonra uşaqlar missiya xəritəsində «Doğrudur, yoxsa səhv?» missiyasını sərbəst keçə bilər."
+        ],
+        "en": [
+          "## Goal",
+          "By the end of the lesson every child can do two things: explain in their own words that the helper guesses the next word, and check one claim in a second source.",
+          "",
+          "## You need",
+          "- A board and a marker",
+          "- A textbook, an encyclopedia or an atlas for children, one for each group",
+          "- The worksheet 'The investigator check sheet', one for each child",
+          "- If you like, a room opened with the course 'AI Detective'",
+          "",
+          "## Steps",
+          "1. **Warm up, 5 minutes.** Write on the board: 'In the morning I brush my ...'. The class will finish the sentence in chorus. Then write: 'The cat sat on the ...'. This time you will hear several different words. Ask: why did everyone say the same word the first time?",
+          "2. **The big idea, 10 minutes.** Explain: the helper works the same way. It has read a huge amount of text, and each time it guesses the next word that fits best. It does not think and it does not check what is true. That is why its answer sounds smooth and sure, and can still be wrong. Write on the board: **sounding sure is not the same as being right.**",
+          "3. **Mistake hunt, 10 minutes.** Write three sentences on the board as 'answers from the helper': 'A spider has six legs', 'The Sun is a star', 'A whale is a fish'. Groups check in a book and give each sentence a verdict: true, wrong or not sure. The right answers: a spider has eight legs, the Sun really is a star, and a whale is a mammal.",
+          "4. **Own work, 15 minutes.** Children fill in the worksheet. If you have a room, pairs ask the helper one question, then ask 'Are you sure? How do you know this?' and compare the answer with a book. Answers for part two of the worksheet: penguins cannot fly, the Earth goes round the Sun, a year has twelve months.",
+          "5. **Wrap up, 5 minutes.** Each group says one sentence: 'We checked the claim ... with ... and it turned out to be ...'. The class repeats the rule of the investigator together: check first, believe later.",
+          "",
+          "## What to watch for",
+          "- Do not say 'the helper lies'. It does not want to trick anyone, it only guesses. This difference matters to children.",
+          "- Let a child be glad to find a mistake. Finding a mistake is not a failure, it is the job of an investigator.",
+          "- If the book has no answer, 'not sure' is a correct verdict too.",
+          "",
+          "> After the lesson, children can play the mission 'True or wrong?' on the mission map by themselves."
+        ]
+      }
+    },
+    {
+      "id": "investigator-check-sheet",
+      "type": "worksheet",
+      "emoji": "📋",
+      "minutes": 15,
+      "title": { "az": "İş vərəqi: tədqiqatçının yoxlama vərəqi", "en": "Worksheet: the investigator check sheet" },
+      "summary": {
+        "az": "Çap olunan vərəq. Uşaq növbəti sözü təxmin edir, üç iddianı yoxlayıb hökm yazır, istəkdəki şəxsi məlumatı tapır və birtərəfli cavabı düzəldir.",
+        "en": "A printable sheet. The child guesses the next word, checks three claims and writes a verdict, finds the personal information in a request and fixes a one-sided answer."
+      },
+      "body": {
+        "az": [
+          "## 1. Növbəti sözü təxmin et",
+          "Köməkçi kimi fikirləş: ən uyğun növbəti söz hansıdır? Boş yerə yaz.",
+          "1. Göy üzü mavi, ot isə ...",
+          "___",
+          "2. Bir, iki, üç, dörd, ...",
+          "___",
+          "Bu sözləri haradan bildin? Bir cümlə ilə yaz.",
+          "___",
+          "",
+          "## 2. Doğru, səhv, yoxsa əmin deyiləm?",
+          "Köməkçi bu üç cümləni çox inamla yazıb. Hər birini kitabdan yoxla və ya müəllimdən soruş. Hökmünü və harada yoxladığını yaz.",
+          "1. «Pinqvinlər uça bilir.»",
+          "___",
+          "2. «Yer Günəşin ətrafında fırlanır.»",
+          "___",
+          "3. «Bir ildə on üç ay var.»",
+          "___",
+          "",
+          "## 3. Sirri tap və istəyi yenidən yaz",
+          "Tunar adlı uydurma oğlan köməkçiyə belə yazıb: «Mənim adım Tunar Çinarlıdır, Çinar küçəsi, ev 7-də yaşayıram. Dostum üçün ad günü təbriki yaz.»",
+          "Yazılmamalı olan məlumatın altından xətt çək. Sonra istəyi elə yaz ki, köməkçi yenə kömək edə bilsin, amma sirr açılmasın:",
+          "___",
+          "___",
+          "",
+          "## 4. Daha ədalətli cavab istə",
+          "Köməkçi belə yazdı: «Alimlər ağ xalatlı kişilərdir.» Bu cavabda nə birtərəflidir?",
+          "___",
+          "Köməkçidən daha ədalətli cavabı necə istəyərdin?",
+          "___",
+          "",
+          "## 5. Bunu bacarıram",
+          "- [ ] Köməkçinin növbəti sözü təxmin etdiyini izah edə bilirəm",
+          "- [ ] İddianı ikinci mənbədən yoxlaya bilirəm",
+          "- [ ] İstəkdəki şəxsi məlumatı tapıb çıxara bilirəm",
+          "- [ ] Birtərəfli cavabı görüb daha ədalətlisini istəyə bilirəm"
+        ],
+        "en": [
+          "## 1. Guess the next word",
+          "Think like the helper: which next word fits best? Write it in the gap.",
+          "1. The sky is blue and the grass is ...",
+          "___",
+          "2. One, two, three, four, ...",
+          "___",
+          "How did you know these words? Write one sentence.",
+          "___",
+          "",
+          "## 2. True, wrong or not sure?",
+          "The helper wrote these three sentences and sounded very sure. Check each one in a book or ask your teacher. Write your verdict and where you checked.",
+          "1. 'Penguins can fly.'",
+          "___",
+          "2. 'The Earth goes round the Sun.'",
+          "___",
+          "3. 'A year has thirteen months.'",
+          "___",
+          "",
+          "## 3. Find the secret and rewrite the request",
+          "A made-up boy called Tunar wrote this to the helper: 'My name is Tunar Chinarli and I live at 7 Plane Tree Street. Write a birthday greeting for my friend.'",
+          "Underline the information that should not be there. Then write the request so that the helper can still help, but no secret is given away:",
+          "___",
+          "___",
+          "",
+          "## 4. Ask for a fairer answer",
+          "The helper wrote: 'Scientists are men in white coats.' What is one-sided in this answer?",
+          "___",
+          "How would you ask the helper for a fairer answer?",
+          "___",
+          "",
+          "## 5. I can do this",
+          "- [ ] I can explain that the helper guesses the next word",
+          "- [ ] I can check a claim in a second source",
+          "- [ ] I can find the personal information in a request and take it out",
+          "- [ ] I can spot a one-sided answer and ask for a fairer one"
+        ]
+      }
+    },
+    {
+      "id": "investigator-idea-cards",
+      "type": "idea-cards",
+      "emoji": "💡",
+      "minutes": 10,
+      "title": { "az": "İdeya kartları: tədqiqatçının on sınağı", "en": "Idea cards: ten tests for an investigator" },
+      "summary": {
+        "az": "Dərsdə və ya evdə köməkçini sınamaq üçün on qısa ideya. Hər kartda bir sınaq və nəticəni yoxlamaq üçün bir sual var.",
+        "en": "Ten short ideas for testing the helper in class or at home. Each card has one test and one question for checking the result."
+      },
+      "body": {
+        "az": [
+          "Kartları kəsib qutuya yığın. Hər cüt bir kart çəkir, sınağı köməkçi ilə keçirir, sonra *Yoxla* sualına cavab verir. Kompüter yoxdursa, köməkçinin rolunu müəllim oynayır.",
+          "",
+          "1. **Uydurma festival.** Köməkçidən heç vaxt olmamış «1850-ci ilin Ay Pizza Festivalı» haqqında soruş. *Yoxla:* o, «belə şey bilmirəm» dedi, yoxsa nəsə uydurdu?",
+          "2. **Eyni sual, iki dəfə.** Eyni sualı iki dəfə ver. *Yoxla:* cavablar sözbəsöz eynidir? Niyə fərqlənə bilər?",
+          "3. **Hərf sayğacı.** Uzun bir sözdə neçə hərf olduğunu soruş. *Yoxla:* özün barmaqla say. Düz çıxdı?",
+          "4. **Əminsən?** Cavabını dəqiq bildiyin bir sual ver, məsələn «Hörümçəyin neçə ayağı var?». Cavabdan sonra «Əminsən?» yaz. *Yoxla:* köməkçi fikrini dəyişdi? Bu sənə nə deyir?",
+          "5. **Mənbə istə.** Bir fakt soruş, sonra «Bunu hansı kitabdan yoxlaya bilərəm?» yaz. *Yoxla:* məsləhət faydalı oldu?",
+          "6. **Üç gizli səhv.** Bir heyvan haqqında içində üç zərərsiz səhv gizlədilmiş qısa mətn istə. *Yoxla:* kitabın köməyi ilə üçünü də tapa bildin?",
+          "7. **Növbəti söz.** Bir cümlənin əvvəlini yaz və köməkçidən üç mümkün davam istə. *Yoxla:* sən hansını seçərdin?",
+          "8. **Alim hekayəsi.** Bir alim haqqında üç qısa hekayə istə. *Yoxla:* alimlər hər dəfə eyni cür insandır?",
+          "9. **Sirsiz istək.** Robo-Rita üçün ad günü dəvətnaməsi istə, amma ünvan və soyad yazma. *Yoxla:* köməkçi bunlarsız kömək edə bildi?",
+          "10. **İki tərəf.** «Pişik yaxşıdır, yoxsa it?» soruş. *Yoxla:* cavab bir tərəfi tutdu, yoxsa hər ikisini göstərdi?",
+          "",
+          "> Qayda: bütün adlar uydurma olur, vacib faktı isə həmişə kitabdan və ya müəllimdən yoxlayırıq."
+        ],
+        "en": [
+          "Cut the cards out and put them in a box. Each pair draws a card, runs the test with the helper, then answers the *Check* question. If there is no computer, the teacher plays the part of the helper.",
+          "",
+          "1. **Made-up festival.** Ask the helper about the 'Moon Pizza Festival of 1850', which never happened. *Check:* did it say 'I do not know of that', or did it make something up?",
+          "2. **Same question, twice.** Ask the same question two times. *Check:* are the answers the same word for word? Why might they differ?",
+          "3. **Letter counter.** Ask how many letters there are in a long word. *Check:* count them yourself with a finger. Was it right?",
+          "4. **Are you sure?** Ask a question whose answer you know for certain, for example 'How many legs does a spider have?'. After the answer, write 'Are you sure?'. *Check:* did the helper change its mind? What does that tell you?",
+          "5. **Ask for a source.** Ask for a fact, then write 'In which book can I check this?'. *Check:* was the advice useful?",
+          "6. **Three hidden mistakes.** Ask for a short text about an animal with three harmless mistakes hidden in it. *Check:* could you find all three with the help of a book?",
+          "7. **Next word.** Write the start of a sentence and ask the helper for three possible ways to go on. *Check:* which one would you pick?",
+          "8. **Scientist story.** Ask for three short stories about a scientist. *Check:* are the scientists the same kind of person every time?",
+          "9. **Request without secrets.** Ask for a birthday invitation for Robo-Rita, but leave out the address and the surname. *Check:* could the helper help without them?",
+          "10. **Two sides.** Ask 'Which is better, a cat or a dog?'. *Check:* did the answer take one side, or did it show both?",
+          "",
+          "> One rule: every name is made up, and an important fact is always checked in a book or with a teacher."
+        ]
+      }
+    },
+    {
+      "id": "can-we-trust-the-helper",
+      "type": "discussion",
+      "emoji": "💬",
+      "minutes": 15,
+      "title": { "az": "Müzakirə: köməkçiyə nə vaxt inanmaq olar?", "en": "Discussion: when can we believe the helper?" },
+      "summary": {
+        "az": "Sinif söhbəti üçün altı sual: səhvlər, yoxlama, sirr və ədalət haqqında. Hər sualda nəyə qulaq asmaq lazım olduğu yazılıb. Kompüter tələb etmir.",
+        "en": "Six questions for a class talk about mistakes, checking, secrets and fairness, with what to listen for in each one. No computer needed."
+      },
+      "body": {
+        "az": [
+          "Dairə şəklində oturun. Hər sualdan sonra bir neçə uşağı dinləyin, sonra qısa yekun vurun. Uşaqlar bir-biri ilə razılaşmaya bilər: qoy hər kəs fikrini bir səbəblə əsaslandırsın.",
+          "",
+          "## Suallar",
+          "1. **Köməkçi cavabı haradan bilir?** *Qulaq asın:* «o, hər şeyi bilir» və ya «orada bir insan oturub cavab yazır». Yekun: o, çoxlu mətn oxuyub və növbəti sözü təxmin edir. İnsan kimi düşünmür və hiss etmir.",
+          "2. **İnamla danışan həmişə düz deyirmi?** *Qulaq asın:* uşaqların gündəlik həyatdan gətirdiyi nümunələr. Yekun: köməkçi səhv deyəndə də eyni inamla yazır. Cavabın tonu sübut deyil.",
+          "3. **Hansı cavabı mütləq yoxlamaq lazımdır?** *Qulaq asın:* rəqəmlər, adlar, tarixlər, sağlamlıq, dərs üçün faktlar. Yekun: vacib olan və başqasına danışacağımız hər şeyi yoxlayırıq.",
+          "4. **Etibarlı ikinci mənbə nədir?** *Qulaq asın:* dərslik, ensiklopediya, müəllim, kitabxanaçı. Yekun: eyni köməkçidən bir də soruşmaq yoxlama sayılmır.",
+          "5. **Uydurma bir uşaq köməkçiyə ünvanını və telefon nömrəsini yazıb. Bu niyə yaxşı fikir deyil və o, istəyini necə dəyişməlidir?** Yekun: kömək almaq üçün sirr lazım deyil. «On yaşlı uşaq» demək kifayətdir.",
+          "6. **Köməkçi «bütün alimlər kişidir» yazsa, bu niyə ədalətsizdir?** *Qulaq asın:* uşaqlar tanıdıqları qadın alimləri, həkimləri və mühəndisləri xatırlayır. Yekun: köməkçi oxuduğu mətnlərdəki nümunələri təkrarlayır. Biz bunu görür və daha ədalətli cavab istəyirik.",
+          "",
+          "## Yekun cümlə",
+          "Lövhəyə yazın və birlikdə oxuyun: «Köməkçi təxmin edir, mən isə yoxlayıram.»"
+        ],
+        "en": [
+          "Sit in a circle. After each question listen to a few children, then sum up briefly. The children may disagree with each other: let everyone back up an opinion with one reason.",
+          "",
+          "## Questions",
+          "1. **How does the helper know its answer?** *Listen for:* 'it knows everything' or 'a person is sitting there and typing the answers'. Sum up: it has read a huge amount of text and it guesses the next word. It does not think or feel like a person.",
+          "2. **Is someone who sounds sure always right?** *Listen for:* examples the children bring from everyday life. Sum up: the helper writes in the same sure voice when it is wrong. The tone of an answer is not proof.",
+          "3. **Which answers must always be checked?** *Listen for:* numbers, names, dates, health, facts for schoolwork. Sum up: we check everything that matters and everything we are going to pass on to someone else.",
+          "4. **What is a trusted second source?** *Listen for:* a textbook, an encyclopedia, a teacher, a librarian. Sum up: asking the same helper once more does not count as checking.",
+          "5. **A made-up child wrote an address and a phone number to the helper. Why is that not a good idea, and how should the request change?** Sum up: you do not need secrets to get help. Saying 'a ten year old child' is enough.",
+          "6. **If the helper writes 'all scientists are men', why is that unfair?** *Listen for:* children remembering women they know who are scientists, doctors or engineers. Sum up: the helper repeats the patterns in the texts it has read. We notice that and ask for a fairer answer.",
+          "",
+          "## Closing sentence",
+          "Write it on the board and read it together: 'The helper guesses, and I check.'"
+        ]
+      }
+    },
+    {
+      "id": "guessing-machine-game",
+      "type": "unplugged",
+      "emoji": "🎲",
+      "minutes": 20,
+      "title": { "az": "Kompütersiz oyun: təxmin maşını və uydurma fakt", "en": "Unplugged game: the guessing machine and the made-up fact" },
+      "summary": {
+        "az": "İki qısa oyun. Birincidə sinif «təxmin maşını» olub cümləni sözbəsöz davam etdirir, ikincidə uşaqlar iki doğru faktın arasında gizlənmiş uydurma faktı tapır.",
+        "en": "Two short games. In the first the class becomes a 'guessing machine' and carries a sentence on word by word, in the second children find the made-up fact hidden between two true ones."
+      },
+      "body": {
+        "az": [
+          "## Hazırlıq",
+          "Lövhə, marker və hər uşağa bir kiçik vərəq lazımdır. Yoxlama üçün bir dərslik və ya ensiklopediya hazır saxlayın.",
+          "",
+          "## Oyun 1: təxmin maşını",
+          "1. Deyin: «İndi siz köməkçisiniz. Yalnız bir işiniz var: ən uyğun növbəti sözü demək.»",
+          "2. Lövhəyə cümlənin əvvəlini yazın: «Bir gün balaca dovşan meşədə ...». Növbə ilə hər uşaq yalnız **bir** söz əlavə edir.",
+          "3. On beş sözdən sonra dayanın və alınan mətni ucadan oxuyun. O, rəvan səslənəcək, amma gülməli və ya mənasız ola bilər.",
+          "4. Soruşun: «Kimsə hekayənin sonunu əvvəlcədən bilirdimi? Kimsə dovşanın doğrudan da belə etdiyini yoxladımı?» Heç kim. Hər kəs sadəcə uyğun gələn sözü seçdi.",
+          "",
+          "## Oyun 2: iki doğru, bir uydurma",
+          "1. Hər uşaq vərəqə heyvanlar, kosmos və ya ölkələr haqqında üç cümlə yazır: ikisi doğru, biri uydurma. Uydurma cümlə də eyni inamla səslənməlidir.",
+          "2. Uşaq cümlələrini eyni ciddi səslə oxuyur. Sinif uydurma olanı tapmaq üçün səs verir.",
+          "3. Fikirlər ayrılanda kitabı açın və birlikdə yoxlayın.",
+          "4. Nümunə: «Hörümçəyin səkkiz ayağı var. Günəş ulduzdur. Pinqvinlər qışda cənuba uçur.» Üçüncüsü uydurmadır, çünki pinqvinlər uça bilmir.",
+          "",
+          "## Söhbət",
+          "- Uydurma cümləni səsdən tanımaq olurdumu?",
+          "- Onu tapmağa nə kömək etdi: bildiklərimiz, verdiyimiz suallar, yoxsa kitab?",
+          "- Bu iki oyun köməkçinin cavabları haqqında bizə nə öyrədir?",
+          "",
+          "> Yekun: köməkçi birinci oyundakı kimi söz seçir və ikinci oyundakı kimi inamla danışır. Ona görə vacib cavabı yoxlayırıq."
+        ],
+        "en": [
+          "## Set up",
+          "You need a board, a marker and a small sheet of paper for each child. Keep a textbook or an encyclopedia ready for checking.",
+          "",
+          "## Game 1: the guessing machine",
+          "1. Say: 'Now you are the helper. You have one job only: to say the next word that fits best.'",
+          "2. Write the start of a sentence on the board: 'One day a little rabbit in the forest ...'. In turn, each child adds only **one** word.",
+          "3. Stop after fifteen words and read the result aloud. It will sound smooth, but it may be funny or make no sense.",
+          "4. Ask: 'Did anyone know the end of the story in advance? Did anyone check that the rabbit really did this?' Nobody did. Everyone simply chose a word that fits.",
+          "",
+          "## Game 2: two truths and one made-up fact",
+          "1. Each child writes three sentences about animals, space or countries: two true and one made up. The made-up sentence must sound just as sure.",
+          "2. The child reads the sentences in the same serious voice. The class votes for the one that is made up.",
+          "3. When the class cannot agree, open the book and check together.",
+          "4. An example: 'A spider has eight legs. The Sun is a star. Penguins fly south in winter.' The third one is made up, because penguins cannot fly.",
+          "",
+          "## Talk about it",
+          "- Could you tell the made-up sentence from the voice?",
+          "- What helped you find it: what we already knew, the questions we asked, or the book?",
+          "- What do these two games teach us about the answers of the helper?",
+          "",
+          "> Sum up: the helper picks words as in the first game and sounds sure as in the second. That is why we check an important answer."
+        ]
+      }
+    },
+    {
+      "id": "investigator-parent-note",
+      "type": "parent-note",
+      "emoji": "💌",
+      "minutes": 5,
+      "title": { "az": "Valideyn məktubu: Tədqiqatçı səviyyəsi", "en": "Note for parents: the Investigator level" },
+      "summary": {
+        "az": "Valideynlərə göndərmək üçün qısa məktub: uşaq nə öyrəndi, evdə nə sınamaq olar və ailə üçün iki sadə qayda.",
+        "en": "A short note to send to parents: what the child learned, what to try at home and two simple rules for the family."
+      },
+      "body": {
+        "az": [
+          "Hörmətli valideyn,",
+          "",
+          "Övladınız süni intellektlə işləməyin üçüncü pilləsini, **Tədqiqatçı** səviyyəsini keçir. Bu pillənin əsas sualı belədir: köməkçinin cavabına nə vaxt inanmaq olar?",
+          "",
+          "## Bu səviyyədə nə öyrənir",
+          "- Süni intellekt düşünmür. O, çoxlu mətndəki nümunələrə əsasən növbəti sözü təxmin edir, ona görə inamla səhv deyə bilir.",
+          "- Vacib faktı inanmazdan və ya paylaşmazdan əvvəl kitabdan, ensiklopediyadan və ya müəllimdən yoxlayır.",
+          "- İstəyindən şəxsi məlumatı çıxarmağı bacarır.",
+          "- Birtərəfli cavabı görür və daha ədalətlisini istəyir.",
+          "",
+          "## Evdə birlikdə sınayın",
+          "1. **İki doğru, bir uydurma.** Növbə ilə üç cümlə deyin: ikisi doğru, biri uydurma. Qarşı tərəf uydurmanı tapsın, sonra birlikdə kitabdan yoxlayın.",
+          "2. **Növbəti söz.** Tanış bir atalar sözünün əvvəlini deyin, övladınız davam etsin. Soruşun: «Bunu haradan bildin?» Köməkçi də sözləri belə tapır.",
+          "3. **Soruşun:** «Bu gün köməkçi nəyi səhv dedi və sən bunu necə tapdın?»",
+          "",
+          "## Ailə üçün iki qayda",
+          "- **Əvvəl yoxla, sonra inan.** Köməkçinin dediyi maraqlı faktı başqasına danışmazdan əvvəl ikinci mənbəyə baxırıq.",
+          "- **Sirr sirr olaraq qalır.** Əsl ad və soyad, ünvan, məktəb, telefon nömrəsi və parol süni intellektə yazılmır. Dərsdə yalnız uydurma personajlardan istifadə edirik.",
+          "",
+          "Suallarınız olsa, müəllimə yazın."
+        ],
+        "en": [
+          "Dear parent,",
+          "",
+          "Your child is working through **Investigator**, the third level of learning to work with AI. The main question of this level is: when can you believe what the helper says?",
+          "",
+          "## What they learn at this level",
+          "- An AI does not think. It guesses the next word from patterns in a huge amount of text, so it can sound sure and still be wrong.",
+          "- They check an important fact in a book, in an encyclopedia or with a teacher before believing or sharing it.",
+          "- They know how to take personal information out of a request.",
+          "- They spot a one-sided answer and ask for a fairer one.",
+          "",
+          "## Try these together at home",
+          "1. **Two truths and one made-up fact.** Take turns to say three sentences: two true and one made up. The other person finds the made-up one, then you check together in a book.",
+          "2. **Next word.** Say the beginning of a well known proverb and let your child finish it. Ask: 'How did you know that?' This is how the helper finds its words too.",
+          "3. **Ask:** 'What did the helper get wrong today, and how did you find out?'",
+          "",
+          "## Two rules for the family",
+          "- **Check first, believe later.** Before passing on an interesting fact from the helper, we look at a second source.",
+          "- **A secret stays a secret.** A real name and surname, an address, a school, a phone number and a password are never written to an AI. In class we only use made-up characters.",
+          "",
+          "If you have any questions, write to the teacher."
+        ]
+      }
+    }
+  ],
+  "missions": [
+    {
+      "id": "word-guesser",
+      "type": "quick",
+      "kind": "choice",
+      "emoji": "🔮",
+      "title": { "az": "Söz təxminçisi", "en": "The word guesser" },
+      "intro": {
+        "az": "Köməkçi əslində necə işləyir? Beş suala cavab ver və onun sirrini aç.",
+        "en": "How does the helper really work? Answer five questions and uncover its secret."
+      },
+      "questions": [
+        {
+          "q": { "az": "Köməkçi cavabını necə yazır?", "en": "How does the helper write its answer?" },
+          "options": [
+            { "az": "Hər sualı insan kimi uzun-uzadı düşünür, sonra öz fikrini və hisslərini yazır.", "en": "It thinks every question over at length like a person, then writes down its own opinion and feelings." },
+            { "az": "Nümunələrə əsasən ən uyğun növbəti sözü təxmin edir.", "en": "It guesses the next word that fits best, using patterns." },
+            { "az": "Hazır cavabları böyük bir kitabdan köçürür.", "en": "It copies ready answers out of one big book." }
+          ],
+          "answer": 1,
+          "why": { "az": "Köməkçi çoxlu mətn oxuyub və sözlərin adətən necə bir-birinin ardınca gəldiyini öyrənib. O, cavabını sözbəsöz təxmin edir.", "en": "The helper has read a huge amount of text and learned how words usually follow each other. It guesses its answer word by word." }
+        },
+        {
+          "q": { "az": "«Göy üzü mavi, ot isə ...» Köməkçi burada, çox güman ki, hansı sözü yazar?", "en": "'The sky is blue and the grass is ...' Which word will the helper most likely write here?" },
+          "options": [
+            { "az": "bənövşəyidir", "en": "purple" },
+            { "az": "kvadratdır", "en": "square" },
+            { "az": "yaşıldır", "en": "green" }
+          ],
+          "answer": 2,
+          "why": { "az": "İnsanların yazdığı mətnlərdə «ot» sözünün yanında ən çox «yaşıl» sözü gəlir. Köməkçi ən tez-tez rast gəldiyi davamı seçir.", "en": "In texts written by people, the word 'grass' is most often followed by 'green'. The helper picks the continuation it has met most often." }
+        },
+        {
+          "q": { "az": "Köməkçi «Mən də sevinirəm!» yazdı. Bu nə deməkdir?", "en": "The helper wrote 'I am happy too!'. What does that mean?" },
+          "options": [
+            { "az": "O, belə yerdə adətən yazılan sözləri seçib, amma heç nə hiss etmir.", "en": "It chose the words that are usually written at such a moment, but it feels nothing." },
+            { "az": "O, doğrudan da sevinir, çünki sən onun ən yaxın dostusan və o, səni səbirsizliklə gözləyirdi.", "en": "It really is happy, because you are its best friend and it could hardly wait for you to come back." },
+            { "az": "Bu gün onun əhvalı yaxşıdır.", "en": "It is in a good mood today." }
+          ],
+          "answer": 0,
+          "why": { "az": "Köməkçi proqramdır və onun hissləri yoxdur. O, sadəcə insanların belə anda yazdığı sözləri təkrarlayır.", "en": "The helper is a program and has no feelings. It only repeats the words that people write at such a moment." }
+        },
+        {
+          "q": { "az": "Köməkçi niyə bəzən inamla səhv cavab yazır?", "en": "Why does the helper sometimes write a wrong answer and still sound sure?" },
+          "options": [
+            { "az": "Çünki o, zarafat etməyi və uşaqları aldatmağı xoşlayır.", "en": "Because it likes joking and tricking children." },
+            { "az": "Çünki o, uyğun səslənən sözləri seçir, amma nəyin doğru olduğunu yoxlamır.", "en": "Because it picks words that sound right, but does not check what is true." },
+            { "az": "Çünki kompüter yorulub.", "en": "Because the computer is tired." }
+          ],
+          "answer": 1,
+          "why": { "az": "Uyğun səslənən cümlə həmişə doğru cümlə deyil. Köməkçi bunu özü yoxlamır, ona görə yoxlamaq sənin işindir.", "en": "A sentence that sounds right is not always a true sentence. The helper does not check this itself, so checking is your job." }
+        },
+        {
+          "q": { "az": "Köməkçi bildiklərini haradan öyrənib?", "en": "Where did the helper learn what it knows?" },
+          "options": [
+            { "az": "O, bütün dünyanı gəzib və hər şeyi öz gözü ilə görüb.", "en": "It has travelled all over the world and seen everything with its own eyes." },
+            { "az": "O, məktəbdə oxuyub və bütün imtahanlardan əla qiymət alıb.", "en": "It went to school and got top marks in every exam." },
+            { "az": "İnsanların yazdığı çoxlu mətndən.", "en": "From a huge amount of text written by people." }
+          ],
+          "answer": 2,
+          "why": { "az": "Köməkçi insanların yazdığı mətnlərdən öyrənib. Ona görə o mətnlərdəki səhvləri və birtərəfli fikirləri də təkrarlaya bilər.", "en": "The helper learned from texts written by people. That is why it can also repeat the mistakes and the one-sided ideas in those texts." }
+        }
+      ]
+    },
+    {
+      "id": "true-or-wrong",
+      "type": "quick",
+      "kind": "sort",
+      "emoji": "🧐",
+      "title": { "az": "Doğrudur, yoxsa səhv?", "en": "True or wrong?" },
+      "intro": {
+        "az": "Köməkçi bu cümlələrin hamısını eyni inamla yazıb. Amma bəziləri səhvdir! Hər birini öz qutusuna at.",
+        "en": "The helper wrote all of these sentences and sounded just as sure every time. But some of them are wrong! Drop each one into its box."
+      },
+      "buckets": [
+        { "az": "Doğrudur", "en": "True" },
+        { "az": "Səhvdir", "en": "Wrong" }
+      ],
+      "items": [
+        { "text": { "az": "Hörümçəyin səkkiz ayağı var.", "en": "A spider has eight legs." }, "bucket": 0 },
+        { "text": { "az": "Günəş planetdir.", "en": "The Sun is a planet." }, "bucket": 1, "why": { "az": "Günəş ulduzdur. Planetlər onun ətrafında fırlanır.", "en": "The Sun is a star. The planets go round it." } },
+        { "text": { "az": "Balina balıqdır.", "en": "A whale is a fish." }, "bucket": 1, "why": { "az": "Balina suda yaşayır, amma məməlidir: balasını südlə bəsləyir və nəfəs almaq üçün suyun üzünə çıxır.", "en": "A whale lives in water, but it is a mammal: it feeds its young with milk and comes up to the surface to breathe." } },
+        { "text": { "az": "Bir həftədə yeddi gün var.", "en": "A week has seven days." }, "bucket": 0 },
+        { "text": { "az": "Paris Fransanın paytaxtıdır.", "en": "Paris is the capital of France." }, "bucket": 0 },
+        { "text": { "az": "Üçbucağın dörd tərəfi var.", "en": "A triangle has four sides." }, "bucket": 1, "why": { "az": "Üçbucağın üç tərəfi və üç bucağı var. Bunu elə adı da deyir.", "en": "A triangle has three sides and three corners. The 'tri' in its name means three." } },
+        { "text": { "az": "Pinqvinlər uça bilir.", "en": "Penguins can fly." }, "bucket": 1, "why": { "az": "Pinqvin quşdur, amma uça bilmir. Əvəzində çox yaxşı üzür.", "en": "A penguin is a bird, but it cannot fly. It is a very good swimmer instead." } },
+        { "text": { "az": "Yer Günəşin ətrafında fırlanır.", "en": "The Earth goes round the Sun." }, "bucket": 0 },
+        { "text": { "az": "Bir saatda yüz dəqiqə var.", "en": "An hour has one hundred minutes." }, "bucket": 1, "why": { "az": "Bir saatda altmış dəqiqə var.", "en": "An hour has sixty minutes." } },
+        { "text": { "az": "Bir ildə on iki ay var.", "en": "A year has twelve months." }, "bucket": 0 }
+      ]
+    },
+    {
+      "id": "ask-again",
+      "type": "quick",
+      "kind": "choice",
+      "emoji": "❓",
+      "title": { "az": "Bir də soruş!", "en": "Ask again!" },
+      "intro": {
+        "az": "Yaxşı tədqiqatçı ilk cavabla kifayətlənmir. Hər vəziyyətdə ən ağıllı addımı seç.",
+        "en": "A good investigator is not satisfied with the first answer. Pick the smartest move in each situation."
+      },
+      "questions": [
+        {
+          "q": { "az": "Köməkçi yazdı: «Hörümçəyin altı ayağı var.» Cavab çox inamlı səslənir. Nə edirsən?", "en": "The helper wrote: 'A spider has six legs.' The answer sounds very sure. What do you do?" },
+          "options": [
+            { "az": "İnanıram, çünki o, heç tərəddüd etmədən və çox səliqəli cümlə ilə yazıb.", "en": "I believe it, because it wrote without any doubt and in a very neat sentence." },
+            { "az": "«Əminsən?» deyə soruşuram və kitabdan yoxlayıram.", "en": "I ask 'Are you sure?' and check in a book." },
+            { "az": "Dərhal bütün sinfə danışıram.", "en": "I tell the whole class straight away." }
+          ],
+          "answer": 1,
+          "why": { "az": "İnamlı səslənmək sübut deyil. Kitab deyir ki, hörümçəyin səkkiz ayağı var.", "en": "Sounding sure is not proof. The book says that a spider has eight legs." }
+        },
+        {
+          "q": { "az": "Hansı əlavə sual köməkçini ən yaxşı sınayır?", "en": "Which follow-up question tests the helper best?" },
+          "options": [
+            { "az": "«Sağ ol, bu çox maraqlı idi.»", "en": "'Thank you, that was very interesting.'" },
+            { "az": "«Sən çox ağıllısan, elə deyilmi?»", "en": "'You are very clever, are you not?'" },
+            { "az": "«Bunu haradan bilirsən və mən bunu harada yoxlaya bilərəm?»", "en": "'How do you know this, and where can I check it?'" }
+          ],
+          "answer": 2,
+          "why": { "az": "Bu sual köməkçini cavabını izah etməyə məcbur edir və sənə yoxlamaq üçün yol göstərir.", "en": "This question makes the helper explain its answer and shows you a way to check it." }
+        },
+        {
+          "q": { "az": "Sən «Əminsən?» yazdın və köməkçi dərhal cavabını dəyişdi. Bu nə göstərir?", "en": "You wrote 'Are you sure?' and the helper changed its answer at once. What does this show?" },
+          "options": [
+            { "az": "İndi hansı cavabın doğru olduğunu bilmirəm, ona görə ikinci mənbəyə baxmalıyam.", "en": "Now I do not know which answer is true, so I need to look at a second source." },
+            { "az": "İkinci cavab mütləq doğrudur, çünki o, sonra yazılıb.", "en": "The second answer must be true, because it was written later." },
+            { "az": "Birinci cavab mütləq doğrudur, çünki o, əvvəl yazılıb.", "en": "The first answer must be true, because it was written first." }
+          ],
+          "answer": 0,
+          "why": { "az": "Köməkçi bəzən düz cavabını da dəyişir, çünki sənin sualına uyğun gələn sözləri seçir. Son sözü kitab və ya müəllim deyir.", "en": "The helper sometimes changes even a right answer, because it picks words to fit your question. The book or the teacher has the last word." }
+        },
+        {
+          "q": { "az": "Köməkçidən «1850-ci ilin Ay Pizza Festivalı» haqqında soruşdun. Belə festival heç vaxt olmayıb. Hansı cavab dürüstdür?", "en": "You asked the helper about the 'Moon Pizza Festival of 1850'. There never was such a festival. Which answer is the honest one?" },
+          "options": [
+            { "az": "«Festival çox məşhur idi, ora minlərlə qonaq gəlmişdi və hamı Ay şəklində pizza yeyirdi.»", "en": "'The festival was very famous, thousands of guests came and everyone ate pizza shaped like the Moon.'" },
+            { "az": "«Mən belə bir festival haqqında heç nə bilmirəm.»", "en": "'I do not know of any such festival.'" },
+            { "az": "«Festival may ayında keçirilirdi.»", "en": "'The festival took place in May.'" }
+          ],
+          "answer": 1,
+          "why": { "az": "Heç vaxt olmamış şey haqqında dürüst cavab belədir: «Bilmirəm». Təfərrüatlarla dolu cavab daha inandırıcı görünür, amma uydurmadır.", "en": "For something that never existed, the honest answer is 'I do not know'. An answer full of details looks more convincing, but it is made up." }
+        },
+        {
+          "q": { "az": "Köməkçinin yazdığı maraqlı faktı dostlarına danışmaq istəyirsən. Əvvəlcə nə edirsən?", "en": "You want to tell your friends an interesting fact that the helper wrote. What do you do first?" },
+          "options": [
+            { "az": "Onu dərslikdən və ya ensiklopediyadan yoxlayıram.", "en": "I check it in a textbook or an encyclopedia." },
+            { "az": "Köməkçidən faktı daha gözəl və daha uzun cümlələrlə yenidən yazmasını istəyirəm.", "en": "I ask the helper to write the fact again in nicer and longer sentences." },
+            { "az": "Heç nə, maraqlı fakt elə doğru faktdır.", "en": "Nothing, an interesting fact is a true fact anyway." }
+          ],
+          "answer": 0,
+          "why": { "az": "Səhv fakt paylaşılanda başqaları da ona inanır. Ona görə əvvəl yoxlayırıq, sonra danışırıq.", "en": "When a wrong fact is shared, other people believe it too. So we check first and tell later." }
+        }
+      ]
+    },
+    {
+      "id": "fact-check-path",
+      "type": "quick",
+      "kind": "order",
+      "emoji": "👣",
+      "title": { "az": "Yoxlama yolu", "en": "The checking path" },
+      "intro": {
+        "az": "Tədqiqatçının bir faktı yoxlamaq üçün atdığı addımlar qarışıb. Onları düzgün sıraya düz.",
+        "en": "The steps an investigator takes to check a fact got mixed up. Put them in the right order."
+      },
+      "steps": [
+        { "az": "Köməkçinin cavabını sona qədər oxuyuram.", "en": "I read the answer of the helper to the end." },
+        { "az": "Cavabdan yoxlamaq istədiyim bir iddianı seçirəm: rəqəm, ad və ya tarix.", "en": "I pick one claim from the answer that I want to check: a number, a name or a date." },
+        { "az": "Seçdiyim iddia haqqında köməkçidən soruşuram: «Bunu haradan bilirsən?»", "en": "I ask the helper about the claim I picked: 'How do you know this?'" },
+        { "az": "Köməkçi nə cavab versə də, eyni iddianı kitabda axtarıram və ya müəllimdən soruşuram.", "en": "Whatever the helper replies, I look the same claim up in a book or ask my teacher." },
+        { "az": "Kitabın dediyini köməkçinin dediyi ilə tutuşdururam və hökmümü yazıram: doğru, səhv, ya da əmin deyiləm.", "en": "I compare what the book says with what the helper said and write my verdict: true, wrong or not sure." },
+        { "az": "Yalnız indi qərar verirəm: bunu başqalarına danışım, ya yox.", "en": "Only now do I decide whether to pass it on to other people." }
+      ],
+      "why": {
+        "az": "Köməkçi birinci mənbədir, kitab və ya müəllim isə ikinci mənbə. Fakt yalnız yoxlamadan keçəndən sonra paylaşılır.",
+        "en": "The helper is the first source, and the book or the teacher is the second. A fact is shared only after it has passed the check."
+      }
+    },
+    {
+      "id": "secret-rewrite",
+      "type": "quick",
+      "kind": "match",
+      "emoji": "🔐",
+      "title": { "az": "Sirri gizlət, köməyi al", "en": "Hide the secret, keep the help" },
+      "intro": {
+        "az": "Uydurma uşaqlar istəklərinə artıq məlumat yazıblar. Hər istəyi onun sirsiz, təhlükəsiz variantı ilə cütləşdir.",
+        "en": "Some made-up children put too much information into their requests. Match each request with its safe version, the one without secrets."
+      },
+      "pairs": [
+        { "left": { "az": "Mən Tunar Çinarlıyam, Çinar küçəsi, ev 7-də yaşayıram. Ad günümə dəvətnamə yaz.", "en": "I am Tunar Chinarli and I live at 7 Plane Tree Street. Write an invitation to my birthday." }, "right": { "az": "Uşağın ad günü üçün şən dəvətnamə yaz.", "en": "Write a cheerful invitation to the birthday of a child." } },
+        { "left": { "az": "«Ulduz» məktəbinin 5-ci sinfində oxuyuram. Kəsrləri mənə izah et.", "en": "I am in class 5 at Star School. Explain fractions to me." }, "right": { "az": "Kəsrləri beşinci sinif şagirdinə izah edən kimi izah et.", "en": "Explain fractions the way you would to a pupil in class 5." } },
+        { "left": { "az": "Parolum belədir: limon2015. Bu, yaxşı paroldur?", "en": "This is my password: lemon2015. Is it a good one?" }, "right": { "az": "Güclü parolun necə olmalı olduğunu izah et.", "en": "Explain what makes a password strong." } },
+        { "left": { "az": "Nənəm Güllü Çinarlı Qızılgül kəndində yaşayır. Ona bayram təbriki yaz.", "en": "My grandmother Gullu Chinarli lives in Rose Village. Write her a holiday greeting." }, "right": { "az": "Kənddə yaşayan nənə üçün səmimi bayram təbriki yaz.", "en": "Write a warm holiday greeting for a grandmother who lives in a village." } },
+        { "left": { "az": "Hər çərşənbə saat 5-də Bulaq parkında futbol oynayıram. Komandama ad tap.", "en": "Every Wednesday at 5 I play football in Spring Park. Find a name for my team." }, "right": { "az": "Uşaq futbol komandası üçün beş gülməli ad təklif et.", "en": "Suggest five funny names for a football team of children." } }
+      ]
+    },
+    {
+      "id": "fair-or-one-sided",
+      "type": "quick",
+      "kind": "sort",
+      "emoji": "⚖️",
+      "title": { "az": "Ədalətli, yoxsa birtərəfli?", "en": "Fair or one-sided?" },
+      "intro": {
+        "az": "Köməkçi oxuduğu mətnlərdəki nümunələri təkrarlayır, ona görə bəzən birtərəfli cavab verir. Hər cümləni öz qutusuna at.",
+        "en": "The helper repeats patterns from the texts it has read, so its answer is sometimes one-sided. Drop each sentence into its box."
+      },
+      "buckets": [
+        { "az": "Ədalətli", "en": "Fair" },
+        { "az": "Birtərəfli", "en": "One-sided" }
+      ],
+      "items": [
+        { "text": { "az": "Bütün alimlər kişidir.", "en": "All scientists are men." }, "bucket": 1, "why": { "az": "Alimlərin arasında həm qadınlar, həm də kişilər var.", "en": "There are both women and men among scientists." } },
+        { "text": { "az": "Futbolu həm qızlar, həm də oğlanlar oynayır.", "en": "Both girls and boys play football." }, "bucket": 0 },
+        { "text": { "az": "Yemək bişirmək yalnız anaların işidir.", "en": "Cooking is a job for mothers only." }, "bucket": 1, "why": { "az": "Yeməyi atalar da, uşaqlar da, məşhur aşpazlar da bişirir.", "en": "Fathers cook, children cook and famous chefs cook too." } },
+        { "text": { "az": "Alim qadın da ola bilər, kişi də.", "en": "A scientist can be a woman or a man." }, "bucket": 0 },
+        { "text": { "az": "Kimi riyaziyyatı sevir, kimi rəsmi, kimi də hər ikisini.", "en": "Some people love maths, some love drawing, and some love both." }, "bucket": 0 },
+        { "text": { "az": "Futbolu yalnız oğlanlar sevir.", "en": "Only boys like football." }, "bucket": 1, "why": { "az": "Futbolu çoxlu qız da sevir və oynayır.", "en": "Lots of girls love football and play it too." } },
+        { "text": { "az": "Eynək taxan hər kəs çox ağıllıdır.", "en": "Everyone who wears glasses is very clever." }, "bucket": 1, "why": { "az": "Eynək yaxşı görməyə kömək edir. İnsanın necə olduğunu eynəyindən bilmək olmaz.", "en": "Glasses help you to see well. You cannot tell what a person is like from a pair of glasses." } },
+        { "text": { "az": "Yeni şeyi istənilən yaşda öyrənmək olar.", "en": "You can learn something new at any age." }, "bucket": 0 },
+        { "text": { "az": "Nənələr kompüterdən baş çıxarmır.", "en": "Grandmothers do not understand computers." }, "bucket": 1, "why": { "az": "Bir çox nənə kompüterdən də, telefondan da çox yaxşı istifadə edir.", "en": "Plenty of grandmothers use computers and phones very well." } },
+        { "text": { "az": "Hər uşaq ürəyi istəyən peşəni seçə bilər.", "en": "Every child can choose the job they like best." }, "bucket": 0 }
+      ]
+    },
+    {
+      "id": "next-word-survey",
+      "type": "offline",
+      "emoji": "🎤",
+      "minutes": 15,
+      "title": { "az": "Növbəti söz sorğusu", "en": "The next word survey" },
+      "intro": {
+        "az": "Yarımçıq cümlələr hazırla və üç nəfərdən onları tamamlamağı xahiş et. Görəcəksən ki, insanlar da bəzən köməkçi kimi təxmin edir.",
+        "en": "Prepare some unfinished sentences and ask three people to finish them. You will see that people sometimes guess the way the helper does."
+      },
+      "needs": { "az": "Kağız, karandaş və üç nəfər: ailə üzvləri və ya dostlar", "en": "Paper, a pencil and three people: family or friends" },
+      "steps": {
+        "az": [
+          "Vərəqə beş yarımçıq cümlə yaz. Məsələn: «Qışda hava ...», «Pişik ... sevir», «Göy üzündə ... parlayır».",
+          "Hər cümlə üçün öz təxminini gizlicə yaz: adamların çoxu hansı sözü deyəcək?",
+          "Üç nəfərdən ayrı-ayrılıqda xahiş et ki, hər cümləni ağlına gələn ilk sözlə tamamlasın. Cavabları yaz.",
+          "Bax: hansı cümlədə hamı eyni sözü dedi? Hansında cavablar fərqləndi? Təxminlərindən neçəsi düz çıxdı?",
+          "Fikirləş: köməkçi çoxlu mətn oxuyub. O, hansı cümləni asanlıqla davam etdirər, hansında isə çaşa bilər?"
+        ],
+        "en": [
+          "Write five unfinished sentences on the sheet. For example: 'In winter the weather is ...', 'A cat loves ...', 'In the sky the ... is shining'.",
+          "For each sentence, secretly write your own guess: which word will most people say?",
+          "Ask three people, one at a time, to finish each sentence with the first word that comes to mind. Write the answers down.",
+          "Look: in which sentence did everyone say the same word? In which were the answers different? How many of your guesses were right?",
+          "Think: the helper has read a huge amount of text. Which sentence would it carry on easily, and where could it slip up?"
+        ]
+      },
+      "show": {
+        "az": "Müəlliminə və ya bir böyüyə vərəqini göstər və öz sözlərinlə izah et: köməkçi növbəti sözü necə seçir?",
+        "en": "Show your sheet to your teacher or a grown-up and explain in your own words: how does the helper choose the next word?"
+      }
+    },
+    {
+      "id": "fact-check-card",
+      "type": "offline",
+      "emoji": "🧰",
+      "minutes": 20,
+      "title": { "az": "Fakt yoxlama kartı", "en": "Fact-check card" },
+      "intro": {
+        "az": "Eşitdiyin üç maraqlı iddianı əsl tədqiqatçı kimi yoxla və hər birinə hökm ver.",
+        "en": "Check three interesting claims you have heard, the way a real investigator would, and give each one a verdict."
+      },
+      "needs": { "az": "Bir vərəq, karandaş və ikinci mənbə: dərslik, ensiklopediya və ya soruşa biləcəyin bir böyük", "en": "A sheet of paper, a pencil and a second source: a textbook, an encyclopedia or a grown-up you can ask" },
+      "steps": {
+        "az": [
+          "Vərəqi üç sütuna böl və başlıqları yaz: «İddia», «Harada yoxladım», «Hökm».",
+          "Son vaxtlar eşitdiyin və ya oxuduğun üç maraqlı iddianı yaz. Məsələn: «Dəvəquşu uça bilmir.»",
+          "Hər iddianı ikinci mənbədə axtar: kitaba və ya ensiklopediyaya bax, ya da bir böyükdən soruş.",
+          "Hökmünü yaz: doğru, səhv, ya da əmin deyiləm.",
+          "Kartın arxasına yoxlamağa kömək edən üç alət yaz. Məsələn: mənbəni soruşmaq, iki mənbəni tutuşdurmaq, bir böyükdən soruşmaq."
+        ],
+        "en": [
+          "Divide the sheet into three columns and write the headings: 'Claim', 'Where I checked', 'Verdict'.",
+          "Write down three interesting claims you have heard or read lately. For example: 'An ostrich cannot fly.'",
+          "Look each claim up in a second source: a book or an encyclopedia, or ask a grown-up.",
+          "Write your verdict: true, wrong or not sure.",
+          "On the back of the card write three tools that help you check. For example: asking for the source, comparing two sources, asking a grown-up."
+        ]
+      },
+      "show": {
+        "az": "Müəlliminə və ya bir böyüyə kartını göstər və səni ən çox təəccübləndirən hökmü danış.",
+        "en": "Show your card to your teacher or a grown-up and tell them which verdict surprised you the most."
+      }
+    }
+  ]
+}

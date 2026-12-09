@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PromptPlay – Təhsil Mərkəzi</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/center.css"></head>
+<body>
+<div class="top"><a class="logo" href="/">🎮 PromptPlay</a><a class="pill" href="/center" id="hub" data-t="c_name"></a><span class="grow"></span><a href="/join" class="wide-t" id="navJoin" data-t="c_join"></a><button class="ghost" id="lang"></button></div>
+<div class="banner previewbar" id="previewBar" hidden><span data-t="c_previewOn"></span><a id="previewOff" data-t="c_previewOff"></a></div>
+<main class="cw" id="main"></main>
+<script type="module">
+import { api, t, getLang, applyI18n, toggleLang, esc, $, stars, toast, langHtml } from '/common.js';
+import '/center-i18n.js';
+import { md } from '/md.js';
+import { pick, pickList, fmt, preview, pq, starsOf, levelState, quickOf, sideOf, getName, setName } from '/center-lib.js';
+applyI18n(); $('#lang').innerHTML = langHtml(); $('#lang').onclick = toggleLang;
+$('#previewBar').hidden = !preview; $('#previewOff').href = location.pathname + location.hash; $('#hub').href = '/center' + pq;
+
+const id = decodeURIComponent(location.pathname.split('/')[2] || '');
+let data;
+try { data = await api('/api/center/' + encodeURIComponent(id)); } catch { location = '/center'; await new Promise(() => {}); } // leaving: do not run the rest of the page
+const { level, courses, prev, next, viewer } = data;
+const staff = viewer.role === 'teacher' || viewer.role === 'admin', here = `/center/${level.id}`;
+if (staff) { $('#navJoin').href = viewer.role === 'admin' ? '/admin.html' : '/teacher.html'; $('#navJoin').textContent = t('c_myRooms'); }
+const quick = quickOf(level), side = sideOf(level), main = $('#main');
+main.classList.add('lv' + level.order);
+const state = () => levelState(level, prev);
+const pills = (m) => `<span class="pill soft">${esc(t('mt_' + m.type))}</span>${m.minutes ? `<span class="pill soft">${esc(fmt(t('c_min'), { n: m.minutes }))}</span>` : ''}`;
+const previewLink = () => (preview ? '' : `<a class="btnlink" href="${here}?preview=1#missions">👁 ${esc(t('c_previewLink'))}</a>`);
+
+function shell(tab, body) {
+  const s = state();
+  main.innerHTML = `<header class="lvhead"><div class="badge ${s.complete ? 'got' : ''}" aria-hidden="true">${esc(level.emoji)}</div>
+      <div><span class="eyebrow">${esc(fmt(t('c_levelN'), { n: level.order }))}</span><h1>${esc(pick(level.title))}</h1><p>${esc(pick(level.tagline))}</p>
+        <div class="metas"><span class="pill lvp">${esc(fmt(t('c_agesFmt'), { a: level.age.min, b: level.age.max }))}</span>
+          ${s.stars ? `<span class="pill soft"><span class="stars">★</span> ${s.stars}/${s.max}</span>` : ''}${s.complete ? `<span class="pill">🏅 ${esc(t('c_badgeEarned'))}</span>` : ''}</div></div></header>
+    <nav class="tabs">${[['missions', 'c_tabMissions'], ['materials', 'c_tabMaterials'], ['courses', 'c_tabCourses']].map(([k, label]) =>
+      `<a href="#${k}" ${tab === k ? 'aria-current="page"' : ''}>${esc(t(label))}</a>`).join('')}</nav>${body}`;
+}
+
+// ---------- missions: the path, the side quests, the badge ----------
+function missionsView() {
+  const s = state();
+  if (!s.unlocked) return shell('missions', `<div class="card lockbox"><div class="big" aria-hidden="true">🔒</div>
+    <p>${esc(fmt(t('c_levelLocked'), { t: pick(prev.title) }))}</p><a class="btn" href="/center/${prev.id}">${esc(prev.emoji)} ${esc(fmt(t('c_goPrev'), { t: pick(prev.title) }))}</a></div>`);
+  // Winding path, like the level map of a room: done missions can be replayed, the first one not done is "you are here", the rest wait.
+  const gap = 128, h = quick.length * gap + 20, pts = quick.map((_, i) => [50 + 28 * Math.sin(i * 1.15), 56 + i * gap]);
+  const d = pts.map(([x, y], i) => (i ? `S ${(pts[i - 1][0] + x) / 2} ${y - gap / 2} ${x} ${y}` : `M ${x} ${y}`)).join(' ');
+  let current = false;
+  const nodes = quick.map((m, i) => {
+    const got = starsOf(level.id, m.id);
+    let st = got ? 'done' : 'locked';
+    if (!got && (preview || !current)) { st = 'current'; current = true; }
+    const inner = `<span class="ball">${st === 'locked' ? '🔒' : esc(m.emoji)}${st === 'current' && !preview ? `<span class="you" title="${esc(t('c_here'))}">📍</span>` : ''}</span>
+      <span class="ntitle">${i + 1}. ${esc(pick(m.title))}</span><span class="kind">${esc(t('mk_' + m.kind))}</span><span class="stars">${got ? stars(got) : ''}</span>`;
+    const at = `style="left:${pts[i][0]}%;top:${pts[i][1]}px"`;
+    return st === 'locked' ? `<span class="node locked" ${at} aria-label="${esc(pick(m.title))}: ${esc(t('c_locked'))}">${inner}</span>`
+      : `<a class="node ${st}" ${at} href="${here}/mission/${esc(m.id)}${pq}">${inner}</a>`;
+  }).join('');
+  const mine = viewer.student, inLevel = mine && level.courses.includes(mine.slug);
+  shell('missions', `<div class="cols"><div>
+      <div class="card"><h2>${esc(t('c_pathH'))}</h2><p class="sub">${esc(t('c_pathHelp'))}</p>
+        <div class="map cmap" style="height:${h}px"><svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" /></svg>${nodes}</div></div>
+      ${side.length ? `<div class="card" style="margin-top:14px"><h2>${esc(t('c_sideH'))}</h2><p class="sub">${esc(t('c_sideHelp'))}</p><div class="sidegrid">${side.map((m) => {
+        const got = starsOf(level.id, m.id);
+        return `<a class="quest ${got ? 'done' : ''}" href="${here}/mission/${esc(m.id)}${pq}"><span class="ico" aria-hidden="true">${esc(m.emoji)}</span><span><b>${esc(pick(m.title))}</b>
+          <span class="muted">${got ? `<span class="stars">${stars(got)}</span>` : `${esc(t('mk_offline'))}${m.minutes ? ' · ' + esc(fmt(t('c_min'), { n: m.minutes })) : ''}`}</span></span></a>`;
+      }).join('')}</div></div>` : ''}
+    </div><aside class="side">
+      ${preview ? '' : `<div class="card badgecard"><div class="badge ${s.complete ? 'got' : ''}" aria-hidden="true">${esc(level.emoji)}</div><h3>${esc(fmt(t('c_badgeH'), { t: pick(level.title) }))}</h3>
+        ${s.complete ? `<p class="muted">${esc(t('c_badgeDone'))}</p><div class="acts"><a class="btn" href="#certificate">🏅 ${esc(t('c_cert'))}</a>
+            ${next ? `<a class="btnlink" href="/center/${next.id}">${esc(next.emoji)} ${esc(fmt(t('c_nextLevel'), { t: pick(next.title) }))} →</a>` : ''}</div>`
+          : `<div class="prog"><i style="width:${s.quick ? Math.round((s.done / s.quick) * 100) : 0}%"></i></div><p class="muted">${esc(fmt(t('c_badgeTodo'), { a: s.done, b: s.quick }))}</p>`}</div>`}
+      ${courses.length ? `<div class="card"><h3>🤖 ${esc(t('c_aiH'))}</h3><ul class="mlist">${courses.map((c) => `<li><span aria-hidden="true">${esc(c.emoji)}</span><b>${esc(pick(c.title))}</b></li>`).join('')}</ul>
+        <p class="muted">${esc(t('c_aiNeedRoom'))}</p>
+        <div class="badgecard"><div class="acts">${mine ? `<a class="btn" href="/student.html">${esc(fmt(t('c_aiContinue'), { room: mine.room }))}</a>${inLevel ? `<span class="muted">${esc(fmt(t('c_aiProgress'), { a: mine.done, b: mine.total, s: mine.stars }))}</span>` : ''}`
+          : staff ? '' : `<a class="btnlink" href="/join">${esc(t('c_haveLink'))}</a>`}<a class="btnlink" href="#courses">${esc(t('c_tabCourses'))} →</a></div></div></div>` : ''}
+      ${staff && !preview ? `<div class="card"><p class="muted" style="margin-top:0">${esc(t('c_previewHelp'))}</p>${previewLink()}</div>` : ''}
+    </aside></div>`);
+}
+
+// ---------- materials for the teacher ----------
+function materialsView() {
+  shell('materials', `${staff && !level.az_reviewed ? `<p class="note">${esc(t('c_azNote'))}</p>` : ''}<div class="cols"><div><div class="card"><h2>${esc(t('c_matH'))}</h2><p class="sub">${esc(pick(level.description))}</p>
+      <div class="matgrid" style="margin-top:0">${level.materials.map((m) => `<a class="mat" href="#m=${esc(m.id)}"><div class="mt"><span class="ico" aria-hidden="true">${esc(m.emoji)}</span><b>${esc(pick(m.title))}</b></div>
+        <span class="muted">${esc(pick(m.summary))}</span><div class="metas">${pills(m)}</div></a>`).join('')}</div></div></div>
+    <aside class="side"><div class="card"><h3>${esc(t('c_skillsH'))}</h3><ul class="skills">${pickList(level.skills).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      <div class="card"><h3>${esc(t('c_missionListH'))}</h3><p class="muted" style="margin:0">${esc(t('c_missionListHelp'))}</p>
+        <ul class="mlist">${level.missions.map((m) => `<li><span aria-hidden="true">${esc(m.emoji)}</span><span>${esc(pick(m.title))} <span class="muted">· ${esc(t('mk_' + (m.kind || 'offline')))}</span></span></li>`).join('')}</ul>
+        ${preview ? '' : `<p class="muted">${esc(t('c_previewHelp'))}</p>${previewLink()}`}</div></aside></div>`);
+}
+const plain = (src) => src.replace(/^#+\s*/gm, '').replace(/^>\s?/gm, '').replace(/^(\s*)- \[ \] /gm, '$1☐ ').replace(/^_{3,}$/gm, '________________________').replace(/\*\*([^*\n]+)\*\*/g, '$1').replace(/(^|[^*\w])\*([^*\n]+)\*/g, '$1$2');
+function materialView(mid) {
+  const i = level.materials.findIndex((m) => m.id === mid), m = level.materials[i];
+  if (!m) return (location.hash = 'materials');
+  const before = level.materials[i - 1], after = level.materials[i + 1];
+  document.title = `${pick(m.title)} – PromptPlay`;
+  main.innerHTML = `<div class="sheetbar"><a href="#materials">${esc(t('c_backMaterials'))}</a><span class="grow"></span>
+      <button class="ghost" id="copy">${esc(t('c_copyText'))}</button><button id="print">${esc(t('c_print'))}</button></div>
+    <article class="sheet"><div class="metas"><span class="pill lvp">${esc(level.emoji)} ${esc(fmt(t('c_levelN'), { n: level.order }))}: ${esc(pick(level.title))}</span>${pills(m)}</div>
+      <h1><span aria-hidden="true">${esc(m.emoji)}</span> ${esc(pick(m.title))}</h1><p class="summary">${esc(pick(m.summary))}</p>
+      <div class="md">${md(pick(m.body), { doc: true })}</div>
+      <div class="sheet-foot"><span>${esc(t('c_printFoot'))}</span><span>${esc(fmt(t('c_levelN'), { n: level.order }))}: ${esc(pick(level.title))} · ${esc(t('mt_' + m.type))}</span></div></article>
+    <div class="sheetbar noprint" style="margin-top:14px">${before ? `<a class="btnlink" href="#m=${esc(before.id)}">← ${esc(pick(before.title))}</a>` : ''}<span class="grow"></span>
+      ${after ? `<a class="btnlink" href="#m=${esc(after.id)}">${esc(pick(after.title))} →</a>` : ''}</div>`;
+  $('#print').onclick = () => window.print();
+  $('#copy').onclick = async () => {
+    const text = `${pick(m.title)}\n\n${plain(pick(m.body))}`;
+    try { await navigator.clipboard.writeText(text); } catch { const ta = Object.assign(document.createElement('textarea'), { value: text }); document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    toast(t('c_copied'), 'ok');
+  };
+}
+
+// ---------- AI adventures: the library courses of this level ----------
+function coursesView() {
+  const acts = (c) => {
+    const lib = encodeURIComponent(c.id);
+    if (viewer.role === 'teacher') return `<a class="btn" href="/library.html#${lib}">${esc(t('c_openLive'))}</a><a class="btnlink" href="/library.html?mode=self#${lib}">${esc(t('c_openSelf'))}</a><p class="muted" style="margin:0;flex-basis:100%">${esc(t('c_selfHelp'))}</p>`;
+    if (viewer.role === 'admin') return `<a class="btnlink" href="/library.html#${lib}">${esc(t('c_adminView'))}</a>`;
+    return `${viewer.student ? `<a class="btn" href="/student.html">${esc(fmt(t('c_aiContinue'), { room: viewer.student.room }))}</a>` : `<a class="btnlink" href="/join">${esc(t('c_haveLink'))}</a>`}
+      <span class="muted">${esc(t('c_teacherLogin'))} <a href="/join#teacher">${esc(t('c_login'))}</a></span>`;
+  };
+  shell('courses', `<p class="sub">${esc(t('c_coursesLead'))}</p>${viewer.student || staff ? '' : `<p class="note">${esc(t('c_aiNeedRoom'))}</p>`}
+    ${courses.map((c) => `<article class="card course"><div class="ct"><span class="ico" aria-hidden="true">${esc(c.emoji)}</span><div><h3>${esc(pick(c.title))}</h3><p style="margin:0 0 .5rem">${esc(pick(c.promise))}</p>
+        <div class="metas"><span class="pill lvp">${esc(fmt(t('c_agesFmt'), { a: c.age.min, b: c.age.max }))}</span><span class="pill soft">${esc(fmt(t('c_sessionsN'), { n: c.sessions }))}</span>
+          <span class="pill soft">${esc(fmt(t('c_stepsN'), { n: c.levels.length }))}</span></div></div></div>
+      <div class="ccols"><div><h4>${esc(t('c_courseGoals'))}</h4><ul>${pickList(c.goals).map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div>
+        <div><h4>${esc(t('c_courseSteps'))}</h4><ol>${c.levels.map((l) => `<li><span aria-hidden="true">${esc(l.emoji)}</span> ${esc(pick(l.title))} <span class="muted">· ${esc(t('out_' + l.output))}</span></li>`).join('')}</ol></div></div>
+      <div class="acts">${acts(c)}</div></article>`).join('')}`);
+}
+
+// ---------- certificate: printed from the browser; the name never leaves this device ----------
+function certificateView() {
+  const s = state();
+  if (!s.complete) { toast(t('c_certLocked')); return (location.hash = 'missions'); }
+  const d = new Date(s.when || Date.now()), AZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr']; // written out: not every browser knows Azerbaijani month names
+  const date = getLang() === 'az' ? `${d.getDate()} ${AZ_MONTHS[d.getMonth()]} ${d.getFullYear()}` : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  main.innerHTML = `<div class="sheetbar"><a href="#missions">${esc(t('c_backLevel'))}</a><span class="grow"></span><button id="print">${esc(t('c_print'))}</button></div>
+    <div class="card certform noprint"><label for="nm">${esc(t('c_certName'))}</label><input id="nm" maxlength="40" autocomplete="off" value="${esc(getName())}"><p class="muted" style="margin:.4rem 0 0">🔒 ${esc(t('c_certNote'))}</p></div>
+    <div class="cert"><div class="badge got" aria-hidden="true">${esc(level.emoji)}</div><p class="ctitle">${esc(t('c_certTitle'))}</p>
+      <p class="lvl">${esc(fmt(t('c_levelN'), { n: level.order }))}: ${esc(pick(level.title))}</p><p class="muted" style="margin:0">${esc(t('c_certGiven'))}</p>
+      <p class="who" id="who"></p><p>${esc(fmt(t('c_certText'), { t: pick(level.title) }))}</p>
+      <p><span class="stars">${'★'.repeat(3)}</span> ${esc(fmt(t('c_certStars'), { s: s.stars, m: s.max }))}</p>
+      <p class="muted" style="margin-bottom:.2rem"><b>${esc(t('c_certCan'))}</b></p><ul>${pickList(level.skills).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      <p class="muted">${esc(date)} · ${esc(t('c_printFoot'))}</p></div>`;
+  const show = () => ($('#who').textContent = $('#nm').value.trim());
+  $('#nm').oninput = () => { setName($('#nm').value); show(); };
+  show(); $('#print').onclick = () => window.print();
+}
+
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  document.title = `${pick(level.title)} – PromptPlay`;
+  if (h.startsWith('m=')) materialView(h.slice(2));
+  else if (h === 'certificate') certificateView();
+  else if (h === 'materials') materialsView();
+  else if (h === 'courses') coursesView();
+  else missionsView();
+  $('#previewOff').href = location.pathname + location.hash;
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+route();
+</script></body></html>

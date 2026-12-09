@@ -37,6 +37,9 @@ addCol('classes', 'invite', 'TEXT');
 addCol('classes', 'live', 'INTEGER DEFAULT 0');
 addCol('classes', 'approval', "TEXT DEFAULT 'ai'"); // 'ai': the evaluator unlocks levels; 'teacher': the teacher approves each one
 addCol('classes', 'kind', "TEXT DEFAULT 'course'"); // 'course': a room that plays a course; 'meeting': a video meeting only, with no course
+// 'live': students are in only while the teacher runs a session; 'self': a self-paced room that stays open until the teacher closes it.
+addCol('classes', 'mode', "TEXT DEFAULT 'live'");
+addCol('classes', 'seen_at', 'INTEGER'); // when the teacher last marked a self-paced room's digest as read
 addCol('students', 'pin', 'TEXT');
 addCol('students', 'avatar', "TEXT DEFAULT '🙂'");
 addCol('messages', 'level_id', 'INTEGER');

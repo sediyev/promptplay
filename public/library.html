@@ -96,6 +96,7 @@ async function detail(id) {
         <button id="openRoom" aria-expanded="false">${t('lib_openRoom')}</button>
         <form class="roomform" id="roomForm" hidden>
           <label for="rn">${t('roomName')}</label><input id="rn" maxlength="60" value="${esc(pick(c.title).slice(0, 60))}" required>
+          <label for="md">${t('lib_roomType')}</label><select id="md"><option value="live">${t('lib_modeLive')}</option><option value="self">${t('lib_modeSelf')}</option></select>
           <label for="ap">${t('approvalMode')}</label><select id="ap"><option value="ai">${t('approval_ai')}</option><option value="teacher">${t('approval_teacher')}</option></select>
           <label for="dl">${t('dailyLimit')}</label><input id="dl" type="number" min="1" value="30">
           <label style="display:flex;gap:.5rem;align-items:flex-start;color:inherit"><input type="checkbox" id="cc" style="width:auto;margin-top:.3rem">${t('consent')}</label>
@@ -111,12 +112,14 @@ async function detail(id) {
     toast(t('lib_parentCopied'), 'ok');
   };
   if (admin) return;
+  // The education centre links here with ?mode=self: the form opens ready for a self-paced room.
+  if (new URLSearchParams(location.search).get('mode') === 'self') { $('#md').value = 'self'; $('#roomForm').hidden = false; $('#openRoom').setAttribute('aria-expanded', 'true'); }
   $('#openRoom').onclick = () => { $('#roomForm').hidden = !$('#roomForm').hidden; $('#openRoom').setAttribute('aria-expanded', String(!$('#roomForm').hidden)); if (!$('#roomForm').hidden) $('#rn').focus(); };
   $('#roomForm').onsubmit = async (e) => {
     e.preventDefault();
     if (!$('#cc').checked) return ($('#err').textContent = t('consentNeeded'));
     try {
-      const r = await api(`/api/library/${encodeURIComponent(c.id)}/room`, 'POST', { lang: cl, name: $('#rn').value, consent: true, daily_limit: +$('#dl').value, approval: $('#ap').value });
+      const r = await api(`/api/library/${encodeURIComponent(c.id)}/room`, 'POST', { lang: cl, name: $('#rn').value, consent: true, daily_limit: +$('#dl').value, approval: $('#ap').value, mode: $('#md').value });
       location = '/teacher.html?class=' + r.id;
     } catch (x) { $('#err').textContent = x.code === 'name' ? t('roomName') : t(x.code); }
   };

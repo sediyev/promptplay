@@ -12,7 +12,7 @@ import { loadBuiltin, validateCourse, matches, flatten, languages, THEMES, PROGR
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), LIB = path.join(ROOT, 'server', 'library');
 const courses = loadBuiltin(LIB), byId = Object.fromEntries(courses.map((c) => [c.id, c]));
-const EXPECTED = ['starter-junior', 'starter-senior', 'storytelling-studio', 'science-explainers', 'ai-detective', 'trial-class'];
+const EXPECTED = ['starter-junior', 'starter-senior', 'storytelling-studio', 'science-explainers', 'ai-detective', 'maker-project', 'trial-class'];
 
 // every text in a course: [path, language, string]
 function* texts(c) {
@@ -21,9 +21,9 @@ function* texts(c) {
   for (const [i, lv] of c.levels.entries()) for (const f of ['title', 'intro', 'task', 'ai_guide', 'criteria']) for (const [l, s] of Object.entries(lv[f])) yield [`level ${i + 1} ${f}`, l, s];
 }
 
-test('the six launch courses ship, with unique ids and files named after them', () => {
+test('the seven courses ship, with unique ids and files named after them', () => {
   assert.deepEqual(courses.map((c) => c.id).sort(), [...EXPECTED].sort());
-  assert.deepEqual(courses.map((c) => c.id), ['trial-class', 'starter-junior', 'starter-senior', 'storytelling-studio', 'science-explainers', 'ai-detective'], 'catalogue order follows the year plan');
+  assert.deepEqual(courses.map((c) => c.id), ['trial-class', 'starter-junior', 'starter-senior', 'storytelling-studio', 'science-explainers', 'ai-detective', 'maker-project'], 'catalogue order follows the year plan');
   assert.equal(new Set(courses.map((c) => c.id)).size, courses.length);
 });
 
@@ -130,8 +130,8 @@ test('validation rejects bad library courses and normalises good ones', () => {
 
 test('filters: age group, theme, length, programme and search', () => {
   const ids = (f) => courses.filter((c) => matches(c, f)).map((c) => c.id).sort();
-  assert.deepEqual(ids({ age: '8-11' }), ['ai-detective', 'science-explainers', 'starter-junior', 'storytelling-studio', 'trial-class']);
-  assert.deepEqual(ids({ age: '12-17' }), ['ai-detective', 'science-explainers', 'starter-senior', 'storytelling-studio', 'trial-class']);
+  assert.deepEqual(ids({ age: '8-11' }), ['ai-detective', 'maker-project', 'science-explainers', 'starter-junior', 'storytelling-studio', 'trial-class']);
+  assert.deepEqual(ids({ age: '12-17' }), ['ai-detective', 'maker-project', 'science-explainers', 'starter-senior', 'storytelling-studio', 'trial-class']);
   assert.ok(!ids({ age: '12-17' }).includes('starter-junior') && !ids({ age: '8-11' }).includes('starter-senior'), 'the starter tracks do not mix ages');
   assert.deepEqual(ids({ age: '9' }).includes('starter-junior'), true);
   assert.deepEqual(ids({ theme: 'stories' }), ['storytelling-studio']);

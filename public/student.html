@@ -8,7 +8,8 @@
 <div class="banner callban" id="callBanner" hidden></div>
 
 <div id="mapView" class="mapwrap"><h2 id="mapTitle" style="text-align:center"></h2><div class="map" id="map"></div>
-  <div class="card" id="nextUp" style="text-align:center;margin-top:24px" hidden></div></div>
+  <div class="card" id="nextUp" style="text-align:center;margin-top:24px" hidden></div>
+  <p style="text-align:center;margin-top:24px" id="toCenter"><a class="btnlink" href="/center" data-t="centerLink"></a></p></div>
 
 <div id="meetView" class="mapwrap" hidden><div class="card meetstage" id="meet"></div></div>
 
@@ -40,6 +41,7 @@ applyI18n(); $('#lang').innerHTML = langHtml(); $('#lang').onclick = toggleLang;
 let me, level = null, current = null, busy = false;
 // "Student view": the teacher opens this page with ?student=<id> to see what the student sees, read-only.
 const params = new URLSearchParams(location.search), viewId = +params.get('student') || 0, embed = viewId && params.has('embed');
+$('#toCenter').hidden = !!viewId; // the teacher's read-only view stays on this student's page
 const urls = viewId ? { me: `/api/students/${viewId}/view`, level: `/api/students/${viewId}/view/levels/`, games: `/api/students/${viewId}/view/games` }
   : { me: '/api/student/me', level: '/api/student/levels/', games: '/api/games' };
 let stream = null; // the AI reply the teacher watches arrive in student view

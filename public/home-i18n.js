@@ -8,7 +8,7 @@ export const HOME = {
     m_title: 'PromptPlay: kids learn to create with AI by playing',
     m_desc: 'A classroom adventure for ages 8 to 17. Kids invent heroes, build games and learn to direct AI. A teacher runs every class and sees everything.',
 
-    n_skip: 'Skip to content', n_nav: 'Main menu', n_enter: 'Enter class', n_teacher: 'Teacher login',
+    n_skip: 'Skip to content', n_nav: 'Main menu', n_enter: 'Enter class', n_teacher: 'Teacher login', n_center: 'Education Centre',
     n_lang: 'AZ EN, switch to Azerbaijani',
     cta: 'Book a free trial class', // [PRIMARY CTA]
 
@@ -92,7 +92,7 @@ export const HOME = {
     m_title: 'PromptPlay: uşaqlar oynayaraq süni intellektlə öz ideyalarını gerçəkləşdirməyi öyrənir',
     m_desc: '8 ilə 17 yaş arası uşaqlar üçün sinif macərası. Uşaqlar qəhrəman icad edir, oyun qurur və süni intellektə yön verməyi öyrənir. Hər sinfi müəllim aparır və hər şeyi görür.',
 
-    n_skip: 'Məzmuna keç', n_nav: 'Əsas menyu', n_enter: 'Sinfə qoşul', n_teacher: 'Müəllim girişi',
+    n_skip: 'Məzmuna keç', n_nav: 'Əsas menyu', n_enter: 'Sinfə qoşul', n_teacher: 'Müəllim girişi', n_center: 'Təhsil Mərkəzi',
     n_lang: 'AZ EN, İngilis dilinə keç',
     cta: 'Pulsuz sınaq dərsinə yazıl', // [PRIMARY CTA]
 

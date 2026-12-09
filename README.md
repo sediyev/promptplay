@@ -13,11 +13,12 @@ Needs Node >= 22.5 (built-in `node:sqlite`). Put it behind HTTPS (e.g. Caddy) fo
 
 ## Flow
 - `/` the public home page for parents and kids (see "Home page" below). `/join` is where students join (class code) and teachers or admins log in; `/join/<token>` is the room invite link, `/join#teacher` opens the teacher tab. Admin (from `.env`) adds teachers at `/admin.html`.
-- **Courses** (`/course.html`): the teacher builds a course of levels in the browser, or uploads one as JSON. A starter course of 10 levels ships with the app (`server/starter-course.json`), and the **course library** (below) adds six ready-made, bilingual courses. Each level has a story intro, a task, hidden guidance for the AI, completion criteria and an output type: `game` (HTML game), `creation` (a text card such as a superhero profile) or `chat` (conversation only).
+- **Education centre** (`/center`): the open library of the site. Four levels, each with printable teaching materials for teachers, missions children play on their own, and the AI courses that belong to it (see "Education centre").
+- **Courses** (`/course.html`): the teacher builds a course of levels in the browser, or uploads one as JSON. A starter course of 10 levels ships with the app (`server/starter-course.json`), and the **course library** (below) adds seven ready-made, bilingual courses. Each level has a story intro, a task, hidden guidance for the AI, completion criteria and an output type: `game` (HTML game), `creation` (a text card such as a superhero profile) or `chat` (conversation only).
 - **Course library** (`/library.html`): teachers browse ready-made courses, preview every level and open a room in a minute (see "Course library").
 - **Rooms** (`/teacher.html`): one course can be opened as many rooms as needed. Each room has its own invite link (`/join/<token>`, also as a QR code), a short class code, consent checkbox, daily limit and approval mode. "New link" revokes the old one.
 - **Video meeting rooms**: a teacher who only wants to meet students face to face, like in a video call app, makes a "Video meeting" room on `/teacher.html`: a name and the consent checkbox, with no course to write or pick. It has the same invite link, QR code and class code as any room. "Start meeting" opens the call and takes the teacher straight into it; students open the link, write a nickname and press "Join call". The call fills the page instead of floating over it, and takes up to 8 people (see "Video call").
-- **Sessions**: students can only join while the teacher has started the session. "End session" logs every student out at once; accounts and progress stay for next time. If the teacher's dashboard is closed for 15 minutes (`SESSION_GRACE_MS`), the room closes by itself.
+- **Sessions**: students can only join while the teacher has started the session. "End session" logs every student out at once; accounts and progress stay for next time. If the teacher's dashboard is closed for 15 minutes (`SESSION_GRACE_MS`), the room closes by itself. A **self-paced room** is the exception: it stays open so children can work on their own (see "Self-paced rooms").
 - **Students** open the invite link, write a nickname and pick an avatar: no code and no PIN. The link is the room's key (share it only with the class; "New link" replaces it), and the same nickname logs back in from any device. Nobody can take a nickname that is in the lesson right now. A student who opens the link before the session starts can press Go and gets in by themselves as soon as the teacher starts; a logged-out student is sent back to the room's link with their nickname filled in.
 - **Class code**: joining with the short code (easy to guess) still needs a nickname and a 4-digit PIN, and the same nickname and PIN log back in from any device. The teacher can set a new PIN for a student ("New PIN").
 - **Level map** (`/student.html`): levels unlock in order. Inside a level the student chats with the AI on the left and sees the game or creation card on the right. "Check my work" saves the output and asks an AI evaluator to judge it against the level's criteria (1 to 3 stars). In "teacher approves" mode the result waits in the teacher's approval queue with the AI's suggestion. Finished levels can be replayed for more stars.
@@ -66,6 +67,7 @@ Ready-made, classroom-ready courses, so a teacher can run a class without writin
 | **Storytelling Studio** (`storytelling-studio`) | 8 to 14 | 4 sessions, 45 to 60 min | 8 | term 2, holiday camp |
 | **Science Explainers** (`science-explainers`) | 9 to 15 | 5 sessions, 45 to 60 min | 9 | term 2, holiday camp |
 | **AI Detective** (`ai-detective`) | 10 to 17 | 5 sessions, 45 to 60 min | 9 | term 3 |
+| **Master Project: From Idea to Demo Day** (`maker-project`) | 10 to 17 | 6 sessions, 45 to 60 min | 9 | term 3, holiday camp |
 
 Learning goals, in plain words (the same text teachers see and can copy for parents):
 
@@ -111,6 +113,13 @@ Learning goals, in plain words (the same text teachers see and can copy for pare
 - Check a claim in a second, trusted source before believing or sharing it.
 - Know which personal information never goes into an AI chat, and rewrite a prompt to protect it.
 - Notice when an AI answer is unfair or one-sided and ask for a fairer one.
+
+**Master Project: From Idea to Demo Day**: Your child plans, builds, tests and polishes one game of their own with an AI helper, then presents it on demo day and says honestly what the AI did and what they decided.
+- Choose a project idea small enough to finish, and say in one sentence what it is.
+- Plan before building: write a one page design with the goal, core loop, rules, winning, losing and controls.
+- Playtest with other people, listen without arguing and decide which feedback to act on.
+- Write a clear bug report: what happened, what was expected and how to repeat it.
+- Present their work, explain their choices and say honestly what the AI did and what they decided themselves.
 <!-- library:end -->
 
 ### How to add a library course
@@ -136,6 +145,63 @@ Learning goals, in plain words (the same text teachers see and can copy for pare
 **Content rules** (enforced by `test/library.test.js`): both languages written naturally, never word for word; in Azerbaijani avoid "yaratmaq" ("yarat") for what children make and use everyday verbs (düzəlt, qur, icad et, hazırla, yaz); no dashes as punctuation, no links; 8 to 10 levels (the trial 3 or 4) mixing games, creation cards and conversations; the last level makes something the child can show; every level practises saying clearly what you want, then improving it; made-up names only, no personal information, nothing adult or frightening, cartoon-level action only in games. The tutor's own prompt carries the same "yarat" rule so its Azerbaijani replies match.
 
 **The Azerbaijani text of every library course needs a read-through by a native speaker before launch** (same as the home page). Until `az_reviewed` is `true`, the admin list and library show a warning on the course.
+
+## Education centre
+`/center` is the open part of the site: a library for teachers and a mission path for children, with no account and no class code. It is linked from the home page, the teacher dashboard and the student map.
+
+**Four levels**, each with its own materials, its own missions and its own AI courses:
+
+| Level | Ages | What it is about | AI adventures (library courses) |
+| --- | --- | --- | --- |
+| 🧭 **Explorer** / Kəşfçi (`explorer`) | 8 to 17 | meet AI and learn to say clearly what you want | `trial-class`, `starter-junior`, `starter-senior` |
+| 🛠️ **Builder** / Qurucu (`builder`) | 8 to 17 | build real things with the helper and improve them step by step | `storytelling-studio`, `science-explainers` |
+| 🔎 **Investigator** / Tədqiqatçı (`investigator`) | 10 to 17 | how AI works, checking its answers, privacy and fairness | `ai-detective` |
+| 🏆 **Master** / Ustad (`master`) | 10 to 17 | one project of your own, from the first idea to demo day | `maker-project` |
+
+**For teachers: materials and ideas**
+- Every level ships six printable materials: a lesson plan, a worksheet, idea cards, a discussion guide, an unplugged activity (no screens) and a note for parents.
+- The hub (`/center`) lists all of them with filters by type and level and a search box. A material opens as a clean sheet (`/center/<level>#m=<id>`) with "Print" (the page prints without navigation, with tick boxes and writing lines) and "Copy text".
+- The "Materials" tab of a level also shows what the level teaches and every mission, with a preview link: `?preview=1` opens all missions and saves nothing, so a teacher can try them before class.
+- The "AI adventures" tab shows the library courses of the level with their goals and steps. A signed-in teacher gets two buttons per course: open a live room, or open a self-paced room.
+
+**For children: missions**
+- Each level has a winding path of six **quick missions**, checked by the page at once, and two **offline missions** done with paper, family or friends. No AI and no typing of free text: nothing a child does here leaves the browser.
+- Quick mission kinds: `choice` (pick the best answer, with a short "why"), `sort` (put cards into two or three boxes), `order` (put steps in the right order) and `match` (find the pairs). Offline missions list what is needed, the steps and what to show; the child ticks them off and confirms that a teacher or grown-up has seen the result.
+- Stars: no mistakes gives 3, one or two mistakes 2, more 1. A mission can be replayed and the best result is kept. Offline missions give 3.
+- Missions open in order. The next level opens when every quick mission of the level before it is done. Finishing a level earns its badge and a certificate to print (the name on it is typed by the child and stays in the browser).
+- A student who is logged in to a room sees a "continue in my room" card that leads back to the AI part.
+
+**Where progress lives**: only in the child's browser (`localStorage`, key `center.v1`). There is no account, nothing is sent to the server, and the hub has a "start over" button. The other side of that choice: a different device starts from zero and the teacher does not see centre progress. Work the teacher needs to see belongs in a room.
+
+**How it works**: levels are JSON files in `server/center/` (`server/center.js` validates and loads them at start). Pages: `/center` (`center.html`), `/center/<level>` (`center-level.html`), `/center/<level>/mission/<mission>` (`center-mission.html`), with `center-lib.js` (progress and helpers), `center-i18n.js` (interface strings) and `center.css`. API, public and read-only: `GET /api/center` (all levels without long texts) and `GET /api/center/<level>` (the whole level, its courses without the hidden AI guidance, and the levels before and after). The right answers are part of the level data, which is fine for practice missions: nothing is graded.
+
+### How to add or change a level
+1. Edit a file in `server/center/`, or copy one to `server/center/<id>.json` for a new level. The file name must equal the `id`; `order` decides its place on the path. Every text is `{ "az": "...", "en": "..." }`.
+
+   | Field | Meaning |
+   | --- | --- |
+   | `id`, `order`, `emoji` | slug, position on the path, badge icon |
+   | `title`, `tagline`, `description` | name, one line for the card, a few sentences for teachers |
+   | `age` | `{ "min": 8, "max": 17 }` |
+   | `skills` | `{ "az": [...], "en": [...] }`, 3 to 6 things the level teaches |
+   | `courses` | ids of library courses that belong to this level (each course belongs to exactly one level) |
+   | `materials` | each `{ id, type, emoji, minutes, title, summary, body }`; `type` is `lesson-plan`, `worksheet`, `idea-cards`, `discussion`, `unplugged` or `parent-note`; `body` is simple markdown, written as a list of lines per language (`## heading`, `- item`, `1. step`, `- [ ] tick box`, a line of `___` for a writing line) |
+   | `missions` | in path order. Quick: `{ id, type: "quick", kind, emoji, title, intro, ... }` plus `questions` (`choice`: `q`, `options`, `answer` as an index, `why`), `buckets` and `items` (`sort`), `steps` in the right order and `why` (`order`) or `pairs` of `left` and `right` (`match`). Offline: `{ id, type: "offline", emoji, title, intro, minutes, needs, steps, show }` |
+   | `az_reviewed` | set to `true` once a native speaker has read the Azerbaijani text |
+2. Run `npm run center:check` (all levels, or name the files). It validates the shape and applies the content rules below, and says exactly where a problem is.
+3. Run `npm test`, then restart the server: levels are read once at start.
+
+**Content rules** (enforced by `npm run center:check` and `test/center.test.js`): both languages written naturally, never word for word; in Azerbaijani no "yaratmaq" ("yarat") for what children make; no dashes as punctuation and no links; 5 to 8 materials per level, with at least a lesson plan, a worksheet and a parent note; 5 to 8 quick missions of at least three kinds and 1 to 3 offline missions; in a `choice` question the right answer is never much longer than the others, so it cannot be guessed by its length; every course named must exist in the library. Made-up names only, no personal information, nothing frightening.
+
+**The Azerbaijani text of every level needs a read-through by a native speaker before launch.** Until `az_reviewed` is `true`, signed-in teachers and admins see a note on the level.
+
+### Self-paced rooms
+The quick missions need no AI. The AI adventures do, and children only ever talk to the AI inside a room that a teacher opened. A **self-paced room** lets them do that on their own time, for homework or a holiday week:
+- **Opening one**: choose "Self-paced" as the room type in the new room form on `/teacher.html`, on a library course page, or with the button on a centre level. An existing room can be switched in its ⚙️ menu. Video meeting rooms are always live.
+- **What changes**: the room is open from the moment it is made and does not close when the teacher's dashboard is closed (`SESSION_GRACE_MS` does not apply). Students join by the same link or class code whenever they like. "Close room" logs everyone out and "Open room" lets them back in.
+- **What does not change**: the safety filter before every message, the child-safe tutor, the daily message limit per student, the spend cap, consent, and "teacher approves" mode (results then wait in the queue until the teacher returns).
+- **While you were away**: when the teacher opens the dashboard of a self-paced room, a card sums up what happened since their last visit: students active, messages, levels checked, and every message the safety filter stopped, with the student's name. "I have seen this" starts the count again (`classes.seen_at`).
+- **Be aware**: nobody watches a self-paced room live, so a safety alert is read later, not at once. Keep the daily limit modest, tell parents that the room is open at home, and close the room when the homework week is over.
 
 ## Video call
 A small group call that lives inside a room: the teacher and up to 3 students (4 people) in a course room, or up to 8 people in a video meeting room, which is nothing but its call. It needs no Zoom link, accounts or paid service.
@@ -229,4 +295,6 @@ Helps the teacher notice who may not be following along, without getting in the 
 ## Known pilot limits
 - Replies stream to the student as they are generated; they are not re-checked after generation (input filter + system prompt only). If the pilot needs "zero unsafe replies" strictly, buffer and classify replies before display.
 - The level evaluator is an AI judgement: a student could try to talk it into a pass. The teacher sees every submission and can reset a level, or switch the room to "teacher approves".
+- Education centre: mission progress lives in the browser only (no sync between devices, the teacher does not see it), offline missions are confirmed by the child, and centre levels are files in the repository with no admin editor yet.
+- A self-paced room has no live supervision: alerts are collected for the teacher's next visit, not pushed to them.
 - No password reset (admin adds teachers; reset by editing the DB or re-adding), no rate limiting on login.

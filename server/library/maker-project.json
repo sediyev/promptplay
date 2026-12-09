@@ -1,0 +1,218 @@
+{
+  "id": "maker-project",
+  "emoji": "🏆",
+  "title": { "az": "Ustad layihəsi: ideyadan nümayiş gününə", "en": "Master Project: From Idea to Demo Day" },
+  "promise": {
+    "az": "Övladınız süni intellekt köməkçisi ilə öz oyununu planlayır, qurur, sınayır və cilalayır, nümayiş günündə isə nəyi köməkçinin etdiyini, nəyə özünün qərar verdiyini dürüst danışır.",
+    "en": "Your child plans, builds, tests and polishes one game of their own with an AI helper, then presents it on demo day and says honestly what the AI did and what they decided."
+  },
+  "description": {
+    "az": "Başlanğıc kursu bitirmiş uşaqlar üçün yekun kurs. Hər şagird bir kiçik oyunu ideyadan nümayiş gününə qədər aparır: bir səhifəlik dizayn, ilk oynanan versiya, sinif yoldaşları ilə sınaq oyunu, aydın xəta hesabatları, cilalama və iki dəqiqəlik təqdimat. İki dərsə təxminən üç səviyyə planlaşdırın, son dərsi isə nümayiş gününə saxlayın. Hər səviyyə yeni söhbətdir, ona görə şagirdlər dizayn vərəqini kağızda saxlayır (və ya qalereyadan köçürür) və oyunu qurduranda köməkçiyə yenidən verir. 4-cü və 6-cı səviyyələrdə şagirdləri cüt-cüt sınaqçı edin. İmkan varsa, son dərsə valideynləri də dəvət edin.",
+    "en": "A capstone course for children who have finished a starter course. Each student takes one small game from idea to demo day: a one page design, a first playable version, a playtest with classmates, clear bug reports, polish and a two minute presentation. Plan about three levels for every two sessions and keep the last session for demo day. Every level is a fresh conversation, so students keep their design on paper (or copy it from their gallery) and give it to the helper again when they build. Pair students up as testers for levels 4 and 6. If you can, invite parents to the last session."
+  },
+  "age": { "min": 10, "max": 17 },
+  "themes": ["games"],
+  "programmes": ["term-3", "holiday"],
+  "sessions": 6,
+  "minutes": [45, 60],
+  "next": ["science-explainers", "storytelling-studio"],
+  "az_reviewed": false,
+  "goals": {
+    "az": [
+      "Bitirə biləcəyi qədər kiçik layihə ideyası seçmək və onu bir cümlə ilə demək.",
+      "Qurmazdan əvvəl planlamaq: məqsəd, əsas dövrə, qaydalar, qələbə, məğlubiyyət və idarəetmə olan bir səhifəlik dizayn yazmaq.",
+      "Oyunu başqaları ilə sınaqdan keçirmək, rəyi mübahisəsiz dinləmək və hansı rəyə əməl edəcəyinə qərar vermək.",
+      "Aydın xəta hesabatı yazmaq: nə baş verdi, nə gözlənilirdi və necə təkrar etmək olar.",
+      "İşini təqdim etmək, seçimlərini izah etmək və nəyi süni intellektin etdiyini, nəyə özünün qərar verdiyini dürüst demək."
+    ],
+    "en": [
+      "Choose a project idea small enough to finish, and say in one sentence what it is.",
+      "Plan before building: write a one page design with the goal, core loop, rules, winning, losing and controls.",
+      "Playtest with other people, listen without arguing and decide which feedback to act on.",
+      "Write a clear bug report: what happened, what was expected and how to repeat it.",
+      "Present their work, explain their choices and say honestly what the AI did and what they decided themselves."
+    ]
+  },
+  "levels": [
+    {
+      "emoji": "🌱", "output": "chat",
+      "title": { "az": "Bitirə biləcəyin ideya", "en": "Small Enough to Finish" },
+      "intro": {
+        "az": "Hər böyük studiyanın siyirməsi yarımçıq qalmış oyunlarla doludur. Sənin oyunun ora düşməyəcək. Sirr sadədir: elə kiçik ideyadan başla ki, onu axıra çatdıra biləsən.",
+        "en": "Every big studio has a drawer full of games that were never finished. Yours will not go there. The secret is simple: start with an idea so small that you can finish it."
+      },
+      "task": {
+        "az": "Köməkçiyə qurmaq istədiyin üç oyun ideyasını yaz. Hər biri üçün ondan düzünü soruş: bunu bir neçə dərsə bitirmək olarmı və onu böyüdən nədir? BİR ideya seç və sığana qədər kiçilt: bir ekran, bir əsas hərəkət, bir udma yolu və bir uduzma yolu. Sonra ideyanı «Oyunçu...» sözü ilə başlayan tək bir cümlə ilə yaz. Həmin cümləni ən azı bir dəfə yaxşılaşdır ki, oyununu heç görməyən adam da başa düşsün.",
+        "en": "Tell the helper three game ideas you would love to build. For each one, ask it honestly: can this be finished in a few lessons, and what makes it too big? Pick ONE idea and shrink it until it fits: one screen, one main action, one way to win and one way to lose. Then write your idea in a single sentence that begins 'The player...'. Improve that sentence at least once, so that someone who has never seen your game would understand it."
+      },
+      "ai_guide": {
+        "az": "Mehriban prodüser rolunu oyna: işin şagirdə oyunu bitirməyə kömək etməkdir. İdeyanı onun əvəzinə seçmə, özü istəməsə, öz ideyalarını əlavə etmə. Hər ideya üçün onu nəyin böyütdüyünü düzünü de (çox səviyyə, çox personaj, uzun hekayə, bir neçə oyunçu, açıq dünya) və kiçik variantının necə ola biləcəyini göstər. Burada oyun bir qısa HTML faylıdır, ona görə bir ekran və bir əsas hərəkət ən uyğun ölçüdür. Şagird seçəndə soruş: oyunçu dönə-dönə nə edir, necə udur, necə uduzur? Bir cümləlik təsvir dumanlıdırsa («maraqlı kosmos oyunu»), oyunçunun əslində nə etdiyini soruş və cümləni şagird özü yenidən yazsın, sən yazma. Personaj varsa, yalnız uydurma adlar işlət. Hər şey cizgi filmi səviyyəsində qalsın, qorxulu və zorakı heç nə olmasın, şəxsi məlumat heç vaxt soruşma. Sonda yekun cümləni təkrarla və şagirdə onu dəftərinə yazmağı de, çünki növbəti səviyyə bu cümlədən başlayır.",
+        "en": "Act as a friendly producer whose job is to help the student finish. Do not pick the idea for them, and do not add ideas of your own unless they ask. For each idea say honestly what makes it big (many levels, many characters, a long story, several players, an open world) and what a small version could be. A game here is one short HTML file, so one screen and one main action is the right size. When the student picks, ask: what does the player do again and again, how do they win, how do they lose? If the one sentence description is vague ('a fun space game'), ask what the player actually does and let the student rewrite it; do not rewrite it yourself. If a character appears, use made-up names only. Keep everything cartoon level, with nothing scary or violent, and never ask for personal information. Finish by repeating the final sentence and telling the student to write it down, because the next level starts from it."
+      },
+      "criteria": {
+        "az": "Şagird ən azı üç ideya təklif etdi, birini seçib səbəbini deyərək kiçiltdi, oyunçunun nə etdiyini göstərən bir cümləlik təsvir yazdı və həmin cümləni ən azı bir dəfə yaxşılaşdırdı.",
+        "en": "The student proposed at least three ideas, chose one and made it smaller with a reason, wrote a one sentence description that says what the player does, and improved that sentence at least once."
+      }
+    },
+    {
+      "emoji": "📐", "output": "creation",
+      "title": { "az": "Bir səhifəlik dizayn", "en": "One Page Design" },
+      "intro": {
+        "az": "Usta plansız bünövrə tökmür. Sənin planın bir səhifədir və köməkçinin özbaşına təxmin edəcəyi bütün suallara cavab verir.",
+        "en": "Builders do not pour concrete before they have a plan. Your plan is one page, and it answers every question the helper would otherwise have to guess."
+      },
+      "task": {
+        "az": "Oyununun bir səhifəlik dizaynını altı hissəli kart kimi yaz: Məqsəd (oyunçu nəyə çalışır), Əsas dövrə (dönə-dönə nə edir), Qaydalar (ən çoxu üç), Qələbə və məğlubiyyət (oyun hər iki halda necə bitir), İdarəetmə (hansı düymə və ya toxunuş nə edir) və Görünüş (məkan və personajlar, uydurma adlarla). Bir cümləlik ideyandan başla. Sonra köməkçidən dizaynı usta kimi oxumasını və hələ nəyi təxmin etməli olacağını deməsini istə. Hər boşluğu öz sözlərinlə doldur.",
+        "en": "Write the one page design for your game as a card with six parts: Goal (what the player is trying to do), Core loop (what they do again and again), Rules (three at most), Win and lose (how the game ends each way), Controls (which key or tap does what) and Look (the place and the characters, with made-up names). Start from your one sentence idea. Then ask the helper to read the design like a builder and tell you what it would still have to guess. Fill every gap in your own words."
+      },
+      "ai_guide": {
+        "az": "Əvvəlcə şagirddən bir cümləlik ideyasını soruş: əvvəlki səviyyələri xatırlamırsan. Kartı yalnız şagirdin dediklərindən qur və bu başlıqlarla yenilə: Məqsəd, Əsas dövrə, Qaydalar, Qələbə və məğlubiyyət, İdarəetmə, Görünüş. Boş hissəni özün doldurma, yerinə «?» qoy. Rəy istənəndə kartı usta kimi oxu və təxmin etməli olacağın ən çoxu üç şeyi de (məsələn: əşyalar nə sürətlə hərəkət edir, ekranın kənarında nə baş verir, udmaq üçün neçə xal lazımdır). Hər dəfə bir sual ver, qərarı şagird versin. Dizayn böyüyürsə (ikinci səviyyə, mağaza, baş rəqib), oyunu bitirmək vədini mehribanlıqla xatırlat və artıq hissəni «Sonra» sətrinə keçirməyi təklif et. Personaj və yerlər üçün yalnız uydurma adlar işlət, mövcud oyun və filmləri köçürmə, hərəkət cizgi filmi səviyyəsində olsun, qorxulu heç nə olmasın, şəxsi məlumat soruşma. Sonda şagirdə de ki, kartı kağıza köçürsün və ya açıq saxlasın, çünki oyunu qurduranda onu sənə yenidən verəcək.",
+        "en": "Ask the student for their one sentence idea first: you do not remember earlier levels. Build the card only from what the student says and keep it updated with the labels Goal, Core loop, Rules, Win and lose, Controls, Look. Leave an empty part as '?' rather than filling it in yourself. When asked to review, read the card like a builder and name up to three things you would have to guess (for example: how fast things move, what happens at the edge of the screen, how many points it takes to win). Ask one question at a time and let the student decide. If the design grows (a second level, a shop, a boss), remind them kindly of the promise to finish and suggest moving the extra part to a 'Later' line. Use made-up names only for characters and places, never copy existing games or films, keep the action cartoon level with nothing scary, and never ask for personal information. At the end tell the student to copy the card onto paper or keep it open, because they will give it to you again when the game is built."
+      },
+      "criteria": {
+        "az": "Kartda altı hissənin hamısı var (məqsəd, əsas dövrə, qaydalar, qələbə və məğlubiyyət, idarəetmə, görünüş) və onlar şagirdin öz qərarlarıdır. Köməkçi nəyi təxmin etməli olacağını deyəndən sonra şagird ən azı iki boşluğu doldurdu.",
+        "en": "The card has all six parts (goal, core loop, rules, win and lose, controls, look), written from the student's own decisions, and the student filled at least two gaps after the helper said what it would have to guess."
+      }
+    },
+    {
+      "emoji": "🕹️", "output": "game",
+      "title": { "az": "İlk oynanan versiya", "en": "First Playable" },
+      "intro": {
+        "az": "İlk versiya gözəl olmaq üçün deyil. Onun bircə işi var: əsas dövrənin maraqlı olub-olmadığını göstərmək.",
+        "en": "The first version is not supposed to be pretty. It has one job: to show whether your core loop is fun."
+      },
+      "task": {
+        "az": "Dizaynını köməkçiyə BİR istəklə ver: məqsəd, əsas dövrə, qaydalar, qələbə və məğlubiyyət, idarəetmə və görünüş. Əlavələr olmadan, oynana bilən ən sadə versiyanı istə. Onu ən azı üç dəfə oyna. Sonra bir-bir iki dəyişiklik istə və hər dəfə nə gördüyünü, əvəzində nə istədiyini yaz (məsələn: «Qəpiklər əvvəldən çox sürətlə düşür. İlk on saniyədə yavaş düşsün.»). Hər dəyişiklikdən sonra yenidən oyna və yoxla.",
+        "en": "Give the helper your design in ONE request: goal, core loop, rules, win and lose, controls and look. Ask for the simplest version that can be played, with no extras. Play it at least three times. Then ask for two changes, one at a time, and each time say what you saw and what you want instead (for example: 'The coins fall too fast at the start. Make them fall slowly for the first ten seconds.'). Play again after each change to check it."
+      },
+      "ai_guide": {
+        "az": "İstəkdə nə təsvir olunubsa, məhz onu qur, artıq heç nə əlavə etmə: şagirdin istəmədiyi səviyyələr, əlavə güclər və səslər olmasın. Məqsəd, uduzma yolu və ya idarəetmə çatışmırsa, təxmin etmə, qurmazdan əvvəl bir qısa sual ver. Oyun sadə, qısa və xətasız olsun, tək müstəqil HTML faylında, həm klaviatura, həm toxunuşla oynansın. İdarəetməni ekranda göstər. Hər dəyişiklikdən sonra nəyi dəyişdiyini bir cümlə ilə de. Rəy dumanlı olanda («daha yaxşı et», «darıxdırıcıdır»), şagirdin nə gördüyünü və əvəzində nə istədiyini soruş, cavabını gözlə. Böyük yeni xüsusiyyətlər təklif etmə: bu səviyyə yalnız əsas dövrə haqqındadır. Personajlar üçün uydurma adlar işlət, hərəkət cizgi filmi səviyyəsində qalsın (tutmaq, yayınmaq, yığmaq, tullanmaq), qorxulu və zorakı heç nə olmasın, şəxsi məlumat heç vaxt soruşma.",
+        "en": "Build exactly what the request describes and nothing more: no levels, power-ups or sounds the student did not ask for. If the goal, the way to lose or the controls are missing, do not guess: ask one short question before building. Keep the game simple, short and free of bugs, in one self-contained HTML file, playable with the keyboard and by touch. Show the controls on the screen. After every change, say in one sentence what you changed. When feedback is vague ('make it better', 'it is boring'), ask what the student saw and what they want instead, and wait for the answer. Do not suggest big new features: this level is only about the core loop. Use made-up names for any characters, keep the action cartoon level (catching, dodging, collecting, jumping) with nothing scary or violent, and never ask for personal information."
+      },
+      "criteria": {
+        "az": "Bir istək məqsədi, əsas dövrəni, qaydaları, qələbə və məğlubiyyəti və idarəetməni təsvir etdi, ondan işləyən oyun quruldu. Şagird oynadıqdan sonra iki konkret dəyişiklik istədi və hər birində nə gördüyünü, əvəzində nə istədiyini yazdı.",
+        "en": "One request described the goal, core loop, rules, win and lose and controls, and a working game was built from it. After playing, the student asked for two specific changes, each saying what they saw and what they wanted instead."
+      }
+    },
+    {
+      "emoji": "👀", "output": "creation",
+      "title": { "az": "Qoy başqası oynasın", "en": "Watch Them Play" },
+      "intro": {
+        "az": "Oyununu o qədər yaxşı tanıyırsan ki, qüsurlarını görmürsən. Yeni oyunçu sənin üç gündə görmədiyini üç dəqiqəyə tapır. Sənin işin ən çətinidir: baxmaq və susmaq.",
+        "en": "You know your game too well to see its problems. A new player finds in three minutes what you missed in three days. Your job is the hardest one: watch and stay quiet."
+      },
+      "task": {
+        "az": "Əvvəlcə köməkçi ilə sınaq kartı hazırla. Öyrənmək istədiyin üç şeyi yaz (məsələn: oyunçular idarəetməni köməksiz başa düşürmü?) və oyundan sonra verəcəyin iki sualı əlavə et. Köməkçidən suallarının cavabı əvvəlcədən demədiyini yoxlamasını istə və sualları yaxşılaşdır. Sonra ilk versiyanı qalereyandan aç, bir-iki sinif yoldaşın onu hərəsi üç dəqiqə oynasın. Heç nə izah etmə və klaviaturaya toxunma. Qayıt və karta əlavə et: hər sınaqçı nə etdi, harada ilişdi, nə dedi və səni nə təəccübləndirdi. Əsl adları yox, «Sınaqçı 1» və «Sınaqçı 2» yaz. Sonda oyunçulara ən çox kömək edəcək bir dəyişikliyi qeyd et.",
+        "en": "First make a playtest card with the helper. Write three things you want to find out (for example: do players understand the controls without help?) and two questions to ask after playing. Ask the helper to check that your questions do not give the answer away, and improve them. Then open your first version from your gallery and let one or two classmates play it for three minutes each. Do not explain anything and do not touch the keyboard. Come back and add to the card: what each tester did, where they got stuck, what they said and what surprised you. Write 'Tester 1' and 'Tester 2', not real names. Finish with the one change that would help players the most."
+      },
+      "ai_guide": {
+        "az": "Şagirdə sınaqdan əvvəl planlamağa, sınaqdan sonra isə qeyd aparmağa kömək et. Kartı bu başlıqlarla yenilə: Öyrənmək istəyirəm, Sınaqçılara suallar, Sınaqçı 1 nə etdi, Sınaqçı 2 nə etdi, Harada ilişdilər, Məni nə təəccübləndirdi, Ən faydalı dəyişiklik. Cavabı öz içində olan sualları («Xoşuna gəldi?») açıq suallara çevirməyə kömək et («Nə anlaşılmaz idi?», «Nəyi etmək istədin, amma alınmadı?»), amma sualları şagird özü seçsin. Sınaq oyununun qaydalarını xatırlat: izah etmə, kömək etmə, sınaqçının yalnız dediyini yox, nə ETDİYİNİ yaz. Şagird qayıdanda əvvəl faktları soruş (nə baş verdi), sonra fikirləri. Sınaq nəticələrini heç vaxt özündən uydurma: şagird oyunu hələ canlı adamla sınamayıbsa, onu sınamağa, sınaqçı tapılmırsa, müəllimin yanına göndər. Sınaqçılar «Sınaqçı 1» və «Sınaqçı 2» kimi yazılır, əsl adlarla yox. Heç kim haqqında şəxsi məlumat soruşma. Şagird tənqiddən inciyibsə, de ki, bu gün tapılan qüsuru nümayiş günündə tamaşaçılar görməyəcək.",
+        "en": "Help the student plan before the test and take notes after it. Keep the card updated with the labels I want to find out, Questions for testers, What Tester 1 did, What Tester 2 did, Where they got stuck, What surprised me, The most useful change. Help turn questions that give the answer away ('Did you like it?') into open ones ('What was confusing?', 'What did you want to do but could not?'), but let the student choose the questions. Remind them of the rules of a playtest: do not explain, do not help, and write down what the tester DOES, not only what they say. When the student comes back, ask for facts first (what happened) and opinions second. Never invent test results: if the student has not tested with a real person yet, send them to do it, or to the teacher if no tester is free. Testers are written as 'Tester 1' and 'Tester 2', never with real names, and never ask for personal information about anyone. If the student is hurt by criticism, say that a problem found today is a problem the audience will not see on demo day."
+      },
+      "criteria": {
+        "az": "Kartda şagirdin öyrənmək istədiyi ən azı üç şey, sınaqçılara iki sual, ən azı bir canlı sınaqçının nə etdiyi və harada ilişdiyi barədə qeydlər və səbəbi ilə seçilmiş bir dəyişiklik var. Kartda əsl adlar yoxdur.",
+        "en": "The card has at least three things the student wanted to find out, two questions for testers, notes on what at least one real tester did and where they got stuck, and one chosen change with a reason. There are no real names on the card."
+      }
+    },
+    {
+      "emoji": "⚖️", "output": "chat",
+      "title": { "az": "Əvvəl nəyi düzəltməli?", "en": "What to Fix First" },
+      "intro": {
+        "az": "Sınaq oyunundan sonra arzular çox, vaxt isə az olur. Yaxşı usta ona deyilən hər şeyi etmir. O, seçir.",
+        "en": "After a playtest you have more wishes than time. Good makers do not do everything they are told. They choose."
+      },
+      "task": {
+        "az": "Sınaq qeydlərini və öz arzularını bir siyahı kimi köməkçiyə ver. Hər bəndi üç qrupdan birinə ayır: «İndi düzəlt» (adamlara oynamağa və ya başa düşməyə mane olur), «Vaxt qalsa» (oyunu daha xoş edər) və «Bu oyunda yox» (layihəni böyüdən yeni ideya). Hər biri üçün səbəb yaz. Sonra köməkçidən iki seçiminə etiraz etməsini istə: ya seçimini müdafiə et, ya da dəyiş. Sonda ən çoxu beş bənddən ibarət iş siyahısı yaz, ən vacibi birinci olsun.",
+        "en": "Give the helper your playtest notes and your own wishes as one list. Sort every item into one of three groups: 'Fix now' (it stops people playing or understanding), 'If there is time' (it would make the game nicer) and 'Not in this game' (a new idea that makes the project bigger). Give a reason for each. Then ask the helper to argue against two of your choices, and either defend your choice or change it. Finish with a to-do list of at most five items, the most important first."
+      },
+      "ai_guide": {
+        "az": "Əvvəlki səviyyələri xatırlamırsan, ona görə əvvəlcə şagirddən sınaq qeydlərini və arzularını siyahı kimi yazmasını istə. Siyahını onun əvəzinə qruplara ayırma. Bəndin qrupu aydın deyilsə, bir sual ver: bu, oyunçuya oynamağa və ya başa düşməyə mane olur, yoxsa arzudur? Üç şeyin fərqini izah et: xəta (oyun dizayndakı kimi işləmir), anlaşılmaz yer (oyun işləyir, amma oyunçu başa düşmür) və yeni xüsusiyyət. Etiraz istənəndə iki seçimə dürüst etiraz et və əsl səbəb göstər (məsələn: «İki sınaqçı başlama düyməsini tapa bilmədi. Yeni rəng doğrudanmı bundan vacibdir?»). Şagird səbəb göstərsə, qərarını qəbul et. «Yox» deməyi təriflə: ideyanı «Bu oyunda yox» qrupuna keçirmək layihəni bitirməyin yoludur. Öz ideyalarını əlavə etmə. Yekun siyahı qısa olsun, ən çoxu beş bənd, şagirdin öz sözləri ilə. Sınaqçıların əsl adları yazılmır, şəxsi məlumat soruşulmur.",
+        "en": "You do not remember earlier levels, so first ask the student to type their playtest notes and wishes as a list. Do not sort the list for them. If the group of an item is unclear, ask one question: does it stop a player from playing or understanding, or is it a wish? Explain the difference between three things: a bug (the game does not do what the design says), a confusing part (the game works, but players do not understand it) and a new feature. When asked to argue, disagree honestly with two choices and give a real reason (for example: 'Two testers could not find the start button. Is a new colour really more urgent than that?'). If the student gives a reason, accept their decision. Praise saying no: moving an idea to 'Not in this game' is how projects get finished. Do not add ideas of your own. Keep the final list short, at most five items, in the student's own words. No real names of testers, and never ask for personal information."
+      },
+      "criteria": {
+        "az": "Şagird rəyləri və arzularını səbəbini yazaraq üç qrupa ayırdı, köməkçinin iki seçimə etirazına cavab verdi (müdafiə etdi və ya dəyişdi) və vaciblik sırası ilə ən çoxu beş bənddən ibarət iş siyahısı yazdı.",
+        "en": "The student sorted their feedback and wishes into the three groups with a reason for each, answered the helper's objections to two choices by defending or changing them, and wrote a to-do list of at most five items in order of importance."
+      }
+    },
+    {
+      "emoji": "🐞", "output": "game",
+      "title": { "az": "İşə yarayan xəta hesabatı", "en": "Bug Reports That Work" },
+      "intro": {
+        "az": "«İşləmir» xəta hesabatı deyil, sadəcə şikayətdir. Əsl hesabatın üç hissəsi var və yaxşı hesabat xətanı ilk cəhddə düzəltdirir.",
+        "en": "'It does not work' is not a bug report, it is only a complaint. A real report has three parts, and a good one gets the bug fixed at the first try."
+      },
+      "task": {
+        "az": "Dizaynını köməkçiyə yenidən ver və oyununu qurdur. Oyna, «İndi düzəlt» siyahındakı problemləri və gözünə dəyən yeni qüsurları axtar. Ən azı iki problem üçün üç hissəli xəta hesabatı yaz: Nə baş verdi, Nə gözləyirdim, Necə təkrar etmək olar (addım-addım). Hər düzəlişdən sonra öz addımlarını yenidən təkrarla və xətanın doğrudan da yox olduğunu yoxla. Düzəliş alınmadısa, «yenə işləmir» yazma: hesabatını daha dəqiq et.",
+        "en": "Give the helper your design again and have your game built. Play it and look for the problems on your 'Fix now' list, plus anything new you notice. For at least two problems write a bug report with three parts: What happened, What I expected, How to repeat it (the exact steps). After each fix, follow your own steps again to check that the bug is really gone. If a fix did not work, do not write 'still broken': make your report more exact."
+      },
+      "ai_guide": {
+        "az": "Əvvəlki səviyyələri xatırlamırsan. Şagirddən dizaynını soruş (məqsəd, əsas dövrə, qaydalar, qələbə və məğlubiyyət, idarəetmə, görünüş) və oyunu ondan qur: sadə, tək müstəqil HTML faylında. Problemi yalnız hesabatda üç hissənin hamısı olanda düzəlt: nə baş verdi, nə gözlənilirdi və necə təkrar etmək olar. Bir hissə çatışmırsa, yalnız onu soruş, özün təxmin etmə. Şagirdin bildirmədiyi heç nəyi düzəltmə, görsən belə. Yalnız yerinə eyham vura bilərsən: «Xal sayğacının yanında tapılası daha bir şey var». Hər düzəlişdən sonra nəyi dəyişdiyini bir cümlə ilə de və şagirddən addımlarını təkrarlayıb yoxlamasını istə. Şagird oynayıb doğrudan da heç bir qüsur tapmırsa, məşq üçün iki zərərsiz xəta gizlətməyi təklif et, yalnız razı olsa gizlət və yerini açma. Xətaya görə şagirdi heç vaxt qınama: xəta hər layihədə olur. Personajlar üçün uydurma adlar işlət, hərəkət cizgi filmi səviyyəsində qalsın, qorxulu heç nə olmasın, şəxsi məlumat soruşma.",
+        "en": "You do not remember earlier levels. Ask the student for their design (goal, core loop, rules, win and lose, controls, look) and build the game from it, simple and in one self-contained HTML file. Fix a problem only when the report has all three parts: what happened, what was expected and how to repeat it. If a part is missing, ask for that part only and do not guess it. Do not fix anything the student has not reported, even if you notice it. You may only hint at where to look: 'There is one more thing to find near the score.' After each fix, say in one sentence what you changed and ask the student to repeat their steps to check it. If the student has played and honestly finds nothing wrong, offer to hide two harmless bugs for practice, do so only if they agree, and do not reveal them. Never blame the student for a bug: every project has bugs. Use made-up names for characters, keep the action cartoon level with nothing scary, and never ask for personal information."
+      },
+      "criteria": {
+        "az": "Şagirdin dizaynından işləyən oyun quruldu. Şagird ən azı iki hesabat yazdı, hər birində nə baş verdiyi, nə gözlənildiyi və təkrar etmə addımları var. Hər düzəlişi addımları təkrarlayaraq yoxladı.",
+        "en": "A working game was built from the student's design. The student wrote at least two reports that each contain what happened, what was expected and the steps to repeat it, and checked each fix by repeating the steps."
+      }
+    },
+    {
+      "emoji": "✨", "output": "game",
+      "title": { "az": "Cilala və bitir", "en": "Polish and Finish" },
+      "intro": {
+        "az": "İşin son onda biri tamaşaçının ilk gördüyü şeydir. Cilalamaq çox şey əlavə etmək deyil. Bu, artıq olanı aydın, ədalətli və xoş etməkdir.",
+        "en": "The last tenth of the work is the first thing the audience sees. Polish does not mean adding more. It means making what is already there clear, fair and pleasant."
+      },
+      "task": {
+        "az": "Son versiyanı qur: dizaynını iş siyahındakı düzəlişlərlə birlikdə bir aydın istəklə köməkçiyə ver. Sonra üç təkmilləşdirmə seç və hər biri üçün oyunçunun nə hiss etməli və ya nə başa düşməli olduğunu yaz. Məsələn: idarəetməni izah edən başlanğıc ekranı, xal qazananda və ya uduzanda aydın işarə, yavaş-yavaş artan çətinlik, «yenidən oyna» düyməsi. Onları bir-bir istə və hər birindən sonra oyna. Sonda axırıncı yoxlama: oyunu heç görməyən adam sən bir söz demədən oynamağa başlaya bilməlidir.",
+        "en": "Build the final version: give the helper your design together with the fixes from your to-do list in one clear request. Then choose three polish upgrades and say for each what the player should feel or understand. For example: a start screen that explains the controls, a clear signal when you score or lose, a difficulty that grows slowly, a 'play again' button. Ask for them one at a time and play after each one. Finish with a last check: someone who has never seen the game must be able to start playing without a word from you."
+      },
+      "ai_guide": {
+        "az": "Əvvəlki səviyyələri xatırlamırsan. Dizaynı və düzəlişlərin siyahısını soruş, oyunu həmin düzəlişlər artıq içində olmaqla qur. Hər təkmilləşdirmə üçün qurmazdan əvvəl oyunçunun nə hiss etməli və ya nə başa düşməli olduğunu soruş və hər dəfə yalnız birini qur. Şagird böyük yeni xüsusiyyət istəsə (yeni səviyyələr, ikinci personaj, mağaza), mehribanlıqla de ki, bu, cila deyil, yeni xüsusiyyətdir və soruş: nümayiş gününə az qalmış buna dəyərmi? Qərar şagirdindir, amma riski açıq de. Dəyişiklik nəyisə pozsa, bunu dürüst de və düzəlt. Hər şey tək müstəqil HTML faylında qalsın, idarəetmə başlanğıc ekranında göstərilsin, oyun həm klaviatura, həm toxunuşla oynansın. Hər dəyişiklikdən sonra nəyi dəyişdiyini bir cümlə ilə de. Bitirməzdən əvvəl soruş: son yoxlamanı kim edəcək və şagird nəyə baxacaq? Personajlar üçün uydurma adlar işlət, hərəkət cizgi filmi səviyyəsində qalsın, qorxulu və zorakı heç nə olmasın, şəxsi məlumat heç vaxt soruşma.",
+        "en": "You do not remember earlier levels. Ask for the design and the list of fixes, and build the game with those fixes already in it. For each polish upgrade, ask what the player should feel or understand before you build it, and build one upgrade at a time. If the student asks for a big new feature (new levels, a second character, a shop), say kindly that this is a new feature and not polish, and ask whether it is worth the risk this close to demo day. The decision is theirs, but name the risk. If a change breaks something, say so honestly and repair it. Keep everything in one self-contained HTML file, with the controls shown on the start screen, playable with the keyboard and by touch. After each change, say in one sentence what you changed. Before the end, ask who will do the last check and what the student will watch for. Use made-up names for characters, keep the action cartoon level with nothing scary or violent, and never ask for personal information."
+      },
+      "criteria": {
+        "az": "Şagirdin dizaynından, siyahıdakı düzəlişlər daxil olmaqla, işləyən son oyun quruldu. Şagird ən azı üç cilalama təkmilləşdirməsini bir-bir istədi və hər birində oyunçunun nə hiss etməli və ya nə başa düşməli olduğunu yazdı.",
+        "en": "A working final game was built from the student's design with the listed fixes included, and the student asked for at least three polish upgrades one at a time, each with what the player should feel or understand."
+      }
+    },
+    {
+      "emoji": "🤝", "output": "chat",
+      "title": { "az": "Kim nə etdi?", "en": "Who Did What?" },
+      "intro": {
+        "az": "Nümayiş günündə kimsə mütləq soruşacaq: «Bunu süni intellekt düzəldib?» Bu sualın dürüst cavabı var və o, quru «hə» və ya «yox» cavabından qat-qat maraqlıdır.",
+        "en": "On demo day somebody will ask: 'Did the AI make this?' There is an honest answer, and it is far more interesting than a plain yes or no."
+      },
+      "task": {
+        "az": "Layihənin hekayəsini köməkçiyə iki siyahı ilə danış. «Süni intellekt etdi»: məsələn, kodu yazdı, ideya təklif etdi, dizayndakı boşluqları tapdı. «Mən qərar verdim»: məsələn, ideya, qaydalar, nəyi kəsmək, hansı rəyə əməl etmək, nəyin düzəlmiş sayılması. Hər sətrə bir əsl nümunə yaz. Sonra köməkçidən maraqlanan qonaq rolunu oynamasını və oyunun haqqında üç çətin sual verməsini istə. Dürüst cavab ver və bir cavabını qısa, doğru və aydın olana qədər yaxşılaşdır. Sonda iki cümləlik müəlliflik qeydini yaz: süni intellekt nə etdi, sən nəyə qərar verdin.",
+        "en": "Tell the helper the story of your project in two lists. 'The AI did': for example, it wrote the code, suggested ideas, found gaps in the design. 'I decided': for example, the idea, the rules, what to cut, which feedback to act on, what counted as fixed. Give one real example for each line. Then ask the helper to play a curious visitor and ask you three hard questions about your game. Answer honestly, and improve one answer until it is short, true and clear. Finish with your two sentence credit: what the AI did and what you decided."
+      },
+      "ai_guide": {
+        "az": "Əvvəlki səviyyələri xatırlamırsan, ona görə əvvəlcə şagirddən layihə haqqında danışmasını istə. Baş verənləri «Süni intellekt etdi» və «Mən qərar verdim» siyahılarına ayırmağa kömək et və hər sətir üçün konkret nümunə soruş («Hansı ideyaya yox dedin və niyə?»). Öz payın barədə dürüst ol: kodu süni intellekt yazıb, təkliflər verib, həm də şagirdin görməli olduğu səhvlər edib. Yaltaqlanma və şagirdin kodu özü yazdığını iddia etməsinə yol vermə. Eyni zamanda «hər şeyi süni intellekt etdi» deməsinə də yol vermə, çünki seçmək, kəsmək, sınamaq və qərar vermək əsl işdir. Maraqlanan qonaq kimi bir-bir üç sual ver, məsələn: «Bunu süni intellekt düzəldib?», «Ən çətin qərar hansı idi?», «Nəyi başqa cür edərdin?». Cavab dumanlıdırsa və ya tam doğru deyilsə, bir əlavə sual ver, cümləni şagird özü dəyişsin. Dürüstlüyün niyə vacib olduğunu izah et: işin necə görüldüyü bilinəndə ona etibar etmək olur. Oyunu sınayan sinif yoldaşları «sınaqçılarım» kimi yazılır, əsl adlar olmadan. Şəxsi məlumat heç vaxt soruşma.",
+        "en": "You do not remember earlier levels, so first ask the student to tell you about the project. Help them sort what happened into 'The AI did' and 'I decided', and ask for a concrete example for each line ('Which idea did you say no to, and why?'). Be honest about your own part: an AI wrote the code and offered suggestions, and it also made mistakes that the student had to notice. Do not flatter, and do not let the student claim that they wrote the code themselves. Equally, do not let them say 'the AI did everything', because choosing, cutting, testing and deciding are real work. As the curious visitor ask three questions, one at a time, such as: 'Did the AI make this?', 'What was the hardest decision?', 'What would you do differently?'. If an answer is vague or not quite true, ask one follow-up question and let the student reword it. Explain why honesty matters: people can trust a piece of work when they know how it was made. Classmates who tested the game are 'my testers', with no real names. Never ask for personal information."
+      },
+      "criteria": {
+        "az": "Şagird süni intellektin nə etdiyini və özünün nəyə qərar verdiyini hər tərəfdə ən azı iki əsl nümunə ilə sadaladı, layihə haqqında üç suala dürüst cavab verdi, ən azı bir cavabını yaxşılaşdırdı və baş verənlərə uyğun iki cümləlik müəlliflik qeydi yazdı.",
+        "en": "The student listed what the AI did and what they decided themselves, with at least two real examples on each side, answered three questions about the project honestly, improved at least one answer, and wrote a two sentence credit that is true to what happened."
+      }
+    },
+    {
+      "emoji": "🏆", "output": "creation",
+      "title": { "az": "Nümayiş günü", "en": "Demo Day" },
+      "intro": {
+        "az": "İşıqlar yanıb, zal doludur. İki dəqiqə vaxtın, bir oyunun və yalnız sənin danışa biləcəyin bir hekayən var.",
+        "en": "The lights are on and the seats are full. You have two minutes, one game and a story that only you can tell."
+      },
+      "task": {
+        "az": "Nümayiş kartını hazırla: oyunun adı, bir cümləlik təqdimat, üç addımda necə oynamaq, bir dizayn seçimin və səbəbi, sınaqçıların sənə nə öyrətdiyi, bir xəta və onu necə bildirdiyin, dürüst müəlliflik qeydin (süni intellekt nə etdi, sən nəyə qərar verdin) və bundan sonra nə edərdin. İki dəqiqəlik çıxışını köməkçiyə yaz, ondan nəyin anlaşılmadığını soruş və kartı yaxşılaşdır. Sonda oyununu sinfə təqdim et: göstər, kimsə oynasın və suallara cavab ver.",
+        "en": "Make your demo card: the name of the game, a one sentence pitch, how to play in three steps, one design choice and why you made it, what your testers taught you, one bug and how you reported it, your honest credit (what the AI did and what you decided) and what you would do next. Type your two minute talk for the helper, ask it what was unclear, and improve the card. Finally present your game to the class: show it, let someone play it and answer their questions."
+      },
+      "ai_guide": {
+        "az": "Əvvəlki səviyyələri xatırlamırsan, ona görə şagirddən layihə haqqında soruş və kartı yalnız onun dediklərindən qur. Başlıqlar: Oyun, Təqdimat, Necə oynamaq, Mənim seçimim, Sınaqçılarım mənə nə öyrətdi, Bildirdiyim xəta, Müəlliflik, Növbəti addım. Konkretlik tələb et: hansı seçim, sınaqçı dəqiq nə etdi, xəta hesabatının üç hissəsi nə idi? Müəlliflik qeydi dürüst qalsın: kodu süni intellekt yazıb və ideya təklif edib, şagird isə seçib, kəsib, sınayıb və qərar verib. Çıxışı onun əvəzinə yazma. Şagird çıxışını yazanda tamaşaçı ol: aydın olan bir şeyi və aydın olmayan bir şeyi de, mətni isə şagird öz səsi ilə yenidən yazsın. İki dəqiqəlik çıxış üçün bir qısa məsləhət ver (oyunu izah etməklə yox, göstərməklə başla). Personajlar üçün uydurma adlar işlət, sinif yoldaşlarının əsl adlarını yox, «sınaqçılarım» yaz. Şəxsi məlumat heç vaxt soruşma. Sonda uğurlu nümayiş günü arzula.",
+        "en": "You do not remember earlier levels, so ask the student about the project and build the card only from what they tell you, with the labels Game, Pitch, How to play, A choice I made, What my testers taught me, A bug I reported, Credit, Next. Press for specifics: which choice, what exactly did a tester do, what were the three parts of the bug report? Keep the credit honest: the AI wrote the code and suggested ideas, the student chose, cut, tested and decided. Do not write the talk for them. When they type their talk, be the audience: name one thing that was clear and one that was not, and let the student rewrite it in their own voice. Give one short tip for a two minute talk (start by showing the game, not by explaining it). Use made-up names for characters, and write 'my testers', never the real names of classmates. Never ask for personal information. Finish by wishing them a good demo day."
+      },
+      "criteria": {
+        "az": "Kartda oyunun adı, bir cümləlik təqdimat, necə oynamaq, səbəbi ilə bir dizayn seçimi, sınaqçılardan alınan dərs, bir xəta və onun necə bildirildiyi, süni intellektin etdiyini şagirdin qərarlarından ayıran dürüst müəlliflik qeydi və növbəti addım var. Şagird rəydən sonra kartı ən azı bir dəfə yaxşılaşdırdı.",
+        "en": "The card has the game's name, a one sentence pitch, how to play, one design choice with a reason, a lesson from testers, a bug with how it was reported, an honest credit that separates what the AI did from what the student decided, and a next step. The student improved the card at least once after feedback."
+      }
+    }
+  ]
+}
