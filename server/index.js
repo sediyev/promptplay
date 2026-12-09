@@ -289,6 +289,16 @@ app.post('/api/login', (req, res) => {
   startSession(res, 'user', u.id);
   res.json({ role: u.role });
 });
+// While the site is being tried out nobody needs an account: one shared code opens the teacher side.
+// Everyone who enters it works as the same teacher. ACCESS_CODE= (empty) turns this off and leaves only email logins.
+const ACCESS_CODE = String(process.env.ACCESS_CODE ?? '1').trim(), SHARED_EMAIL = 'shared@promptplay.local';
+app.post('/api/access', (req, res) => {
+  if (!ACCESS_CODE || String(req.body.code ?? '').trim() !== ACCESS_CODE) return fail(res, 401, 'bad_code');
+  const u = one('SELECT id FROM users WHERE email=?', SHARED_EMAIL)
+    || { id: run("INSERT INTO users(email,name,pass,role,created) VALUES(?, 'Teacher', ?, 'teacher', ?)", SHARED_EMAIL, hashPassword(newToken()), now()).lastInsertRowid };
+  startSession(res, 'user', u.id);
+  res.json({ role: 'teacher' });
+});
 app.post('/api/logout', (req, res) => {
   run('DELETE FROM sessions WHERE token=?', cookie(req, COOKIE.user) || '');
   res.json({ ok: true });

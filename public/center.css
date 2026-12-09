@@ -86,7 +86,7 @@ a.node, span.node { text-decoration:none; cursor:pointer; } span.node { cursor:d
 .mlist { margin:.4rem 0 0; padding:0; list-style:none; display:grid; gap:.35rem; } .mlist li { display:flex; gap:.5rem; align-items:baseline; }
 .course { margin-bottom:14px; } .course .ct { display:flex; gap:.8rem; align-items:flex-start; } .course .ico { font-size:2.4rem; line-height:1; } .course h3 { font-size:1.2rem; margin:0 0 .15rem; }
 .course .ccols { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:.8rem; } @media (max-width:760px) { .course .ccols { grid-template-columns:1fr; } }
-.course h4, .sheet-meta h4 { margin:0 0 .3rem; font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+.course h4 { margin:0 0 .3rem; font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
 .course ol { margin:0; padding-left:1.4rem; } .course ul { margin:0; padding-left:1.2rem; } .course li { margin:.2rem 0; }
 .course .acts { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin-top:.9rem; padding-top:.9rem; border-top:1px solid var(--line); }
 .note { padding:.6rem .9rem; border-radius:12px; background:var(--warn); color:var(--warn-ink); font-size:.92rem; }

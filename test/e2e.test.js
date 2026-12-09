@@ -96,6 +96,42 @@ test('pages: / is the public home page, /join and /join/<token> are the join and
   }
 });
 
+test('access code: the teacher side opens with one shared code and no account', async () => {
+  assert.equal((await call('c1', 'GET', '/api/classes')).status, 401, 'closed before the code');
+  for (const code of ['', '2', '11', null]) {
+    const r = await call('c1', 'POST', '/api/access', { code });
+    assert.deepEqual([r.status, r.data.error], [401, 'bad_code']);
+  }
+  assert.deepEqual((await call('c1', 'POST', '/api/access', { code: ' 1 ' })).data, { role: 'teacher' });
+  const me = (await call('c1', 'GET', '/api/me')).data;
+  assert.equal(me.role, 'teacher');
+  assert.equal((await call('c1', 'GET', '/api/classes')).status, 200);
+  assert.equal((await call('c1', 'GET', '/api/library')).status, 200);
+  assert.equal((await call('c1', 'GET', '/api/admin/usage')).status, 401, 'the code does not open the admin page');
+  // a second browser with the code is the same teacher and sees the same rooms
+  await call('c2', 'POST', '/api/access', { code: '1' });
+  assert.equal((await call('c2', 'GET', '/api/me')).data.id, me.id);
+  const room = (await call('c1', 'POST', '/api/library/trial-class/room', { lang: 'en', name: 'Shared', consent: true })).data.id;
+  assert.ok((await call('c2', 'GET', '/api/classes')).data.some((c) => c.id === room));
+  await call('c1', 'POST', '/api/logout');
+  assert.equal((await call('c1', 'GET', '/api/me')).status, 401);
+  // the pages ask for the code in a popup instead of sending people away
+  for (const f of ['teacher.html', 'course.html', 'library.html']) assert.match(fs.readFileSync(path.join(import.meta.dirname, '..', 'public', f), 'utf8'), /await teacherGate\(\)/, f);
+  assert.match((await call('x', 'GET', '/join')).data, /id="codeHere"/, 'the teacher tab of the join page asks for the code');
+});
+
+test('access code: ACCESS_CODE= (empty) turns it off, another value replaces it', async () => {
+  for (const [value, tries] of [['', [['1', 401], ['', 401]]], ['maple7', [['1', 401], ['maple7', 200]]]]) {
+    const port = 3700 + Math.floor(Math.random() * 200), d = fs.mkdtempSync(path.join(os.tmpdir(), 'pp-code-'));
+    const s = spawn('node', ['server/index.js'], { env: { ...process.env, PORT: port, DB_PATH: path.join(d, 't.db'), ANTHROPIC_API_KEY: 'x', ACCESS_CODE: value }, stdio: 'ignore' });
+    try {
+      const post = (code) => fetch(`http://localhost:${port}/api/access`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+      for (let i = 0; i < 50; i++) { try { await fetch(`http://localhost:${port}/api/me`); break; } catch { await sleep(100); } }
+      for (const [code, status] of tries) assert.equal((await post(code)).status, status, `ACCESS_CODE=${JSON.stringify(value)}, code ${JSON.stringify(code)}`);
+    } finally { s.kill(); fs.rmSync(d, { recursive: true, force: true }); }
+  }
+});
+
 test('courses, rooms, live sessions and levels', async () => {
   assert.equal((await call('t', 'POST', '/api/login', { email: 'a@x.com', password: 'nope' })).status, 401);
   assert.equal((await call('adm', 'POST', '/api/login', { email: 'a@x.com', password: 'adminpw' })).data.role, 'admin');

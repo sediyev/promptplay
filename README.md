@@ -12,7 +12,7 @@ npm test               # offline end-to-end test with a fake Anthropic API
 Needs Node >= 22.5 (built-in `node:sqlite`). Put it behind HTTPS (e.g. Caddy) for the pilot; students connect from home.
 
 ## Flow
-- `/` the public home page for parents and kids (see "Home page" below). `/join` is where students join (class code) and teachers or admins log in; `/join/<token>` is the room invite link, `/join#teacher` opens the teacher tab. Admin (from `.env`) adds teachers at `/admin.html`.
+- `/` the public home page for parents and kids (see "Home page" below). `/join` is where students join (class code) and teachers enter; `/join/<token>` is the room invite link, `/join#teacher` opens the teacher tab. During the trial nobody needs an account: the teacher side opens with one shared access code (see "Access code"). The admin (from `.env`) still logs in with email at `/admin.html`.
 - **Education centre** (`/center`): the open library of the site. Four levels, each with printable teaching materials for teachers, missions children play on their own, and the AI courses that belong to it (see "Education centre").
 - **Courses** (`/course.html`): the teacher builds a course of levels in the browser, or uploads one as JSON. A starter course of 10 levels ships with the app (`server/starter-course.json`), and the **course library** (below) adds seven ready-made, bilingual courses. Each level has a story intro, a task, hidden guidance for the AI, completion criteria and an output type: `game` (HTML game), `creation` (a text card such as a superhero profile) or `chat` (conversation only).
 - **Course library** (`/library.html`): teachers browse ready-made courses, preview every level and open a room in a minute (see "Course library").
@@ -26,6 +26,13 @@ Needs Node >= 22.5 (built-in `node:sqlite`). Put it behind HTTPS (e.g. Caddy) fo
 - **Student view**: the 👁 button next to a student (or "Open their screen" on their progress card) opens the page that student sees in a large popup over the dashboard, read-only (`/student.html?student=<id>`, also usable on its own): the level they are working on, their chat, their game or creation and their gallery. New messages, AI replies and "typing…" appear live, so the teacher can guide a student over the built-in video call. It also works after the session, to review where a student got stuck.
 - **Away status**: the dashboard shows, as a calm status and never a warning, when a student's PromptPlay page is not in front of them (see "Away status").
 - **Video call**: the teacher can talk face to face with up to 3 students at once (4 people in total) right inside the room, free and without any accounts or outside service (see "Video call").
+
+## Access code
+While the site is being tried out, nobody has to make an account. Any teacher page (`/teacher.html`, `/library.html`, `/course.html`) shows a small popup asking for the access code, and the teacher tab of `/join` asks for the same code. The code is `1` unless `ACCESS_CODE` in `.env` says otherwise.
+- **What the code gives**: the whole teacher side (rooms, courses, the library, the dashboard). Everyone who enters it works as the same shared teacher, so they see and can change the same rooms and courses. It does not open the admin page.
+- **Students** never needed an account: they join with the room's link and a nickname. The education centre needs nothing at all.
+- **Before real classes**: a code of `1` is as good as no lock. Anyone who finds the site can open the teacher side, read what students wrote and spend the AI budget (the admin's spend cap still applies). Set a longer `ACCESS_CODE`, or set `ACCESS_CODE=` (empty) to turn the code off and go back to teacher accounts: the email login (the link under the code field on `/join#teacher`), "Add teacher" on the admin page and everything behind them are untouched.
+- **How it works**: `POST /api/access { code }` signs the browser in as the shared teacher (`shared@promptplay.local`, made on first use, with a random password nobody knows). `teacherGate()` and `codeForm()` in `public/common.js` draw the popup and the field.
 
 ## Course JSON
 ```json
@@ -297,4 +304,5 @@ Helps the teacher notice who may not be following along, without getting in the 
 - The level evaluator is an AI judgement: a student could try to talk it into a pass. The teacher sees every submission and can reset a level, or switch the room to "teacher approves".
 - Education centre: mission progress lives in the browser only (no sync between devices, the teacher does not see it), offline missions are confirmed by the child, and centre levels are files in the repository with no admin editor yet.
 - A self-paced room has no live supervision: alerts are collected for the teacher's next visit, not pushed to them.
+- The access code makes every visitor who knows it the same teacher (see "Access code"); change or switch it off before real classes.
 - No password reset (admin adds teachers; reset by editing the DB or re-adding), no rate limiting on login.

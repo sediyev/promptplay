@@ -6,7 +6,7 @@
 <div id="root"></div>
 <dialog id="modal" class="modal" aria-labelledby="mt"><div><div class="row"><b class="grow" id="mt"></b><button class="ghost" id="mc" data-t="close"></button></div><div id="mb" class="pane grow"></div></div></dialog>
 <script type="module">
-import { api, t, getLang, applyI18n, toggleLang, esc, $, onEvents, gameFrame, creationCard, stars, toast, langHtml, addStrings } from '/common.js';
+import { api, teacherGate, t, getLang, applyI18n, toggleLang, esc, $, onEvents, gameFrame, creationCard, stars, toast, langHtml, addStrings } from '/common.js';
 import '/library-i18n.js';
 import { joinCall, inCall } from '/call.js';
 addStrings({
@@ -55,7 +55,7 @@ $('#out').onclick = async () => { await api('/api/logout', 'POST'); location = '
 $('#mc').onclick = () => $('#modal').close();
 $('#modal').onclose = () => $('#mb').replaceChildren(); // stops a game or the student view that was open
 const root = $('#root');
-try { await api('/api/me'); } catch { location = '/join#teacher'; await new Promise(() => {}); } // leaving: do not run the rest of the page
+await teacherGate();
 const classId = new URLSearchParams(location.search).get('class');
 classId ? roomPage(+classId) : listPage();
 
