@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PromptPlay – Təhsil Mərkəzi</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/center.css"></head>
+<body>
+<div class="top"><a class="logo" href="/">🎮 PromptPlay</a><a class="pill" href="/center" id="hub" data-t="c_name"></a><span class="grow"></span><button class="ghost" id="lang"></button></div>
+<div class="banner previewbar" id="previewBar" hidden><span data-t="c_previewOn"></span></div>
+<main class="cw"><div class="stage" id="stage"></div></main>
+<script type="module">
+import { t, esc, $ } from '/common.js';
+import '/center-i18n.js';
+import { pick, pickList, fmt, preview, pq, starsOf, saveStars, starsFor, levelState, quickOf, shuffle, startPage, leave, loadLevel, minPill } from '/center-lib.js';
+startPage();
+$('#hub').href = '/center' + pq;
+
+const [, , lid, , mid] = location.pathname.split('/').map(decodeURIComponent);
+const back = `/center/${lid}${pq}`;
+const { level, prev, next } = await loadLevel(lid), mission = level.missions.find((m) => m.id === mid), quick = quickOf(level);
+// The path is walked in order: a mission opens when the level is open and every mission before it on the path is done.
+const qi = quick.indexOf(mission);
+const open = mission && (preview || (levelState(level, prev).unlocked && quick.slice(0, Math.max(0, qi)).every((m) => starsOf(level.id, m.id) > 0)));
+if (!open) await leave(back);
+
+document.title = `${pick(mission.title)} – PromptPlay`;
+$('main').classList.add('lv' + level.order);
+$('#stage').innerHTML = `<p style="margin:0 0 10px"><a href="${back}">← ${esc(level.emoji)} ${esc(pick(level.title))}</a></p>
+  <div class="mish"><span class="ico" aria-hidden="true">${esc(mission.emoji)}</span><div><h1>${esc(pick(mission.title))}</h1><p class="muted">${esc(pick(mission.intro))}</p></div></div>
+  <div class="dots" id="dots" aria-hidden="true"></div><div class="card mcard" id="card"></div>`;
+const card = $('#card');
+const dots = (at, n) => ($('#dots').innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < at ? 'on' : ''}"></i>`).join(''));
+const fb = (kind, html) => { const el = $('#fb'); el.className = 'fb ' + kind; el.innerHTML = html; };
+const shake = (el) => { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
+const right = (why) => `<b>${esc(t('c_right'))}</b>${esc(pick(why))}`;
+// The mission is solved: this button ends it, and the keyboard is already on it.
+const endWith = (button, mistakes) => { button.onclick = () => finish(mistakes); button.focus(); };
+
+// ---------- pick one: several questions, each with one right answer ----------
+function playChoice() {
+  const qs = mission.questions; let at = 0, mistakes = 0;
+  const show = () => {
+    const q = qs[at], order = shuffle(q.options.map((_, i) => i));
+    dots(at, qs.length);
+    card.innerHTML = `<span class="count">${esc(fmt(t('c_qOf'), { a: at + 1, b: qs.length }))}</span><p class="q" id="q">${esc(pick(q.q))}</p>
+      <div class="opts" role="group" aria-labelledby="q">${order.map((i) => `<button type="button" class="opt" data-i="${i}">${esc(pick(q.options[i]))}</button>`).join('')}</div>
+      <div class="fb" id="fb" role="status"></div><div class="mfoot"><button type="button" id="nx" hidden></button></div>`;
+    card.querySelectorAll('.opt').forEach((b) => (b.onclick = () => {
+      if (+b.dataset.i !== q.answer) { mistakes++; b.classList.add('wrong'); b.disabled = true; return fb('bad', esc(t('c_tryAgain'))); }
+      b.classList.add('right'); card.querySelectorAll('.opt').forEach((x) => (x.disabled = true));
+      fb('good', right(q.why));
+      const nx = $('#nx'); nx.hidden = false; nx.textContent = t(at === qs.length - 1 ? 'c_finish' : 'c_next'); nx.focus();
+      nx.onclick = () => (++at < qs.length ? show() : finish(mistakes));
+    }));
+  };
+  show();
+}
+
+// ---------- sort: one item at a time into the right box ----------
+function playSort() {
+  const items = shuffle(mission.items), buckets = mission.buckets, got = buckets.map(() => []); let at = 0, mistakes = 0;
+  const show = (note = '') => {
+    dots(at, items.length);
+    const it = items[at], over = !it;
+    card.innerHTML = `<span class="count">${over ? '' : esc(t('c_sortHelp')) + ' · ' + esc(fmt(t('c_leftN'), { n: items.length - at }))}</span>
+      ${over ? '' : `<div class="item" id="item">${esc(pick(it.text))}</div>`}
+      <div class="buckets" style="--n:${buckets.length}">${buckets.map((b, k) => `<button type="button" class="bucket" data-k="${k}" ${over ? 'disabled' : ''}><b>${esc(pick(b))}</b>
+        <span class="got">${got[k].map((x) => `<span>${esc(pick(x.text))}</span>`).join('')}</span></button>`).join('')}</div>
+      <div class="fb ${note ? 'good' : ''}" id="fb" role="status">${note}</div><div class="mfoot"><button type="button" id="nx" ${over ? '' : 'hidden'}>${esc(t('c_finish'))}</button></div>`;
+    if (over) return endWith($('#nx'), mistakes);
+    card.querySelectorAll('.bucket').forEach((b) => (b.onclick = () => {
+      if (+b.dataset.k !== it.bucket) { mistakes++; shake(b); return fb('bad', esc(t('c_wrongBox'))); }
+      got[it.bucket].push(it); at++;
+      show(right(it.why));
+    }));
+  };
+  show();
+}
+
+// ---------- put in order: move the steps up and down, then check ----------
+function playOrder() {
+  const n = mission.steps.length; let order = shuffle([...Array(n).keys()]), mistakes = 0, marks = null;
+  while (order.every((v, i) => v === i)) order = shuffle(order); // never start solved
+  const draw = (focus) => {
+    card.innerHTML = `<span class="count">${esc(t('c_orderHelp'))}</span><ol class="olist" style="margin-top:.6rem">${order.map((s, pos) => `<li class="${marks?.[pos] ? 'ok' : ''}"><span class="n">${pos + 1}</span>
+        <span class="tx">${esc(pick(mission.steps[s]))}</span><span class="mv"><button type="button" class="ghost" data-mv="-1" data-pos="${pos}" aria-label="${esc(t('c_up'))}: ${esc(pick(mission.steps[s]))}" ${pos === 0 ? 'disabled' : ''}>▲</button>
+        <button type="button" class="ghost" data-mv="1" data-pos="${pos}" aria-label="${esc(t('c_down'))}: ${esc(pick(mission.steps[s]))}" ${pos === n - 1 ? 'disabled' : ''}>▼</button></span></li>`).join('')}</ol>
+      <div class="fb" id="fb" role="status"></div><div class="mfoot"><button type="button" id="ck">${esc(t('c_check'))}</button></div>`;
+    card.querySelectorAll('[data-mv]').forEach((b) => (b.onclick = () => {
+      const a = +b.dataset.pos, to = a + +b.dataset.mv;
+      [order[a], order[to]] = [order[to], order[a]]; marks = null;
+      draw({ mv: +b.dataset.mv, pos: to });
+    }));
+    if (focus) { // keep the keyboard on the step that moved: the same arrow, or the other one at the top and bottom
+      const arrow = (mv) => card.querySelector(`[data-mv="${mv}"][data-pos="${focus.pos}"]`);
+      (arrow(focus.mv).disabled ? arrow(-focus.mv) : arrow(focus.mv)).focus();
+    }
+    $('#ck').onclick = () => {
+      marks = order.map((v, i) => v === i);
+      if (!marks.every(Boolean)) { mistakes++; draw(); return fb('bad', esc(fmt(t('c_orderWrong'), { n: marks.filter(Boolean).length }))); }
+      draw(); card.querySelectorAll('[data-mv]').forEach((x) => (x.disabled = true));
+      fb('good', right(mission.why));
+      $('#ck').textContent = t('c_finish'); endWith($('#ck'), mistakes);
+    };
+  };
+  draw();
+}
+
+// ---------- match: pick one on the left, then its partner on the right ----------
+function playMatch() {
+  const pairs = mission.pairs, ids = pairs.map((_, i) => i), cols = { l: shuffle(ids), r: shuffle(ids) }, done = new Map(); let sel = null, mistakes = 0;
+  const draw = (note) => {
+    // drawn row by row, so the two columns line up; the two sides are shuffled separately
+    const cell = (side, i) => `<button type="button" class="opt ${done.has(i) ? 'p' + done.get(i) : ''} ${sel?.side === side && sel.i === i ? 'sel' : ''}" data-side="${side}" data-i="${i}" ${done.has(i) ? 'disabled' : ''}
+      aria-pressed="${sel?.side === side && sel.i === i}">${done.has(i) ? `<span class="tag">${done.get(i) + 1}</span>` : ''}${esc(pick(pairs[i][side === 'l' ? 'left' : 'right']))}</button>`;
+    const over = done.size === pairs.length;
+    card.innerHTML = `<span class="count">${esc(t('c_matchHelp'))}</span><div class="pairs" style="margin-top:.6rem">${ids.map((_, row) => cell('l', cols.l[row]) + cell('r', cols.r[row])).join('')}</div>
+      <div class="fb ${note ? note[0] : ''}" id="fb" role="status">${note ? note[1] : ''}</div><div class="mfoot"><button type="button" id="nx" ${over ? '' : 'hidden'}>${esc(t('c_finish'))}</button></div>`;
+    if (over) return endWith($('#nx'), mistakes);
+    card.querySelectorAll('.opt').forEach((b) => (b.onclick = () => {
+      const side = b.dataset.side, i = +b.dataset.i;
+      if (!sel || sel.side === side) { sel = { side, i }; return draw(); }
+      if (sel.i === i) { done.set(i, done.size); sel = null; return draw(['good', right()]); }
+      mistakes++; sel = null; draw(['bad', esc(t('c_matchWrong'))]);
+    }));
+  };
+  draw();
+}
+
+// ---------- side quest: done away from the screen, ticked off here ----------
+function playOffline() {
+  $('#dots').hidden = true;
+  card.innerHTML = `<div class="metas"><span class="pill lvp">✏️ ${esc(t('mk_offline'))}</span>${minPill(mission)}</div>
+    <h3>${esc(t('c_needs'))}</h3><p style="margin:0">${esc(pick(mission.needs))}</p>
+    <h3>${esc(t('c_steps'))}</h3><ul class="checks">${pickList(mission.steps).map((s, i) => `<li><label><input type="checkbox"><span>${i + 1}. ${esc(s)}</span></label></li>`).join('')}</ul>
+    <h3>${esc(t('c_show'))}</h3><p style="margin:0 0 .5rem">${esc(pick(mission.show))}</p>
+    <ul class="checks"><li><label><input type="checkbox"><span>${esc(t('c_shown'))}</span></label></li></ul>
+    <div class="mfoot"><button type="button" id="ok" disabled>${esc(t('c_done'))}</button></div>`;
+  const boxes = [...card.querySelectorAll('input[type=checkbox]')];
+  boxes.forEach((b) => (b.onchange = () => ($('#ok').disabled = !boxes.every((x) => x.checked))));
+  $('#ok').onclick = () => finish(0);
+}
+
+function finish(mistakes) {
+  const offline = mission.type === 'offline', got = offline ? 3 : starsFor(mistakes);
+  const before = levelState(level, prev).complete;
+  saveStars(level.id, mission.id, got);
+  const earned = !before && levelState(level, prev).complete; // this mission finished the path: the badge is new
+  const after = quick[qi + 1];
+  $('#dots').hidden = true;
+  card.className = 'card mcard result';
+  card.innerHTML = `<span class="stars big" role="img" aria-label="${got}/3">${[1, 2, 3].map((n) => `<span>${n <= got ? '★' : '☆'}</span>`).join('')}</span>
+    <h2>${esc(t(offline ? 'c_resSide' : 'c_res' + got))}</h2>
+    <p class="muted">${offline ? '' : esc(fmt(t('c_mistakes'), { n: mistakes }))}${preview ? ` ${esc(t('c_previewNote'))}` : ''}</p>
+    ${earned ? `<div class="up">🏅 ${esc(fmt(t('c_levelUp'), { t: pick(level.title) }))}<br><a href="/center/${level.id}#certificate">${esc(t('c_seeCert'))}</a></div>` : ''}
+    <div class="acts">${!offline && after ? `<a class="btn" id="go" href="/center/${level.id}/mission/${esc(after.id)}${pq}">${esc(t('c_nextMission'))}</a>`
+      : earned && next ? `<a class="btn" id="go" href="/center/${next.id}">${esc(next.emoji)} ${esc(fmt(t('c_nextLevel'), { t: pick(next.title) }))} →</a>` : `<a class="btn" id="go" href="${back}">${esc(t('c_toMap'))}</a>`}
+      <button type="button" class="ghost" id="again">${esc(t('c_again'))}</button>${!offline && after || (earned && next) ? `<a class="btnlink" href="${back}">${esc(t('c_toMap'))}</a>` : ''}</div>`;
+  $('#again').onclick = () => location.reload();
+  $('#go').focus();
+}
+
+if (mission.type === 'offline') playOffline(); else ({ choice: playChoice, sort: playSort, order: playOrder, match: playMatch })[mission.kind]();
+</script></body></html>

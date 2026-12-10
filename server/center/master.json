@@ -1,0 +1,721 @@
+{
+  "id": "master",
+  "order": 4,
+  "emoji": "🏆",
+  "title": { "az": "Ustad", "en": "Master" },
+  "tagline": {
+    "az": "Öz layihəni ideyadan nümayiş gününə qədər apar və onu hamıya göstər.",
+    "en": "Take a project of your own from the first idea to demo day, and show it to everyone."
+  },
+  "description": {
+    "az": "Dördüncü pillə. Hər uşaq öz kiçik oyununu ideyadan nümayiş gününə qədər aparır: bitirə biləcəyi ideyanı seçir, onu bir səhifədə planlayır, başqaları ilə sınaqdan keçirir, aydın xəta hesabatı yazır və nəticəni təqdim edərkən nəyi süni intellektin etdiyini, nəyə özünün qərar verdiyini dürüst deyir. Başlanğıc dərsinin planı və dizayn vərəqi ilə başlayın, kağız prototipi isə oyun ilk dəfə qurulmazdan əvvəlki dərsə saxlayın. «Ustad layihəsi» kursu ilə birlikdə pillə təxminən altı dərs çəkir, sonuncusu nümayiş günüdür. Missiyaları uşaqlar dərslər arasında sərbəst keçə bilər.",
+    "en": "The fourth step. Each child takes one small game of their own from idea to demo day: they choose an idea they can finish, plan it on one page, playtest it with other people, write clear bug reports, and present the result while saying honestly what the AI did and what they decided themselves. Start with the kick-off lesson plan and the design worksheet, and keep the paper prototype for the lesson before the first build. With the course 'Master Project' the level takes about six lessons, and the last one is demo day. Children can play the missions on their own between lessons."
+  },
+  "age": { "min": 10, "max": 17 },
+  "skills": {
+    "az": [
+      "Bitirə biləcəyi qədər kiçik layihə ideyası seçir və onu bir cümlə ilə deyir.",
+      "Qurmazdan əvvəl planlayır: məqsəd, əsas dövrə, qaydalar və idarəetmə bir səhifədə.",
+      "Oyununu başqaları ilə sınaqdan keçirir, rəyi dinləyir və nəyi dəyişəcəyini seçir.",
+      "Aydın xəta hesabatı yazır: nə baş verdi, nə gözləyirdi, necə təkrar etmək olar.",
+      "İşini təqdim edir, seçimlərini izah edir və süni intellektin nə etdiyini dürüst deyir."
+    ],
+    "en": [
+      "Chooses a project idea small enough to finish and says it in one sentence.",
+      "Plans before building: goal, core loop, rules and controls on one page.",
+      "Playtests with other people, listens to feedback and chooses what to change.",
+      "Writes a clear bug report: what happened, what they expected, how to repeat it.",
+      "Presents the work, explains the choices and says honestly what the AI did."
+    ]
+  },
+  "courses": ["maker-project"],
+  "materials": [
+    {
+      "id": "project-kickoff",
+      "type": "lesson-plan",
+      "emoji": "🚀",
+      "minutes": 45,
+      "title": { "az": "Başlanğıc dərsi: bitirilə bilən layihə", "en": "Kick-off lesson: a project you can finish" },
+      "summary": {
+        "az": "45 dəqiqəlik hazır dərs. Uşaqlar böyük ideyanı bitirilə bilən ölçüyə qədər kiçildir və onun ilk bir səhifəlik dizaynını yazır. Kompüter tələb etmir.",
+        "en": "A ready 45 minute lesson. Children shrink a big idea until it can be finished and write its first one page design. No computers needed."
+      },
+      "body": {
+        "az": [
+          "## Məqsəd",
+          "Dərsin sonunda hər uşağın bir cümlə ilə yazılmış kiçik oyun ideyası və bir səhifəlik dizaynı olur: **məqsəd**, **əsas dövrə**, **qaydalar** və **idarəetmə**.",
+          "",
+          "## Lazım olanlar",
+          "- Lövhə və marker",
+          "- Hər uşağa «Bir səhifəlik dizayn və xəta hesabatı» iş vərəqi",
+          "- İdeya tapa bilməyən uşaqlar üçün kəsilmiş ideya kartları",
+          "- Kağız və karandaş. Bu gün kompüter lazım deyil.",
+          "",
+          "## Dərsin gedişi",
+          "1. **İsinmə, 5 dəqiqə.** Soruşun: «Kim nə vaxtsa böyük bir işə başlayıb, amma axıra çatdırmayıb?» Əllər qalxacaq. Lövhəyə yazın: «Bitmiş kiçik oyun bitməmiş böyük oyundan yaxşıdır.»",
+          "2. **Kiçildək, 10 dəqiqə.** Sinifdən nəhəng bir ideya alın, məsələn «yüz səviyyəli açıq dünya». Onu dörd sualla birlikdə kiçildin. Bir ekrana sığırmı? Bir əsas hərəkəti varmı? Necə udursan? Necə uduzursan? Kiçik variantı «Oyunçu...» sözü ilə başlayan bir cümlə ilə yazın.",
+          "3. **Mənim ideyam, 10 dəqiqə.** Hər uşaq üç ideya yazır, birini dairəyə alır və eyni dörd sualla kiçildir. Cütlər cümlələrini bir-birinə oxuyur. Tərəfdaş oyunçunun nə etdiyini deyə bilmirsə, cümlə yenidən yazılır.",
+          "4. **Bir səhifəlik dizayn, 15 dəqiqə.** Uşaqlar iş vərəqinin ön tərəfini doldurur. Sıraların arasında gəzin və yalnız bir sual verin: «Burada köməkçi nəyi təxmin etməli olacaq?»",
+          "5. **Yekun, 5 dəqiqə.** Üç uşaq cümləsini ucadan oxuyur. Sinif cavab verir: oyunçu dönə-dönə nə edir?",
+          "",
+          "## Nəyə diqqət edək",
+          "- Vərəq yazılarkən ideya yenidən böyüyür. Vərəqin aşağısındakı «Sonra» qutusunu göstərin: artıq nə varsa, ora yazılsın.",
+          "- Bəzi «qaydalar» əslində arzudur («maraqlı olsun»). Qayda nəyin baş verdiyini deyir: «buluda toxunan bir can itirir».",
+          "- Personajların adı uydurma olur. Sinif yoldaşlarının əsl adları yazılmır, qorxulu və zorakı heç nə olmur: tutmaq, yayınmaq və yığmaq kifayətdir.",
+          "",
+          "> İş vərəqlərini saxlayın. Uşaqlar dizaynı «Ustad layihəsi» kursunun 3-cü, 6-cı və 7-ci səviyyələrində köməkçiyə yenidən verir."
+        ],
+        "en": [
+          "## Goal",
+          "By the end of the lesson every child has one small game idea written in a single sentence, and a one page design with the **goal**, the **core loop**, the **rules** and the **controls**.",
+          "",
+          "## You need",
+          "- A board and a marker",
+          "- The worksheet 'One page design and bug report', one for each child",
+          "- The idea cards, cut out, for children who cannot think of an idea",
+          "- Paper and pencils. No computers are needed today.",
+          "",
+          "## Steps",
+          "1. **Warm up, 5 minutes.** Ask: 'Who has ever started something big and never finished it?' Hands will go up. Write on the board: 'A small game that is finished beats a big game that is not.'",
+          "2. **Shrink it, 10 minutes.** Take a huge idea from the class, for example 'an open world with a hundred levels'. Shrink it together with four questions. Does it fit on one screen? Does it have one main action? How do you win? How do you lose? Write the small version as one sentence that begins 'The player...'.",
+          "3. **My idea, 10 minutes.** Each child writes three ideas, circles one and shrinks it with the same four questions. Pairs read their sentences to each other. If the partner cannot say what the player does, the sentence is written again.",
+          "4. **One page design, 15 minutes.** Children fill in the front of the worksheet. Walk around and ask one question only: 'What would the helper have to guess here?'",
+          "5. **Wrap up, 5 minutes.** Three children read their sentence aloud. The class answers: what does the player do again and again?",
+          "",
+          "## What to watch for",
+          "- Ideas grow again while the page is being written. Point to the 'Later' box at the bottom of the sheet: everything extra goes there.",
+          "- Some 'rules' are really wishes ('it should be fun'). A rule says what happens: 'touching a cloud costs one life'.",
+          "- Characters get made-up names. No real names of classmates, and nothing scary or violent: catching, dodging and collecting are enough.",
+          "",
+          "> Keep the worksheets. Children give the design to the helper again in levels 3, 6 and 7 of the course 'Master Project'."
+        ]
+      }
+    },
+    {
+      "id": "one-page-design",
+      "type": "worksheet",
+      "emoji": "📐",
+      "minutes": 20,
+      "title": { "az": "İş vərəqi: bir səhifəlik dizayn və xəta hesabatı", "en": "Worksheet: one page design and bug report" },
+      "summary": {
+        "az": "Çap olunan vərəq. Ön tərəfdə uşaq oyununu planlayır: məqsəd, əsas dövrə, qaydalar, sonluq və idarəetmə. Arxa tərəfdə sınaq oyunundan sonra üç hissəli xəta hesabatı yazır.",
+        "en": "A printable sheet. On the front the child plans the game: goal, core loop, rules, ending and controls. On the back they write a three part bug report after the playtest."
+      },
+      "body": {
+        "az": [
+          "## 1. Oyunum bir cümlədə",
+          "«Oyunçu...» sözü ilə başla.",
+          "___",
+          "___",
+          "",
+          "## 2. Məqsəd",
+          "Oyunçu nəyə çalışır?",
+          "___",
+          "",
+          "## 3. Əsas dövrə",
+          "Oyunçu dönə-dönə nə edir?",
+          "___",
+          "___",
+          "",
+          "## 4. Qaydalar (ən çoxu üç)",
+          "**1-ci qayda**",
+          "___",
+          "**2-ci qayda**",
+          "___",
+          "**3-cü qayda**",
+          "___",
+          "",
+          "## 5. Qələbə və məğlubiyyət",
+          "**Nə vaxt uduram?**",
+          "___",
+          "**Nə vaxt uduzuram?**",
+          "___",
+          "",
+          "## 6. İdarəetmə",
+          "Hansı düymə və ya toxunuş nə edir?",
+          "___",
+          "___",
+          "",
+          "## 7. Sonra",
+          "Bu oyun üçün çox böyük olan ideyalar. Onlar burada növbəsini gözləyir.",
+          "___",
+          "",
+          "## 8. Qurmağa hazıram?",
+          "- [ ] Dostum cümləmi oxudu və oyunçunun nə etdiyini deyə bildi",
+          "- [ ] Oyunum bir ekrana sığır",
+          "- [ ] Köməkçi oyunun necə bitdiyini təxmin etməli olmayacaq",
+          "- [ ] Oyunumdakı bütün adlar uydurmadır",
+          "",
+          "## Arxa tərəf: xəta hesabatı",
+          "Sınaq oyunundan sonra doldur. Hər xəta üçün ayrıca hesabat yaz.",
+          "",
+          "**Nə baş verdi?**",
+          "___",
+          "**Nə gözləyirdim?**",
+          "___",
+          "**Necə təkrar etmək olar?** (addım-addım)",
+          "___",
+          "___",
+          "- [ ] Düzəlişdən sonra addımlarımı təkrarladım və xəta yox oldu"
+        ],
+        "en": [
+          "## 1. My game in one sentence",
+          "Begin with 'The player...'",
+          "___",
+          "___",
+          "",
+          "## 2. Goal",
+          "What is the player trying to do?",
+          "___",
+          "",
+          "## 3. Core loop",
+          "What does the player do again and again?",
+          "___",
+          "___",
+          "",
+          "## 4. Rules (three at most)",
+          "**Rule 1**",
+          "___",
+          "**Rule 2**",
+          "___",
+          "**Rule 3**",
+          "___",
+          "",
+          "## 5. Win and lose",
+          "**When do I win?**",
+          "___",
+          "**When do I lose?**",
+          "___",
+          "",
+          "## 6. Controls",
+          "Which key or tap does what?",
+          "___",
+          "___",
+          "",
+          "## 7. Later",
+          "Ideas that are too big for this game. They wait here for their turn.",
+          "___",
+          "",
+          "## 8. Ready to build?",
+          "- [ ] A friend read my sentence and could say what the player does",
+          "- [ ] My game fits on one screen",
+          "- [ ] The helper will not have to guess how the game ends",
+          "- [ ] Every name in my game is made up",
+          "",
+          "## On the back: bug report",
+          "Fill this in after the playtest. Write a separate report for each bug.",
+          "",
+          "**What happened?**",
+          "___",
+          "**What did I expect?**",
+          "___",
+          "**How can it be repeated?** (step by step)",
+          "___",
+          "___",
+          "- [ ] After the fix I repeated my steps and the bug was gone"
+        ]
+      }
+    },
+    {
+      "id": "small-game-ideas",
+      "type": "idea-cards",
+      "emoji": "💡",
+      "minutes": 10,
+      "title": { "az": "İdeya kartları: bitirilə bilən on oyun", "en": "Idea cards: ten games you can finish" },
+      "summary": {
+        "az": "İdeya tapa bilməyən uşaqlar üçün on kiçik oyun. Hər biri bir ekrana sığır, bir əsas hərəkəti var və bir sualla uşağın öz oyununa çevrilir.",
+        "en": "Ten small games for children who cannot think of an idea. Each one fits on one screen, has one main action and comes with a question that makes it the child's own."
+      },
+      "body": {
+        "az": [
+          "Kartları kəsib qutuya yığın. İdeyası olmayan uşaq iki kart çəkir və birini seçir, ya da ikisini qarışdırır. Hər ideya bir ekrana sığır və bir əsas hərəkəti var, ona görə onu bir neçə dərsə bitirmək olar.",
+          "",
+          "1. **Ulduz tutan.** Oyunçu səbəti sağa-sola sürüşdürür və düşən ulduzları tutur. *Özününkü et:* nəyi tutmaq olmaz?",
+          "2. **Yuxulu pişik.** Oyunçu yatan pişiyin yanından barmaqlarının ucunda keçir, pişik gözünü açanda isə donub qalır. *Özününkü et:* oyunçu əlində nə aparır?",
+          "3. **Buluddan buluda.** Oyunçu buluddan buluda tullanır, buludlar isə yavaş-yavaş əriyir. *Özününkü et:* ən yuxarıda onu nə gözləyir?",
+          "4. **Səliqəli robot.** Oyunçu düşən əşyaları qalaqlanmamış iki qutuya ayırır. *Özününkü et:* hansı iki növ əşya olsun?",
+          "5. **Köpük yığan balıq.** Oyunçu balaca balığı idarə edir: köpükləri yığır, yosunlara toxunmur. *Özününkü et:* balığı nə sürətləndirir?",
+          "6. **Yaddaş bağı.** Güllər müəyyən sıra ilə yanır, oyunçu həmin sıranı təkrarlayır. *Özününkü et:* oyun necə çətinləşir?",
+          "7. **Tələsən pizzaçı.** Sifarişlər gəlir, oyunçu vaxt bitməmiş lazımi əlavələri seçir. *Özününkü et:* ən gülməli əlavə hansıdır?",
+          "8. **Bir açarlı labirint.** Oyunçu balaca labirintdə əvvəl açarı, sonra qapını tapır. *Özününkü et:* labirintdə nə hərəkət edir?",
+          "9. **Şar gözətçisi.** Oyunçu şara toxunaraq onu havada saxlayır, külək isə tez-tez istiqamətini dəyişir. *Özününkü et:* onuncu toxunuşda nə baş verir?",
+          "10. **Viktorina dueli.** İki oyunçu növbə ilə bir mövzuda beş suala cavab verir. *Özününkü et:* mövzu nədir və necə udmaq olar?",
+          "",
+          "> Qayda: kart yalnız başlanğıcdır. Uşaq ən azı iki şeyi dəyişir ki, oyun özününkü olsun. Bütün adlar uydurmadır."
+        ],
+        "en": [
+          "Cut the cards out and put them in a box. A child who has no idea draws two cards and picks one, or mixes the two. Every idea fits on one screen and has one main action, so it can be finished in a few lessons.",
+          "",
+          "1. **Star catcher.** The player slides a basket left and right and catches falling stars. *Make it yours:* what must never be caught?",
+          "2. **Sleepy cat.** The player tiptoes past a sleeping cat and freezes when the cat opens an eye. *Make it yours:* what is the player carrying?",
+          "3. **Cloud hopper.** The player jumps from cloud to cloud while the clouds slowly melt. *Make it yours:* what is waiting at the very top?",
+          "4. **Tidy robot.** The player sorts falling things into two boxes before they pile up. *Make it yours:* which two kinds of things?",
+          "5. **Bubble fish.** The player steers a small fish that collects bubbles and keeps away from the seaweed. *Make it yours:* what makes the fish faster?",
+          "6. **Memory garden.** Flowers light up in an order and the player repeats that order. *Make it yours:* how does it get harder?",
+          "7. **Pizza rush.** Orders come in and the player picks the right toppings before the time runs out. *Make it yours:* what is the funniest topping?",
+          "8. **Maze with one key.** In a small maze the player finds the key first and then the door. *Make it yours:* what moves around in the maze?",
+          "9. **Balloon keeper.** The player taps a balloon to keep it in the air while the wind keeps changing direction. *Make it yours:* what happens at the tenth tap?",
+          "10. **Quiz duel.** Two players take turns to answer five questions on one topic. *Make it yours:* what is the topic, and how do you win?",
+          "",
+          "> One rule: the card is only a start. The child changes at least two things, so that the game becomes their own. Every name is made up."
+        ]
+      }
+    },
+    {
+      "id": "who-made-it",
+      "type": "discussion",
+      "emoji": "💬",
+      "minutes": 15,
+      "title": { "az": "Müzakirə: bu oyunu kim düzəldib?", "en": "Discussion: who made this game?" },
+      "summary": {
+        "az": "Bitirmək, rəy dinləmək və süni intellektdən istifadə barədə dürüstlük haqqında altı sual, hər birində nəyə qulaq asmaq lazım olduğu ilə. Kompüter tələb etmir.",
+        "en": "Six questions about finishing, listening to feedback and being honest about using AI, with what to listen for in each one. No computer needed."
+      },
+      "body": {
+        "az": [
+          "Dairə şəklində oturun. Bu söhbət ilk sınaq oyunundan sonra və ya nümayiş günündən əvvəl daha yaxşı alınır. Hər sualdan sonra bir neçə uşağı dinləyin, sonra qısa yekun vurun.",
+          "",
+          "## Suallar",
+          "1. **Niyə bu qədər layihə yarımçıq qalır?** *Qulaq asın:* «çox böyüdü», «darıxdırıcı oldu». Yekun: bitirmək də bacarıqdır. Kiçik ideya seçmək tənbəllik yox, cəsarətdir.",
+          "2. **Sınaqçı deyir ki, oyunun darıxdırıcıdır. Nə edərsən?** *Qulaq asın:* inciklik, mübahisə. Yekun: «sağ ol» deyirik və soruşuruq: «Hansı anda?» Rəy sənin yox, oyunun haqqındadır.",
+          "3. **Sınaqçıların dediyi hər şeyi etmək lazımdırmı?** *Qulaq asın:* «hə, axı oynayan onlardır» və «yox, oyun mənimdir». Yekun: hamısını dinləyirsən, seçimi isə sən edirsən. Amma üç sınaqçı eyni yerdə ilişibsə, bu artıq zövq məsələsi deyil.",
+          "4. **«İşləmir» deməklə xəta hesabatı yazmağın fərqi nədir?** *Qulaq asın:* nə baş verdi, nə gözləyirdim, necə təkrar etmək olar. Yekun: yaxşı hesabatı oxuyan adam səndən heç nə soruşmadan xətanı düzəldə bilir.",
+          "5. **Kodu süni intellekt yazıb. Bəs oyun kimindir?** *Qulaq asın:* «onu süni intellekt düzəldib» və ya «hamısını mən etmişəm». Yekun: ikisi də doğru deyil. Köməkçi kodu yazıb və ideya təklif edib. İdeyanı, qaydaları, nəyin kəsiləcəyini və nəyin hazır sayılacağını isə sən seçmisən.",
+          "6. **Nümayiş günündə «hamısını özüm etmişəm» demək olarmı?** *Qulaq asın:* işin dəyərdən düşəcəyi qorxusu. Yekun: olmaz. İşin necə görüldüyü bilinəndə ona etibar edirlər. Nəyə özün qərar verdiyini deyəndə payın kiçilmir, əksinə, daha aydın görünür.",
+          "",
+          "## Yekun cümlə",
+          "Lövhəyə yazın və birlikdə oxuyun: «Köməkçi qurdu, qərarı mən verdim və bunu açıq deyirəm.»"
+        ],
+        "en": [
+          "Sit in a circle. This talk works best after the first playtest or just before demo day. After each question listen to a few children, then sum up briefly.",
+          "",
+          "## Questions",
+          "1. **Why do so many projects never get finished?** *Listen for:* 'it got too big', 'it got boring'. Sum up: finishing is a skill too. Choosing a small idea is brave, not lazy.",
+          "2. **A tester says your game is boring. What do you do?** *Listen for:* hurt feelings, arguing back. Sum up: we say 'thank you' and ask: 'At which moment?' Feedback is about the game, not about you.",
+          "3. **Do you have to do everything the testers tell you?** *Listen for:* 'yes, they are the players' and 'no, it is my game'. Sum up: you listen to everything, and you choose. But when three testers get stuck in the same place, it is no longer a matter of taste.",
+          "4. **What is the difference between saying 'it does not work' and writing a bug report?** *Listen for:* what happened, what I expected, how to repeat it. Sum up: someone who reads a good report can fix the bug without asking you anything.",
+          "5. **The AI wrote the code. So whose game is it?** *Listen for:* 'the AI made it' or 'I did it all'. Sum up: neither is true. The helper wrote the code and offered ideas. You chose the idea, the rules, what to cut and what counts as ready.",
+          "6. **Is it all right to say 'I did it all by myself' on demo day?** *Listen for:* the fear that the work will seem worth less. Sum up: no. People trust a piece of work when they know how it was made. Saying what you decided does not make your part smaller, it makes it easier to see.",
+          "",
+          "## Closing sentence",
+          "Write it on the board and read it together: 'The helper built it, I made the decisions, and I say so openly.'"
+        ]
+      }
+    },
+    {
+      "id": "paper-prototype",
+      "type": "unplugged",
+      "emoji": "✂️",
+      "minutes": 25,
+      "title": { "az": "Kompütersiz məşğələ: kağız prototip", "en": "Unplugged activity: paper prototype" },
+      "summary": {
+        "az": "Uşaqlar oyunlarını kağızdan qurur, müəllif isə kompüter rolunu oynayır. Dizayndakı boşluqlar köməkçidən bircə sətir kod istənməmiş üzə çıxır.",
+        "en": "Children build their game out of paper and the author plays the computer. Gaps in the design show up before the helper is asked for a single line of code."
+      },
+      "body": {
+        "az": [
+          "## Hazırlıq",
+          "Hər cütə bir vərəq, qayçı, karandaş və bir neçə xırda əşya (düymə, qapaq, pozan) lazımdır. Hər uşağın əlində öz dizayn vərəqi olur.",
+          "",
+          "## Məşğələ",
+          "1. **Qur, 8 dəqiqə.** Uşaq oyun ekranını vərəqdə çəkir və hərəkət edən hissələri kəsir: oyunçu, tutulan və ya yayınılan əşyalar, xal göstəricisi.",
+          "2. **Kompüter ol, 6 dəqiqə.** Müəllif kompüter olur: kağız hissələri dizayndakı qaydalarla hərəkət etdirir və **heç nə demir**. Tərəfdaş oyunçudur: barmaqla göstərir və ya «sola», «tullan», «toxun» deyir.",
+          "3. **Hər sualda dayan.** Kompüter nə edəcəyini bilməyəndə («kənara çatanda nə olur?») müəllif dizayn vərəqində işarə qoyur. Bu, köməkçinin təxmin etməli olacağı boşluqdur.",
+          "4. **Dəyişin, 6 dəqiqə.** İndi o biri uşağın oyunu oynanır.",
+          "5. **Vərəqi düzəlt, 5 dəqiqə.** Hər müəllif işarələdiyi boşluqları doldurur.",
+          "",
+          "## Söhbət",
+          "- Hansı sual ən çox təəccübləndirdi?",
+          "- Oyunda kağızda oynamaq üçün həddən artıq böyük nəsə var idimi?",
+          "- İndi köməkçiyə nəyi deyəcəksiniz ki, əvvəl yadınızdan çıxardı?",
+          "",
+          "## Davamı",
+          "Nümayiş gününün məşqi: hər uşaq kağız oyununu bir dəqiqəyə göstərir və bu cümlə ilə bitirir: «İndi köməkçidən istəyəcəyəm ki...»",
+          "",
+          "> Kompüter heç vaxt izah etmir. Oyunçu çaşıbsa, bu səhv deyil, kəşfdir."
+        ],
+        "en": [
+          "## Set up",
+          "Each pair needs a sheet of paper, scissors, pencils and a few small things (buttons, bottle caps, erasers). Every child has their own design worksheet at hand.",
+          "",
+          "## The activity",
+          "1. **Build, 8 minutes.** The child draws the game screen on the sheet and cuts out the parts that move: the player, the things to catch or dodge, the score.",
+          "2. **Be the computer, 6 minutes.** The author is the computer: they move the paper parts by the rules in the design and **say nothing**. The partner is the player: they point, or say 'left', 'jump', 'tap'.",
+          "3. **Stop at every question.** Whenever the computer does not know what to do ('what happens at the edge?'), the author puts a mark on the design worksheet. That is a gap the helper would have had to guess.",
+          "4. **Swap, 6 minutes.** Now the other child's game is played.",
+          "5. **Fix the page, 5 minutes.** Each author fills in the gaps they marked.",
+          "",
+          "## Talk about it",
+          "- Which question was the biggest surprise?",
+          "- Was anything in the game too big to play on paper?",
+          "- What will you tell the helper now that you would have forgotten before?",
+          "",
+          "## Going further",
+          "A demo day rehearsal: each child shows the paper game in one minute and ends with this sentence: 'Next I will ask the helper to...'",
+          "",
+          "> The computer never explains. If the player is confused, that is not a mistake, it is a discovery."
+        ]
+      }
+    },
+    {
+      "id": "demo-day-invitation",
+      "type": "parent-note",
+      "emoji": "💌",
+      "minutes": 5,
+      "title": { "az": "Valideyn məktubu: Ustad səviyyəsi və nümayiş günü", "en": "Note for parents: the Master level and demo day" },
+      "summary": {
+        "az": "Valideynlərə göndərmək üçün qısa məktub: uşaq nə öyrənir, nümayiş gününə dəvət, evdə necə kömək etmək olar və təhlükəsizlik qaydası.",
+        "en": "A short note to send to parents: what the child learns, an invitation to demo day, how to help at home and the safety rule."
+      },
+      "body": {
+        "az": [
+          "Hörmətli valideyn,",
+          "",
+          "Övladınız proqramımızın dördüncü pilləsinə, **Ustad** səviyyəsinə çatıb. Bu səviyyədə hər uşaq öz kiçik oyununu ilk ideyadan nümayiş gününə qədər aparır.",
+          "",
+          "## Bu səviyyədə nə öyrənir",
+          "- Bitirə biləcəyi qədər kiçik ideya seçməyi və qurmazdan əvvəl onu bir səhifədə planlamağı.",
+          "- Oyununu başqalarına oynatmağı, rəyi mübahisəsiz dinləməyi və nəyi dəyişəcəyini seçməyi.",
+          "- Problemi aydın bildirməyi: nə baş verdi, nə gözlənilirdi və necə təkrar etmək olar.",
+          "- Nəyi süni intellekt köməkçisinin etdiyini, nəyə özünün qərar verdiyini dürüst deməyi.",
+          "",
+          "## Sizi nümayiş gününə dəvət edirik",
+          "Nümayiş günündə hər uşaq oyununu iki dəqiqəyə təqdim edir və suallara cavab verir. Sizi aramızda görməyə şad olarıq.",
+          "",
+          "**Tarix və saat:**",
+          "___",
+          "**Yer:**",
+          "___",
+          "",
+          "## Evdə necə kömək edə bilərsiniz",
+          "1. **Sınaqçı olun.** Övladınız oyununu kağızda göstərsin və sizinlə oynasın. Sizi nəyin çaşdırdığını deyin, necə düzəltməyi isə ona buraxın.",
+          "2. **Çıxışına qulaq asın.** İki dəqiqəlik çıxışını bir dəfə məşq etsin, siz isə vaxtı ölçün.",
+          "3. **Nümayiş günündə soruşun:** «Ən çətin qərarın hansı idi?» və «Köməkçi nə etdi, sən nəyə qərar verdin?»",
+          "",
+          "## Təhlükəsizlik qaydamız",
+          "Həmişəki kimi, uşaqlar yalnız ləqəb və uydurma adlardan istifadə edir, süni intellektə şəxsi məlumat yazmır. Oyunlar cizgi filmi səviyyəsində qalır: qorxulu və zorakı heç nə olmur.",
+          "",
+          "Suallarınız olsa, müəllimə yazın."
+        ],
+        "en": [
+          "Dear parent,",
+          "",
+          "Your child has reached **Master**, the fourth level of our programme. At this level every child takes a small game of their own from the first idea to demo day.",
+          "",
+          "## What they learn at this level",
+          "- To choose an idea small enough to finish, and to plan it on one page before building.",
+          "- To let other people play the game, to listen to feedback without arguing and to choose what to change.",
+          "- To report a problem clearly: what happened, what was expected and how to repeat it.",
+          "- To say honestly what the AI helper did and what they decided themselves.",
+          "",
+          "## You are invited to demo day",
+          "On demo day each child presents their game in two minutes and answers questions. We would be very glad to see you there.",
+          "",
+          "**Date and time:**",
+          "___",
+          "**Place:**",
+          "___",
+          "",
+          "## How you can help at home",
+          "1. **Be a tester.** Let your child show you the game on paper and play it with you. Say what confused you, and leave the fixing to them.",
+          "2. **Listen to the talk.** Let your child practise the two minute talk once while you keep the time.",
+          "3. **Ask on demo day:** 'What was your hardest decision?' and 'What did the helper do, and what did you decide?'",
+          "",
+          "## Our safety rule",
+          "As always, children use only nicknames and made-up names and never write personal information to an AI. Games stay at cartoon level, with nothing scary or violent.",
+          "",
+          "If you have any questions, write to the teacher."
+        ]
+      }
+    }
+  ],
+  "missions": [
+    {
+      "id": "finish-or-too-big",
+      "type": "quick",
+      "kind": "sort",
+      "emoji": "🌱",
+      "title": { "az": "Bitər, yoxsa bitməz?", "en": "Can it be finished?" },
+      "intro": {
+        "az": "On oyun ideyası səni gözləyir. Hansını bir neçə dərsə bitirmək olar, hansı hələlik çox böyükdür? Hər birini öz qutusuna at.",
+        "en": "Ten game ideas are waiting for you. Which ones can be finished in a few lessons, and which are too big for now? Drop each one into its box."
+      },
+      "buckets": [
+        { "az": "Bitirmək olar", "en": "Can be finished" },
+        { "az": "Hələlik çox böyükdür", "en": "Too big for now" }
+      ],
+      "items": [
+        { "text": { "az": "Bir ekranda səbətlə düşən ulduzları tutmaq", "en": "Catching falling stars with a basket on one screen" }, "bucket": 0 },
+        { "text": { "az": "Yüz səviyyəli açıq dünya", "en": "An open world with a hundred levels" }, "bucket": 1, "why": { "az": "Yüz səviyyəni nə qurmağa, nə də sınamağa vaxt çatar. Bir səviyyədən başla.", "en": "There is no time to build a hundred levels, let alone test them. Start with one." } },
+        { "text": { "az": "Dörd lampanın yanma sırasını təkrarlamaq", "en": "Repeating the order in which four lamps light up" }, "bucket": 0 },
+        { "text": { "az": "Eyni vaxtda min nəfərin oynadığı onlayn oyun", "en": "An online game for a thousand players at once" }, "bucket": 1, "why": { "az": "Bizim oyun bir cihazda oynanan tək kiçik fayldır.", "en": "Our games are one small file played on one device." } },
+        { "text": { "az": "Vaxt bitməmiş düşən corabları iki səbətə ayırmaq", "en": "Sorting falling socks into two baskets before the time runs out" }, "bucket": 0, "why": { "az": "Bir ekran, bir əsas hərəkət, aydın sonluq: bitirmək üçün ən uyğun ölçüdür.", "en": "One screen, one main action, a clear ending: just the right size to finish." } },
+        { "text": { "az": "İyirmi fəsli və əlli personajı olan hekayə oyunu", "en": "A story game with twenty chapters and fifty characters" }, "bucket": 1 },
+        { "text": { "az": "Toxunaraq bir şarı havada saxlamaq", "en": "Keeping one balloon in the air by tapping it" }, "bucket": 0 },
+        { "text": { "az": "Mağazası, bankı, havası və fəsilləri olan şəhər qurma oyunu", "en": "A city building game with shops, a bank, weather and seasons" }, "bucket": 1, "why": { "az": "Hər əlavə hissə ayrıca işdir. Birini seç, qalanını «Sonra» siyahısına yaz.", "en": "Every extra part is a job of its own. Pick one and put the rest on your 'Later' list." } },
+        { "text": { "az": "Balaca labirintdə əvvəl açarı, sonra qapını tapmaq", "en": "Finding the key and then the door in one small maze" }, "bucket": 0 },
+        { "text": { "az": "Otuz maşını və on yolu olan yarış oyunu", "en": "A racing game with thirty cars and ten tracks" }, "bucket": 1 }
+      ]
+    },
+    {
+      "id": "idea-to-demo",
+      "type": "quick",
+      "kind": "order",
+      "emoji": "🗺️",
+      "title": { "az": "İdeyadan nümayişə", "en": "From idea to demo" },
+      "intro": {
+        "az": "Layihənin yeddi addımı qarışıb. Onları ilk ideyadan nümayiş gününə qədər düzgün sıraya düz.",
+        "en": "The seven steps of a project got mixed up. Put them in the right order, from the first idea to demo day."
+      },
+      "steps": [
+        { "az": "Bitirə biləcəyim kiçik ideya seçirəm.", "en": "I choose a small idea that I can finish." },
+        { "az": "Bir səhifəlik dizayn yazıram: məqsəd, əsas dövrə, qaydalar, idarəetmə.", "en": "I write the one page design: goal, core loop, rules, controls." },
+        { "az": "Köməkçidən oynana bilən ən sadə versiyanı qurmasını istəyirəm.", "en": "I ask the helper to build the simplest version that can be played." },
+        { "az": "Başqalarının necə oynadığına baxıram və gördüklərimi yazıram.", "en": "I watch other people play and write down what I see." },
+        { "az": "Tapılan xətaları aydın bildirirəm və hər düzəlişi yoxlayıram.", "en": "I report the bugs that were found clearly and check every fix." },
+        { "az": "Hər şey işləyəndə oyunu cilalayıram: başlanğıc ekranı, aydın işarələr.", "en": "When everything works, I polish the game: a start screen and clear signals." },
+        { "az": "Nümayiş günündə oyunu təqdim edirəm və kimin nə etdiyini deyirəm.", "en": "On demo day I present the game and say who did what." }
+      ],
+      "why": {
+        "az": "Əvvəl plan, sonra qurmaq, sonra adamlarla sınaq. Cila axıra qalır, çünki hələ xətası olan şeyi bəzəməyin mənası yoxdur.",
+        "en": "Plan first, then build, then test with people. Polish comes last, because there is no point in decorating something that is still broken."
+      }
+    },
+    {
+      "id": "design-parts",
+      "type": "quick",
+      "kind": "match",
+      "emoji": "📐",
+      "title": { "az": "Dizaynın altı hissəsi", "en": "Six parts of a design" },
+      "intro": {
+        "az": "Bu, «Ulduz ovçusu Zippo» oyununun dizayn vərəqidir, amma hissələri qarışıb. Hər hissəni öz sətri ilə cütləşdir.",
+        "en": "This is the design page of the game 'Zippo the Star Catcher', but its parts got mixed up. Match each part with its line."
+      },
+      "pairs": [
+        { "left": { "az": "Məqsəd", "en": "Goal" }, "right": { "az": "Vaxt bitməmiş on ulduz yığmaq", "en": "Collect ten stars before the time runs out" } },
+        { "left": { "az": "Əsas dövrə", "en": "Core loop" }, "right": { "az": "Uç, ulduzu tut, buluddan yayın, sonra yenə və yenə", "en": "Fly, catch a star, dodge a cloud, again and again" } },
+        { "left": { "az": "Qayda", "en": "Rule" }, "right": { "az": "Buluda toxunan bir can itirir", "en": "Touching a cloud costs one life" } },
+        { "left": { "az": "İdarəetmə", "en": "Controls" }, "right": { "az": "Ox düymələri raketi döndərir, boşluq düyməsi sürətləndirir", "en": "The arrow keys steer the rocket, the space bar speeds it up" } },
+        { "left": { "az": "Məğlubiyyət", "en": "Losing" }, "right": { "az": "Üç can da bitəndə oyun başa çatır", "en": "When all three lives are gone, the game is over" } },
+        { "left": { "az": "Görünüş", "en": "Look" }, "right": { "az": "Gecə səması və Zippo adlı balaca raket", "en": "A night sky and a small rocket called Zippo" } }
+      ]
+    },
+    {
+      "id": "watch-them-play",
+      "type": "quick",
+      "kind": "choice",
+      "emoji": "👀",
+      "title": { "az": "Sınaqçı oynayır", "en": "A tester is playing" },
+      "intro": {
+        "az": "Oyunun ilk oyunçularını gözləyir. Sınaq oyunundan beş an: hər birində yaxşı ustanın nə etdiyini seç.",
+        "en": "Your game is ready for its first players. Here are five moments from a playtest: in each one, pick what a good maker does."
+      },
+      "questions": [
+        {
+          "q": { "az": "Sınaqçın başlama düyməsini tapa bilmir. Nə edirsən?", "en": "Your tester cannot find the start button. What do you do?" },
+          "options": [
+            { "az": "Vaxt itməsin deyə dərhal düyməni barmağınla göstərirsən.", "en": "Point at the button straight away, so that no more time is wasted on the test." },
+            { "az": "Susursan, baxırsan və bunu qeyd edirsən.", "en": "Stay quiet, watch and write it down." },
+            { "az": "Siçanı alıb oyunu onun yerinə başladırsan.", "en": "Take the mouse and start the game for them." }
+          ],
+          "answer": 1,
+          "why": { "az": "Bir sınaqçı düyməni tapmırsa, tamaşaçılar da tapmayacaq. İndi nəyi düzəltməli olduğunu bilirsən.", "en": "If one tester cannot find the button, the audience will not find it either. Now you know what to fix." }
+        },
+        {
+          "q": { "az": "Sınaqçıya verilən hansı sual sənə daha çox şey öyrədir?", "en": "Which question to a tester teaches you the most?" },
+          "options": [
+            { "az": "Xoşuna gəldi?", "en": "Did you like it?" },
+            { "az": "Çox yaxşı oyundur, elə deyilmi?", "en": "It is a really good game, is it not?" },
+            { "az": "Hansı anda çaşdın?", "en": "At which moment were you confused?" }
+          ],
+          "answer": 2,
+          "why": { "az": "«Hə» və ya «yox» ilə cavablanan sual az şey deyir. Açıq sual düzəldiləcək yeri dəqiq göstərir.", "en": "A question that is answered with yes or no tells you little. An open question shows the exact place to fix." }
+        },
+        {
+          "q": { "az": "Sınaqçı deyir: «İyirmi səviyyə də əlavə et!» Nümayiş gününə iki gün qalıb. Ən ağıllı cavab hansıdır?", "en": "A tester says: 'Add twenty more levels!' Demo day is in two days. What is the wisest answer?" },
+          "options": [
+            { "az": "Sağ ol! Bunu «Sonra» siyahıma yazıram, əvvəlcə bu versiyanı bitirirəm.", "en": "Thank you! I will put it on my 'Later' list and finish this version first." },
+            { "az": "Yaxşı, bu axşam iyirmisinə də başlayıram, üstəlik mağaza və ikinci qəhrəman da əlavə edirəm.", "en": "All right, I will start on all twenty tonight, and add a shop and a second hero too." },
+            { "az": "Yox. Bu, pis ideyadır.", "en": "No. That is a bad idea." }
+          ],
+          "answer": 0,
+          "why": { "az": "İdeya pis deyil, sadəcə indi üçün çox böyükdür. «Sonra» deməklə həm sınaqçını incitmirsən, həm də layihəni bitirirsən.", "en": "The idea is not bad, it is just too big for now. Saying 'later' is kind to the tester and lets you finish the project." }
+        },
+        {
+          "q": { "az": "Üç sınaqçı eyni yerdə ilişdi. Bu nə deməkdir?", "en": "Three testers got stuck in the same place. What does that tell you?" },
+          "options": [
+            { "az": "Üçü də sadəcə oyun oynamağı yaxşı bacarmır.", "en": "All three of them are simply not very good at playing games." },
+            { "az": "Bu, təsadüfdür, heç nəyi dəyişmək lazım deyil.", "en": "It is only chance, so nothing needs to change." },
+            { "az": "Oyunun həmin yeri dəyişməlidir.", "en": "That place in the game needs to change." }
+          ],
+          "answer": 2,
+          "why": { "az": "Bir sınaqçı təsadüf ola bilər. Üçü eyni yerdə ilişirsə, problem oyunçularda yox, oyundadır.", "en": "One tester can be chance. When three get stuck in the same place, the problem is in the game, not in the players." }
+        },
+        {
+          "q": { "az": "Sınaqçı deyir: «Bu oyun darıxdırıcıdır.» Ən yaxşı cavab hansıdır?", "en": "A tester says: 'This game is boring.' What is the best reply?" },
+          "options": [
+            { "az": "Sağ ol. Hansı anda darıxdırıcı oldu?", "en": "Thank you. At which moment did it get boring?" },
+            { "az": "Darıxdırıcı deyil, sadəcə sən onu düzgün oynamağı bilmirsən.", "en": "It is not boring, you just do not understand how to play it properly." },
+            { "az": "Yaxşı, onda oyunu tamam silirəm.", "en": "Fine, then I will delete the whole game." }
+          ],
+          "answer": 0,
+          "why": { "az": "Rəy sənin yox, oyunun haqqındadır. Sakit bir sual «darıxdırıcı» sözünü düzəldə biləcəyin bir şeyə çevirir.", "en": "Feedback is about the game, not about you. A calm question turns 'boring' into something you can fix." }
+        }
+      ]
+    },
+    {
+      "id": "bug-report-pieces",
+      "type": "quick",
+      "kind": "sort",
+      "emoji": "🐞",
+      "title": { "az": "Dağılmış hesabatlar", "en": "Scrambled bug reports" },
+      "intro": {
+        "az": "Üç xəta hesabatı doqquz parçaya dağılıb. Hər parçanı öz qutusuna at: nə baş verdi, nə gözləyirdim, yoxsa necə təkrar etmək olar.",
+        "en": "Three bug reports fell apart into nine pieces. Drop each piece into its box: what happened, what I expected, or how to repeat it."
+      },
+      "buckets": [
+        { "az": "Nə baş verdi", "en": "What happened" },
+        { "az": "Nə gözləyirdim", "en": "What I expected" },
+        { "az": "Necə təkrar etmək olar", "en": "How to repeat it" }
+      ],
+      "items": [
+        { "text": { "az": "Dovşan ekranın yuxarısından uçub getdi.", "en": "The rabbit flew off the top of the screen." }, "bucket": 0 },
+        { "text": { "az": "Dovşan bir dəfə, adi qaydada tullanmalı idi.", "en": "The rabbit should have made one normal jump." }, "bucket": 1, "why": { "az": "«Etməli idi» sözləri gözlədiyini göstərir, gördüyünü yox.", "en": "'Should have' shows what you expected, not what you saw." } },
+        { "text": { "az": "Boşluq düyməsini iki dəfə cəld bas.", "en": "Press the space bar twice, quickly." }, "bucket": 2, "why": { "az": "Bu, addımdır: onu edən hər kəs xətanı öz gözü ilə görəcək.", "en": "This is a step: anyone who follows it will see the bug with their own eyes." } },
+        { "text": { "az": "Ulduz səbətə düşdü, amma xal sıfırda qaldı.", "en": "The star landed in the basket, but the score stayed at zero." }, "bucket": 0 },
+        { "text": { "az": "Hər ulduza görə xal bir vahid artmalı idi.", "en": "The score should have gone up by one for each star." }, "bucket": 1 },
+        { "text": { "az": "Oyunu başlat və ilk ulduzu tut.", "en": "Start the game and catch the first star." }, "bucket": 2 },
+        { "text": { "az": "Səbət divarın içindən keçdi.", "en": "The basket went through the wall." }, "bucket": 0, "why": { "az": "Bu, ekranda gördüyündür: heç bir izah, heç bir arzu yoxdur.", "en": "This is what you saw on the screen: no explanation and no wish." } },
+        { "text": { "az": "Səbət ekranın kənarında dayanmalı idi.", "en": "The basket should have stopped at the edge of the screen." }, "bucket": 1 },
+        { "text": { "az": "Sol ox düyməsini üç saniyə basılı saxla.", "en": "Hold the left arrow key down for three seconds." }, "bucket": 2 }
+      ]
+    },
+    {
+      "id": "honest-answers",
+      "type": "quick",
+      "kind": "choice",
+      "emoji": "🎤",
+      "title": { "az": "Dürüst cavab", "en": "The honest answer" },
+      "intro": {
+        "az": "Nümayiş günüdür və oyunun böyük ekrandadır. Kodu köməkçi sənin dizaynına görə yazıb. Hər sualda dürüst və aydın cavabı seç.",
+        "en": "It is demo day and your game is on the big screen. The helper wrote the code from your design. In each question, pick the answer that is honest and clear."
+      },
+      "questions": [
+        {
+          "q": { "az": "Kimsə soruşur: «Bunu süni intellekt düzəldib?» Nə deyirsən?", "en": "Someone asks: 'Did the AI make this?' What do you say?" },
+          "options": [
+            { "az": "Yox, ilk sətirdən son sətrə qədər hər şeyi tamamilə özüm etmişəm.", "en": "No, I made every single part of it completely by myself, from the first line to the last." },
+            { "az": "Kodu köməkçi yazıb. İdeyanı və qaydaları mən seçmişəm, nəyin düzələcəyinə də mən qərar vermişəm.", "en": "The helper wrote the code. I chose the idea and the rules, and decided what to fix." },
+            { "az": "Hə, hamısını süni intellekt edib.", "en": "Yes, the AI did it all." }
+          ],
+          "answer": 1,
+          "why": { "az": "O biri cavabların heç biri doğru deyil. Dürüst cavab köməkçinin nə etdiyini və sənin nəyə qərar verdiyini deyir.", "en": "Neither of the other answers is true. The honest one says what the helper did and what you decided." }
+        },
+        {
+          "q": { "az": "İki dəqiqəlik çıxışa necə başlamaq daha yaxşıdır?", "en": "What is the best way to start a two minute demo?" },
+          "options": [
+            { "az": "Oyunun necə oynandığını göstərməklə.", "en": "By showing the game being played." },
+            { "az": "Kodu sətir-sətir ucadan oxumaqla.", "en": "By reading the code aloud, line by line." },
+            { "az": "Oyunda hələ çatışmayan hər şeyi sadalamaqla.", "en": "By listing everything that is still missing from the game." }
+          ],
+          "answer": 0,
+          "why": { "az": "Oyunu görəndə başa düşürlər. Əvvəl göstər, sonra izah et.", "en": "People understand a game by seeing it. Show first, explain afterwards." }
+        },
+        {
+          "q": { "az": "Kimsə soruşur ki, oyununda niyə cəmi bir səviyyə var. Nə deyirsən?", "en": "Someone asks why your game has only one level. What do you say?" },
+          "options": [
+            { "az": "Bilmirəm, köməkçi belə düzəldib.", "en": "I do not know, the helper just made it that way." },
+            { "az": "Birdən çox səviyyəni heç kim qura bilməz.", "en": "Nobody is able to make more than one level." },
+            { "az": "Kiçik oyun seçdim ki, onu bitirib cilalaya bilim.", "en": "I chose a small game so that I could finish it and polish it." }
+          ],
+          "answer": 2,
+          "why": { "az": "Oyunu kiçik saxlamaq sənin qərarın idi, özü də yaxşı qərar. Seçimlərini izah etmək təqdimatın bir hissəsidir.", "en": "Keeping the game small was your decision, and a good one. Explaining your choices is part of presenting." }
+        },
+        {
+          "q": { "az": "Əriyən buludları köməkçi təklif edib, sən isə onları saxlamağa qərar vermisən. Bunu dürüst necə deyərsən?", "en": "The helper suggested clouds that melt, and you decided to keep them. How do you say that honestly?" },
+          "options": [
+            { "az": "Əriyən buludları köməkçi təklif etdi, mən isə saxladım, çünki oyunu çətinləşdirir.", "en": "The helper suggested the melting clouds, and I kept them because they make the game harder." },
+            { "az": "Əriyən buludlar mənim öz ideyamdır.", "en": "The melting clouds were my own idea." },
+            { "az": "Nəyin haradan gəldiyi yadımda deyil, hər şey birtəhər öz-özünə alınıb.", "en": "I do not remember where anything came from, it all just happened by itself somehow." }
+          ],
+          "answer": 0,
+          "why": { "az": "İdeya köməkçidən gələ bilər, qərar isə yenə sənin olur. İkisini də de.", "en": "An idea can come from the helper and the decision can still be yours. Say both." }
+        },
+        {
+          "q": { "az": "Çıxışın ortasında hamının gözü qarşısında xəta çıxır. Nə edirsən?", "en": "In the middle of your demo a bug appears in front of everyone. What do you do?" },
+          "options": [
+            { "az": "Elə davranırsan ki, guya belə nəzərdə tutulub, və ümid edirsən ki, heç kim görməyib.", "en": "Pretend that it was planned and hope that nobody in the room has noticed anything." },
+            { "az": "Oyunu bağlayıb çıxışı dayandırırsan.", "en": "Close the game and stop the demo." },
+            { "az": "Deyirsən: «Bu, xətadır və onu necə bildirəcəyimi bilirəm», sonra davam edirsən.", "en": "Say: 'That is a bug, and I know how to report it', and carry on." }
+          ],
+          "answer": 2,
+          "why": { "az": "Xəta hər layihədə olur. Onu sakitcə öz adı ilə deyəndə oyununu tanıdığın görünür və tamaşaçı sənə daha çox inanır.", "en": "Every project has bugs. Naming one calmly shows that you know your game, and the audience trusts you more." }
+        }
+      ]
+    },
+    {
+      "id": "paper-game",
+      "type": "offline",
+      "emoji": "✂️",
+      "minutes": 20,
+      "title": { "az": "Kağız oyun", "en": "Paper game" },
+      "intro": {
+        "az": "Oyununu kağızdan qur və dostun və ya ailə üzvün onu oynasın. Kompüter sən olacaqsan! Beləcə dizaynında nəyin çatışmadığını tapacaqsan.",
+        "en": "Build your game out of paper and let a friend or someone in your family play it. You will be the computer! That is how you find what is missing from your design."
+      },
+      "needs": { "az": "Vərəq, karandaş, qayçı, dizayn vərəqin və bir oyunçu", "en": "A sheet of paper, a pencil, scissors, your design page and one player" },
+      "steps": {
+        "az": [
+          "Oyun ekranını vərəqdə çək və hərəkət edən hissələri kəs.",
+          "Oyunçuna yalnız məqsədi və idarəetməni de, başqa heç nə.",
+          "Kompüter sənsən: oyunçu oynadıqca hissələri öz qaydalarınla hərəkət etdir.",
+          "Nə baş verməli olduğunu bilməyəndə hər dəfə sualı kağıza yaz.",
+          "Suallarına cavab tap və cavabları dizayn vərəqinə əlavə et."
+        ],
+        "en": [
+          "Draw your game screen on the paper and cut out the parts that move.",
+          "Tell your player the goal and the controls, and nothing else.",
+          "You are the computer: move the parts by your own rules while the player plays.",
+          "Every time you do not know what should happen, write the question down.",
+          "Find an answer to each question and add the answers to your design page."
+        ]
+      },
+      "show": {
+        "az": "Müəlliminə və ya bir böyüyə kağız oyununu və tapdığın sualların siyahısını göstər, hansı cavabın dizaynını dəyişdiyini de.",
+        "en": "Show your teacher or a grown-up the paper game and the list of questions you found, and say which answer changed your design."
+      }
+    },
+    {
+      "id": "two-minute-talk",
+      "type": "offline",
+      "emoji": "⏱️",
+      "minutes": 15,
+      "title": { "az": "İki dəqiqəlik çıxış", "en": "Two minute talk" },
+      "intro": {
+        "az": "Nümayiş günündən əvvəl çıxışını evdə və ya dostunla məşq et. İkinci cəhd həmişə birincidən yaxşı alınır.",
+        "en": "Before demo day, rehearse your talk at home or with a friend. The second try is always better than the first."
+      },
+      "needs": { "az": "Oyunun və ya onun kağızdakı dizaynı, saat və bir dinləyici", "en": "Your game or its design on paper, a clock and one listener" },
+      "steps": {
+        "az": [
+          "Dörd qısa sətir yaz: oyun nədir, necə oynanır, bir seçimin və səbəbi, köməkçi nə etdi və sən nəyə qərar verdin.",
+          "Çıxışını dinləyicinə danış və vaxtı ölç. İki dəqiqə tamam olanda dayan.",
+          "Soruş: «Nə aydın olmadı?» Dinlə və mübahisə etmə.",
+          "Bir şeyi dəyiş və çıxışını bir də danış.",
+          "Dinləyicin sənə bir çətin sual versin, sən isə dürüst cavab ver."
+        ],
+        "en": [
+          "Write four short lines: what the game is, how to play it, one choice you made and why, what the helper did and what you decided.",
+          "Give your talk to your listener and time it. Stop when two minutes are up.",
+          "Ask: 'What was not clear?' Listen and do not argue.",
+          "Change one thing and give the talk once more.",
+          "Let your listener ask you one hard question, and answer it honestly."
+        ]
+      },
+      "show": {
+        "az": "Müəlliminə və ya bir böyüyə ilk cəhddən sonra nəyi dəyişdiyini danış və dürüst cümləni de: köməkçi nə etdi, sən nəyə qərar verdin.",
+        "en": "Tell your teacher or a grown-up what you changed after the first try, and say your honest sentence: what the helper did and what you decided."
+      }
+    }
+  ]
+}

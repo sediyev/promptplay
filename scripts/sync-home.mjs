@@ -23,8 +23,8 @@ export function sync(html) {
       const set = (name, attr) => {
         const m = tag.match(new RegExp(`\\sdata-${name}="([\\w]+)"`));
         if (!m) return;
-        const val = ` ${attr}="${escAttr(get(m[1]))}"`;
-        tag = new RegExp(`\\s${attr}="[^"]*"`).test(tag) ? tag.replace(new RegExp(`\\s${attr}="[^"]*"`), val) : tag.replace(/(\s*\/?>)$/, `${val}$1`);
+        const val = ` ${attr}="${escAttr(get(m[1]))}"`, old = new RegExp(`\\s${attr}="[^"]*"`);
+        tag = old.test(tag) ? tag.replace(old, val) : tag.replace(/(\s*\/?>)$/, `${val}$1`);
       };
       set('aria', 'aria-label'); set('meta', 'content');
       return tag;

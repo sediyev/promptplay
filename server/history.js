@@ -26,13 +26,13 @@ export function buildHistory(rows) {
     let content = m.content;
     if (m.role === 'assistant') {
       if (i === newest) { // keep the last complete block of this reply only
-        const blocks = content.match(DONE), last = content.lastIndexOf(blocks[blocks.length - 1]);
+        const block = content.match(DONE).at(-1), last = content.lastIndexOf(block);
         content = content.slice(0, last).replace(DONE, OLDER) + content.slice(last);
-        const tail = last + blocks[blocks.length - 1].length;
+        const tail = last + block.length;
         content = content.slice(0, tail) + content.slice(tail).replace(OPEN, '').trimEnd();
       } else content = content.replace(DONE, OLDER).replace(OPEN, '').trim() || OLDER;
     }
-    const prev = messages[messages.length - 1];
+    const prev = messages.at(-1);
     if (prev?.role === m.role) prev.content += '\n\n' + content; else messages.push({ role: m.role, content });
   });
   while (messages[0]?.role === 'assistant') messages.shift();

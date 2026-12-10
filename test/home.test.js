@@ -142,7 +142,8 @@ test('every redirect that used to go to "/" now goes to the join and login page'
   for (const f of ['teacher.html', 'admin.html', 'course.html']) {
     const text = read(f);
     assert.ok(!/location = '\/'/.test(text), f + ' still redirects to /');
-    assert.ok(text.includes("location = '/join#teacher'"), f + ' should send people to /join#teacher');
+    // teacher pages ask for the access code in a popup; the admin page still needs the email login
+    assert.ok(text.includes(f === 'admin.html' ? "location = '/join#teacher'" : 'await teacherGate()'), f + ' should ask who is there');
   }
   assert.match(read('teacher.html'), /await api\('\/api\/logout', 'POST'\); location = '\/join#teacher'/);
   const student = read('student.html');

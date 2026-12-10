@@ -9,16 +9,26 @@ export const LANGS = ['az', 'en'];
 export const OUTPUTS = ['game', 'creation', 'chat'];
 export const THEMES = ['starter', 'stories', 'science', 'ai-literacy', 'games', 'trial'];
 export const PROGRAMMES = ['trial', 'term-1', 'term-2', 'term-3', 'holiday'];
-export const AGE_GROUPS = { '8-11': [8, 11], '12-17': [12, 17] };
-export const LENGTHS = ['one', 'short', 'long']; // one session, 2 to 4 sessions, 5 or more
+const AGE_GROUPS = { '8-11': [8, 11], '12-17': [12, 17] };
 
 // Same limits as the course editor (server/index.js cleanLevels), so a flattened library course is never truncated.
 const LIMIT = { title: 100, promise: 200, description: 1000, goal: 200, intro: 1000, task: 2000, ai_guide: 2000, criteria: 1000 };
-const SLUG = /^[a-z0-9][a-z0-9-]{2,39}$/;
+export const SLUG = /^[a-z0-9][a-z0-9-]{2,39}$/;
 
-const text = (v) => (typeof v === 'string' ? v.trim() : '');
+// Small helpers, also used by the education centre (server/center.js), whose files are checked the same way.
+export const text = (v) => (typeof v === 'string' ? v.trim() : '');
+export const emojiOf = (v, fallback) => text(v).slice(0, 8) || fallback;
+// {min, max} in whole years from 4 to 19, or null.
+export function ageOf(v) {
+  const age = { min: +v?.min, max: +v?.max };
+  return Number.isInteger(age.min) && Number.isInteger(age.max) && age.min >= 4 && age.max <= 19 && age.min <= age.max ? age : null;
+}
+// A list of min to max items.
+export const isList = (v, min, max) => Array.isArray(v) && v.length >= min && v.length <= max;
+// A copy of an object with only the keys named, in that order.
+export const pick = (o, ...keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 // Pick a language, falling back so a course that only exists in one language still works in the other.
-export const loc = (v, lang) => text(v?.[lang]) || text(v?.[lang === 'az' ? 'en' : 'az']);
+const loc = (v, lang) => text(v?.[lang]) || text(v?.[lang === 'az' ? 'en' : 'az']);
 
 // {az, en} object -> trimmed copy with only known languages, or null when it has no text or a part is too long.
 function locField(v, max, required) {
@@ -41,8 +51,7 @@ export function validateCourse(raw) {
   const title = locField(raw.title, LIMIT.title, true); if (!title) return bad('title');
   const promise = locField(raw.promise, LIMIT.promise, true); if (!promise) return bad('promise');
   const description = locField(raw.description, LIMIT.description, false); if (!description) return bad('description');
-  const age = { min: +raw.age?.min, max: +raw.age?.max };
-  if (!(Number.isInteger(age.min) && Number.isInteger(age.max) && age.min >= 4 && age.max <= 19 && age.min <= age.max)) return bad('age');
+  const age = ageOf(raw.age); if (!age) return bad('age');
   const themes = Array.isArray(raw.themes) ? [...new Set(raw.themes)] : [];
   if (!themes.length || !themes.every((x) => THEMES.includes(x))) return bad('themes');
   const programmes = Array.isArray(raw.programmes) ? [...new Set(raw.programmes)] : [];
@@ -60,11 +69,11 @@ export function validateCourse(raw) {
     if (list.length) goals[l] = list;
   }
   if (!Object.keys(goals).length) return bad('goals');
-  if (!Array.isArray(raw.levels) || !raw.levels.length || raw.levels.length > 100) return bad('levels');
+  if (!isList(raw.levels, 1, 100)) return bad('levels');
   const levels = [];
   for (const l of raw.levels) {
     const lv = {
-      emoji: text(l?.emoji).slice(0, 8) || '⭐', output: OUTPUTS.includes(l?.output) ? l.output : null,
+      emoji: emojiOf(l?.emoji, '⭐'), output: OUTPUTS.includes(l?.output) ? l.output : null,
       title: locField(l?.title, LIMIT.title, true), task: locField(l?.task, LIMIT.task, true),
       intro: locField(l?.intro, LIMIT.intro, false), ai_guide: locField(l?.ai_guide, LIMIT.ai_guide, false), criteria: locField(l?.criteria, LIMIT.criteria, false),
     };
@@ -73,7 +82,7 @@ export function validateCourse(raw) {
   }
   return {
     course: {
-      id, emoji: text(raw.emoji).slice(0, 8) || '📚', title, promise, description, age, themes, programmes, sessions, minutes: mins, next, goals, levels,
+      id, emoji: emojiOf(raw.emoji, '📚'), title, promise, description, age, themes, programmes, sessions, minutes: mins, next, goals, levels,
       az_reviewed: raw.az_reviewed === true,
     },
   };
@@ -88,16 +97,18 @@ export function languages(c) {
 const rank = (c) => Math.min(99, ...c.programmes.map((p) => PROGRAMMES.indexOf(p)));
 export const sortCourses = (list) => [...list].sort((a, b) => rank(a) - rank(b) || a.age.min - b.age.min || a.id.localeCompare(b.id));
 
-// Built-in courses ship as files next to the code and cannot be edited from the app; they can only be hidden.
-export function loadBuiltin(dir) {
+// Content that ships as files next to the code: one JSON file per item, named after its id. `validate` returns {[key]: item} or {error}.
+export function loadDir(dir, what, validate, key) {
   if (!fs.existsSync(dir)) return [];
-  return sortCourses(fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => {
-    const r = validateCourse(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
-    if (r.error) throw new Error(`library course ${f} is invalid: ${r.error}`);
-    if (f !== r.course.id + '.json') throw new Error(`library course ${f} must be named ${r.course.id}.json`);
-    return { ...r.course, builtin: true };
-  }));
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => {
+    const r = validate(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
+    if (r.error) throw new Error(`${what} ${f} is invalid: ${r.error}`);
+    if (f !== r[key].id + '.json') throw new Error(`${what} ${f} must be named ${r[key].id}.json`);
+    return r[key];
+  });
 }
+// Built-in courses cannot be edited from the app; they can only be hidden.
+export const loadBuiltin = (dir) => sortCourses(loadDir(dir, 'library course', validateCourse, 'course').map((c) => ({ ...c, builtin: true })));
 
 // One-language course in the format teachers' own courses use ({title, description, levels}).
 export function flatten(c, lang) {
@@ -113,11 +124,12 @@ export const contentHash = (flat) => crypto.createHash('sha1').update(JSON.strin
 export function summary(c, hidden = false) {
   const mix = { game: 0, creation: 0, chat: 0 };
   for (const l of c.levels) mix[l.output]++;
-  return { id: c.id, emoji: c.emoji, title: c.title, promise: c.promise, age: c.age, themes: c.themes, programmes: c.programmes, sessions: c.sessions, minutes: c.minutes,
+  return { ...pick(c, 'id', 'emoji', 'title', 'promise', 'age', 'themes', 'programmes', 'sessions', 'minutes'),
     levels: c.levels.length, mix, languages: languages(c), builtin: !!c.builtin, hidden, az_reviewed: c.az_reviewed, next: c.next };
 }
 
-export const lengthOf = (c) => (c.sessions <= 1 ? 'one' : c.sessions <= 4 ? 'short' : 'long');
+// Length filter: one session, "short" for 2 to 4 sessions, "long" for 5 or more.
+const lengthOf = (c) => (c.sessions <= 1 ? 'one' : c.sessions <= 4 ? 'short' : 'long');
 function ageRange(v) {
   if (AGE_GROUPS[v]) return AGE_GROUPS[v];
   const m = String(v).match(/^(\d{1,2})(?:-(\d{1,2}))?$/);

@@ -1,18 +1,15 @@
 // Course library: content rules for every shipped course (static), and the library behaviour end to end (spawned server, fake Anthropic API).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'node:http';
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ROOT, fakeAnthropic, startApp } from './helpers.js';
 import { sync as syncReadme } from '../scripts/sync-library-docs.mjs';
 import { loadBuiltin, validateCourse, matches, flatten, languages, THEMES, PROGRAMMES } from '../server/library.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), LIB = path.join(ROOT, 'server', 'library');
+const LIB = path.join(ROOT, 'server', 'library');
 const courses = loadBuiltin(LIB), byId = Object.fromEntries(courses.map((c) => [c.id, c]));
-const EXPECTED = ['starter-junior', 'starter-senior', 'storytelling-studio', 'science-explainers', 'ai-detective', 'trial-class'];
+const EXPECTED = ['starter-junior', 'starter-senior', 'storytelling-studio', 'science-explainers', 'ai-detective', 'maker-project', 'trial-class'];
 
 // every text in a course: [path, language, string]
 function* texts(c) {
@@ -21,9 +18,9 @@ function* texts(c) {
   for (const [i, lv] of c.levels.entries()) for (const f of ['title', 'intro', 'task', 'ai_guide', 'criteria']) for (const [l, s] of Object.entries(lv[f])) yield [`level ${i + 1} ${f}`, l, s];
 }
 
-test('the six launch courses ship, with unique ids and files named after them', () => {
+test('the seven courses ship, with unique ids and files named after them', () => {
   assert.deepEqual(courses.map((c) => c.id).sort(), [...EXPECTED].sort());
-  assert.deepEqual(courses.map((c) => c.id), ['trial-class', 'starter-junior', 'starter-senior', 'storytelling-studio', 'science-explainers', 'ai-detective'], 'catalogue order follows the year plan');
+  assert.deepEqual(courses.map((c) => c.id), ['trial-class', 'starter-junior', 'starter-senior', 'storytelling-studio', 'science-explainers', 'ai-detective', 'maker-project'], 'catalogue order follows the year plan');
   assert.equal(new Set(courses.map((c) => c.id)).size, courses.length);
 });
 
@@ -130,8 +127,8 @@ test('validation rejects bad library courses and normalises good ones', () => {
 
 test('filters: age group, theme, length, programme and search', () => {
   const ids = (f) => courses.filter((c) => matches(c, f)).map((c) => c.id).sort();
-  assert.deepEqual(ids({ age: '8-11' }), ['ai-detective', 'science-explainers', 'starter-junior', 'storytelling-studio', 'trial-class']);
-  assert.deepEqual(ids({ age: '12-17' }), ['ai-detective', 'science-explainers', 'starter-senior', 'storytelling-studio', 'trial-class']);
+  assert.deepEqual(ids({ age: '8-11' }), ['ai-detective', 'maker-project', 'science-explainers', 'starter-junior', 'storytelling-studio', 'trial-class']);
+  assert.deepEqual(ids({ age: '12-17' }), ['ai-detective', 'maker-project', 'science-explainers', 'starter-senior', 'storytelling-studio', 'trial-class']);
   assert.ok(!ids({ age: '12-17' }).includes('starter-junior') && !ids({ age: '8-11' }).includes('starter-senior'), 'the starter tracks do not mix ages');
   assert.deepEqual(ids({ age: '9' }).includes('starter-junior'), true);
   assert.deepEqual(ids({ theme: 'stories' }), ['storytelling-studio']);
@@ -155,43 +152,10 @@ test('README lists every library course and explains how to add one', () => {
 
 // ---------- end to end ----------
 const seen = [];
-const fake = http.createServer((req, res) => {
-  let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
-    const body = JSON.parse(b || '{}'), usage = { input_tokens: 10, output_tokens: 5 };
-    const base = { id: 'm', type: 'message', role: 'assistant', model: body.model, stop_reason: 'end_turn', stop_sequence: null, usage };
-    const sys = String(body.system);
-    if (sys.includes('safety filter') || sys.includes('level evaluator')) {
-      res.setHeader('content-type', 'application/json');
-      return res.end(JSON.stringify({ ...base, content: [{ type: 'text', text: sys.includes('safety filter') ? '{"ok":true}' : '{"pass":true,"stars":3,"feedback":"Great"}' }] }));
-    }
-    seen.push(sys);
-    res.writeHead(200, { 'content-type': 'text/event-stream' });
-    const ev = (type, data) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
-    ev('message_start', { message: { ...base, content: [], usage: { input_tokens: 10, output_tokens: 1 } } });
-    ev('content_block_start', { index: 0, content_block: { type: 'text', text: '' } });
-    ev('content_block_delta', { index: 0, delta: { type: 'text_delta', text: 'Salam!' } });
-    ev('content_block_stop', { index: 0 });
-    ev('message_delta', { delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 5 } });
-    ev('message_stop', {}); res.end();
-  });
-});
-
-let server, base, dir;
-const jar = {};
-async function call(who, method, url, body) {
-  const r = await fetch(base + url, { method, headers: { 'Content-Type': 'application/json', ...(jar[who] ? { cookie: jar[who] } : {}) }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(8000) });
-  const sc = r.headers.get('set-cookie'); if (sc) jar[who] = sc.split(';')[0];
-  return { status: r.status, data: (r.headers.get('content-type') || '').includes('json') ? await r.json() : await r.text() };
-}
-before(async () => {
-  await new Promise((r) => fake.listen(0, r));
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pp-lib-'));
-  const port = 3600 + Math.floor(Math.random() * 300); base = `http://localhost:${port}`;
-  server = spawn('node', ['server/index.js'], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, PORT: port, DB_PATH: path.join(dir, 't.db'), ANTHROPIC_API_KEY: 'x',
-    ANTHROPIC_BASE_URL: `http://localhost:${fake.address().port}`, ADMIN_EMAIL: 'a@x.com', ADMIN_PASSWORD: 'adminpw' } });
-  for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/me'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
-});
-after(() => { server.kill(); fake.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+const fake = fakeAnthropic({ chat: (_body, sys) => (seen.push(sys), 'Salam!') });
+let app, call;
+before(async () => { app = await startApp(fake, {}, 3600); ({ call } = app); });
+after(() => app.stop());
 
 test('library: access, browsing, filters and preview', async () => {
   assert.equal((await call('x', 'GET', '/api/library')).status, 401, 'login needed');

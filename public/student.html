@@ -8,7 +8,8 @@
 <div class="banner callban" id="callBanner" hidden></div>
 
 <div id="mapView" class="mapwrap"><h2 id="mapTitle" style="text-align:center"></h2><div class="map" id="map"></div>
-  <div class="card" id="nextUp" style="text-align:center;margin-top:24px" hidden></div></div>
+  <div class="card" id="nextUp" style="text-align:center;margin-top:24px" hidden></div>
+  <p style="text-align:center;margin-top:24px" id="toCenter"><a class="btnlink" href="/center" data-t="centerLink"></a></p></div>
 
 <div id="meetView" class="mapwrap" hidden><div class="card meetstage" id="meet"></div></div>
 
@@ -34,12 +35,13 @@
   <p id="rText"></p><div class="row" style="justify-content:center"><button class="ghost" id="rStay" data-t="keepGoing"></button><button id="rNext" data-t="nextLevel"></button></div></div></dialog>
 <script type="module">
 import { md } from '/md.js';
-import { api, t, getLang, applyI18n, toggleLang, esc, $, onEvents, extractGame, gameFrame, creationCard, stars, toast, langHtml } from '/common.js';
+import { api, t, getLang, initPage, esc, $, onEvents, extractGame, gameFrame, creationCard, stars, toast } from '/common.js';
 import { joinCall, inCall } from '/call.js';
-applyI18n(); $('#lang').innerHTML = langHtml(); $('#lang').onclick = toggleLang;
+initPage();
 let me, level = null, current = null, busy = false;
 // "Student view": the teacher opens this page with ?student=<id> to see what the student sees, read-only.
 const params = new URLSearchParams(location.search), viewId = +params.get('student') || 0, embed = viewId && params.has('embed');
+$('#toCenter').hidden = !!viewId; // the teacher's read-only view stays on this student's page
 const urls = viewId ? { me: `/api/students/${viewId}/view`, level: `/api/students/${viewId}/view/levels/`, games: `/api/students/${viewId}/view/games` }
   : { me: '/api/student/me', level: '/api/student/levels/', games: '/api/games' };
 let stream = null; // the AI reply the teacher watches arrive in student view
@@ -64,10 +66,11 @@ function addMsg(role, text) {
   const d = document.createElement('div'); d.className = 'msg ' + role; setMsg(d, text);
   $('#log').append(d); $('#log').scrollTop = 1e9; return d;
 }
+const outputEl = (g) => (g.kind === 'creation' ? creationCard(g.html) : Object.assign(gameFrame(g.html), { className: 'game' }));
 function showOutput(content, kind = level?.output) {
   current = content ? { content, kind } : null; $('#save').hidden = !content;
   if (!content) return $('#stage').replaceChildren(Object.assign(document.createElement('p'), { className: 'muted', textContent: kind === 'creation' ? t('noCreation') : kind === 'chat' ? t('chatLevel') : t('noGame') }));
-  $('#stage').replaceChildren(kind === 'creation' ? creationCard(content) : Object.assign(gameFrame(content), { className: 'game' }));
+  $('#stage').replaceChildren(outputEl({ kind, html: content }));
 }
 const tag = (kind) => (kind === 'creation' ? 'creation' : 'html');
 
@@ -92,11 +95,12 @@ function renderCall() {
   const c = me?.call, show = !viewId && c?.open && !inCall();
   $('#callBanner').hidden = !show; if (!show) return;
   $('#callBanner').innerHTML = `📹 ${t('call_banner')} ` + (c.full ? `<b>${t('call_full')}</b>` : `<button id="joinCall">${t('call_join')}</button> <span>${c.count}/${c.max}</span>`);
-  if ($('#joinCall')) $('#joinCall').onclick = async () => {
-    $('#joinCall').disabled = true;
-    await joinCall({ events: '/api/student/call/events', me: { name: me.nickname, avatar: me.avatar }, mic: false, cam: false, onLeave: renderCall });
-    renderCall();
-  };
+  if ($('#joinCall')) $('#joinCall').onclick = () => { $('#joinCall').disabled = true; enterCall(); };
+}
+// Students come in with the camera and the microphone off. In a meeting room the call is shown in "mount" instead of the floating panel.
+async function enterCall(mount) {
+  await joinCall({ events: '/api/student/call/events', me: { name: me.nickname, avatar: me.avatar }, mic: false, cam: false, mount, onLeave: renderCall });
+  renderCall();
 }
 // Meeting room: wait for the teacher, then one button into the call, which then fills the page.
 function renderMeet() {
@@ -105,11 +109,7 @@ function renderMeet() {
   const c = me.call, can = c?.open && !c.full;
   $('#meet').innerHTML = `<div class="meetwait"><div class="bigicon" aria-hidden="true">📹</div><h2>${esc(me.room)}</h2>
     <p>${t(can ? 'mt_ready' : c?.open ? 'call_full' : 'mt_wait')}</p>${can ? `<button id="meetGo">${t('call_join')} (${c.count}/${c.max})</button><p class="muted">${t('call_private')}</p>` : ''}</div>`;
-  if ($('#meetGo')) $('#meetGo').onclick = async () => {
-    $('#meet').replaceChildren();
-    await joinCall({ events: '/api/student/call/events', me: { name: me.nickname, avatar: me.avatar }, mic: false, cam: false, mount: $('#meet'), onLeave: renderCall });
-    renderCall();
-  };
+  if ($('#meetGo')) $('#meetGo').onclick = () => { $('#meet').replaceChildren(); enterCall($('#meet')); };
 }
 async function refresh() { me = await api(urls.me); renderState(); if (!$('#mapView').hidden) renderMap(); }
 
@@ -155,7 +155,10 @@ function pane(p) {
   for (const [b, on] of [[$('#tabChat'), p === 'chat'], [$('#tabOut'), p === 'out']]) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
   if (p === 'out') $('#tabOut').classList.remove('new');
 }
-const freshOutput = () => { if ($('#levelView').dataset.pane !== 'out') $('#tabOut').classList.add('new'); };
+const takeOutput = (reply) => { // a reply that brings a game or a creation
+  const out = level.output !== 'chat' && extractGame(reply, tag(level.output)); if (!out) return;
+  showOutput(out); if ($('#levelView').dataset.pane !== 'out') $('#tabOut').classList.add('new');
+};
 $('#tabChat').textContent = '💬 ' + t('chat'); $('#tabChat').onclick = () => pane('chat'); $('#tabOut').onclick = () => pane('out');
 const showMeet = () => { level = null; $('#levelView').hidden = true; $('#mapView').hidden = true; $('#meetView').hidden = false; renderState(); };
 const route = () => { if (meeting()) return showMeet(); const id = +(location.hash.match(/level=(\d+)/)?.[1] || 0); id ? openLevel(id) : showMap(); };
@@ -179,7 +182,7 @@ async function loadGames() {
 }
 function openModal(g, label) {
   $('#mt').textContent = label || `${g.title} (${g.nickname})`;
-  $('#mb').replaceChildren(g.kind === 'creation' ? creationCard(g.html) : Object.assign(gameFrame(g.html), { className: 'game' }));
+  $('#mb').replaceChildren(outputEl(g));
   if (!$('#modal').open) $('#modal').showModal();
 }
 $('#modal').onclose = () => $('#mb').replaceChildren(); // stops the game that was playing
@@ -235,7 +238,7 @@ $('#form').onsubmit = async (e) => {
         if (kept) setMsg(bubble, kept); else bubble.remove();
         addMsg('note', t(note));
       }
-      const out = level.output !== 'chat' && extractGame(body, tag(level.output)); if (out) { showOutput(out); freshOutput(); }
+      takeOutput(body);
     }
   } catch { bubble.className = 'msg note'; bubble.textContent = t('try_again'); }
   busy = false; await refresh().catch(() => {});
@@ -271,7 +274,7 @@ if (viewId) {
       const m = ev.message;
       if (m.role === 'assistant') {
         stream?.remove(); stream = null; addMsg('assistant', display(m.content));
-        const out = level.output !== 'chat' && extractGame(m.content, tag(level.output)); if (out) { showOutput(out); freshOutput(); }
+        takeOutput(m.content);
       } else if (m.role === 'user') addMsg('user', m.content);
       else if (m.role === 'blocked') addMsg('note', `🚫 ${t('sc_' + m.flag)}: ${m.content}`);
     }

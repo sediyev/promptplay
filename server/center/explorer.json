@@ -1,0 +1,635 @@
+{
+  "id": "explorer",
+  "order": 1,
+  "emoji": "🧭",
+  "title": { "az": "Kəşfçi", "en": "Explorer" },
+  "tagline": {
+    "az": "Süni intellektlə tanış ol və istədiyini aydın deməyi öyrən.",
+    "en": "Meet AI and learn to say clearly what you want."
+  },
+  "description": {
+    "az": "İlk pillə. Uşaqlar süni intellektin köməkçi proqram olduğunu anlayır və üç sehrli sözlə (KİM, NƏ, NECƏ) aydın istək yazmağı öyrənir. Bir dərs üçün dərs planı ilə iş vərəqi kifayətdir. Missiyaları uşaqlar evdə və ya dərsin sonunda sərbəst keçə bilər.",
+    "en": "The first step. Children understand that an AI is a helper program and learn to write a clear request with three magic words (WHO, WHAT, HOW). The lesson plan and the worksheet are enough for one lesson. Children can play the missions on their own, at home or at the end of a lesson."
+  },
+  "age": { "min": 8, "max": 17 },
+  "skills": {
+    "az": [
+      "Süni intellektin nə olduğunu və nə olmadığını sadə sözlərlə izah edir.",
+      "İstəyini üç sehrli sözlə yazır: KİM, NƏ, NECƏ.",
+      "Dumanlı istəyi təfərrüat əlavə edərək aydın istəyə çevirir.",
+      "Hansı şəxsi məlumatı süni intellektə heç vaxt yazmamalı olduğunu bilir."
+    ],
+    "en": [
+      "Explains in simple words what an AI is and what it is not.",
+      "Writes a request with three magic words: WHO, WHAT, HOW.",
+      "Turns a foggy request into a clear one by adding details.",
+      "Knows which personal information never goes into an AI chat."
+    ]
+  },
+  "courses": ["trial-class", "starter-junior", "starter-senior"],
+  "materials": [
+    {
+      "id": "first-lesson",
+      "type": "lesson-plan",
+      "emoji": "🗒️",
+      "minutes": 45,
+      "title": { "az": "İlk dərs: dumanlı istəkdən aydın istəyə", "en": "First lesson: from a foggy request to a clear one" },
+      "summary": {
+        "az": "45 dəqiqəlik hazır dərs. Uşaqlar eyni istəyin niyə fərqli nəticə verdiyini görür və üç sehrli sözü sınayır.",
+        "en": "A ready 45 minute lesson. Children see why the same request gives different results and try the three magic words."
+      },
+      "body": {
+        "az": [
+          "## Məqsəd",
+          "Dərsin sonunda hər uşaq dumanlı istəyi üç sehrli sözlə aydın istəyə çevirə bilir: **KİM**, **NƏ**, **NECƏ**.",
+          "",
+          "## Lazım olanlar",
+          "- Hamının görə bildiyi ekran və ya hər cütə bir cihaz",
+          "- Hər uşağa «Üç sehrli söz» iş vərəqi",
+          "- Kağız və karandaş",
+          "- İstəsəniz, «Sınaq dərsi» və ya «Kiçik kəşfçilər» kursu ilə açılmış otaq",
+          "",
+          "## Dərsin gedişi",
+          "1. **İsinmə, 5 dəqiqə.** Sinfə yalnız bunu deyin: «Nəsə çəkin». Bir dəqiqə vaxt verin, sonra şəkilləri müqayisə edin. Hamı fərqli şey çəkib. Soruşun: niyə belə oldu?",
+          "2. **Əsas fikir, 10 dəqiqə.** İndi deyin: «Qırmızı damı və iki pəncərəsi olan kiçik ev çəkin». Şəkillər bir-birinə oxşayacaq. İzah edin: süni intellekt də belədir, nə qədər aydın desən, o qədər yaxşı cavab alarsan. Lövhəyə üç sehrli sözü yazın.",
+          "3. **Birlikdə sınaq, 10 dəqiqə.** Ekranda köməkçiyə «Hekayə yaz» deyin. Cavabı oxuyun. Sonra uşaqlardan KİM, NƏ və NECƏ soruşun və istəyi onların sözləri ilə yenidən yazın. İki cavabı müqayisə edin.",
+          "4. **Sərbəst iş, 15 dəqiqə.** Uşaqlar iş vərəqini doldurur. Otağınız varsa, cütlər öz istəklərini köməkçidə sınayır.",
+          "5. **Yekun, 5 dəqiqə.** Hər cüt ən yaxşı istəyini ucadan oxuyur. Sinif hansı sehrli sözün ən çox kömək etdiyini deyir.",
+          "",
+          "## Nəyə diqqət edək",
+          "- Uşaq «alınmadı» deyəndə cavabı siz düzəltməyin. Soruşun: «Köməkçi nəyi bilmirdi?»",
+          "- Uzun istək həmişə aydın istək deyil. Vacib olan təfərrüatdır.",
+          "- Uşaqlara xatırladın: ad, məktəb, ünvan və telefon nömrəsi yazılmır. Uydurma adlardan istifadə edirik.",
+          "",
+          "> Dərsdən sonra uşaqlar missiya xəritəsində «Aydın, yoxsa dumanlı?» missiyasını sərbəst keçə bilər."
+        ],
+        "en": [
+          "## Goal",
+          "By the end of the lesson every child can turn a foggy request into a clear one with three magic words: **WHO**, **WHAT**, **HOW**.",
+          "",
+          "## You need",
+          "- A screen everyone can see, or one device for each pair",
+          "- The worksheet 'Three magic words', one for each child",
+          "- Paper and pencils",
+          "- If you like, a room opened with the course 'Trial Class' or 'Junior Explorers'",
+          "",
+          "## Steps",
+          "1. **Warm up, 5 minutes.** Tell the class only this: 'Draw something.' Give them one minute, then compare the drawings. Everyone drew something different. Ask: why did that happen?",
+          "2. **The big idea, 10 minutes.** Now say: 'Draw a small house with a red roof and two windows.' The drawings will look alike. Explain: AI works the same way, the clearer you say it, the better the answer. Write the three magic words on the board.",
+          "3. **Try it together, 10 minutes.** On the screen, tell the helper 'Write a story.' Read the answer. Then ask the children for WHO, WHAT and HOW, and write the request again in their words. Compare the two answers.",
+          "4. **Own work, 15 minutes.** Children fill in the worksheet. If you have a room, pairs try their requests with the helper.",
+          "5. **Wrap up, 5 minutes.** Each pair reads its best request aloud. The class says which magic word helped the most.",
+          "",
+          "## What to watch for",
+          "- When a child says 'it did not work', do not fix the answer yourself. Ask: 'What did the helper not know?'",
+          "- A long request is not always a clear one. Details are what matter.",
+          "- Remind the children: no names, school, address or phone number. We use made-up names.",
+          "",
+          "> After the lesson, children can play the mission 'Clear or foggy?' on the mission map by themselves."
+        ]
+      }
+    },
+    {
+      "id": "three-magic-words",
+      "type": "worksheet",
+      "emoji": "🪄",
+      "minutes": 15,
+      "title": { "az": "İş vərəqi: üç sehrli söz", "en": "Worksheet: three magic words" },
+      "summary": {
+        "az": "Çap olunan vərəq. Uşaq aydın istəyi seçir, sehrli sözləri əlavə edir və bir dəyişiklik istəyir.",
+        "en": "A printable sheet. The child picks the clear request, adds the magic words and asks for one change."
+      },
+      "body": {
+        "az": [
+          "## 1. Dumanlı, yoxsa aydın?",
+          "Hər cütdə daha aydın istəyin altından xətt çək.",
+          "1. «Nəsə yaz.» **və ya** «Yuxulu pişik haqqında gülməli şeir yaz.»",
+          "2. «Dənizdə yaşayan beş heyvanın adını say.» **və ya** «Heyvanlar.»",
+          "3. «Oyun.» **və ya** «Mənə bir-bir üç asan tapmaca de və cavabımı gözlə.»",
+          "",
+          "## 2. Sehrli sözləri əlavə et",
+          "İstək belədir: «Mənə hekayə danış.»",
+          "",
+          "**KİM** haqqındadır?",
+          "___",
+          "**NƏ** baş verir?",
+          "___",
+          "**NECƏ** olsun? (gülməli, qısa, həyəcanlı)",
+          "___",
+          "İndi tam istəyini yaz:",
+          "___",
+          "___",
+          "",
+          "## 3. Daha yaxşı et",
+          "Köməkçi hekayə yazdı, amma hekayə çox uzun və çox kədərli alındı. Ona nə deyərdin?",
+          "___",
+          "___",
+          "",
+          "## 4. Bunu bacarıram",
+          "- [ ] İstəyimi KİM, NƏ və NECƏ sözləri ilə yaza bilirəm",
+          "- [ ] Cavabı bəyənməyəndə bir dəyişiklik istəyə bilirəm",
+          "- [ ] Süni intellektə nəyi heç vaxt yazmamalı olduğumu bilirəm"
+        ],
+        "en": [
+          "## 1. Foggy or clear?",
+          "In each pair, underline the clearer request.",
+          "1. 'Write something.' **or** 'Write a funny poem about a sleepy cat.'",
+          "2. 'Name five animals that live in the sea.' **or** 'Animals.'",
+          "3. 'Game.' **or** 'Ask me three easy riddles, one at a time, and wait for my answer.'",
+          "",
+          "## 2. Add the magic words",
+          "The request is: 'Tell me a story.'",
+          "",
+          "**WHO** is it about?",
+          "___",
+          "**WHAT** happens?",
+          "___",
+          "**HOW** should it be? (funny, short, exciting)",
+          "___",
+          "Now write your full request:",
+          "___",
+          "___",
+          "",
+          "## 3. Make it better",
+          "The helper wrote a story, but it came out too long and too sad. What would you say next?",
+          "___",
+          "___",
+          "",
+          "## 4. I can do this",
+          "- [ ] I can write my request with WHO, WHAT and HOW",
+          "- [ ] I can ask for one change when I do not like the answer",
+          "- [ ] I know what I must never write to an AI"
+        ]
+      }
+    },
+    {
+      "id": "prompt-starters",
+      "type": "idea-cards",
+      "emoji": "💡",
+      "minutes": 10,
+      "title": { "az": "İdeya kartları: on başlanğıc istək", "en": "Idea cards: ten request starters" },
+      "summary": {
+        "az": "Dərsdə və ya evdə sınamaq üçün on qısa ideya. Hər kartda bir istək və onu yaxşılaşdırmaq üçün bir sual var.",
+        "en": "Ten short ideas to try in class or at home. Each card has a request and one question that helps to improve it."
+      },
+      "body": {
+        "az": [
+          "Kartları kəsib qutuya yığın. Hər uşaq və ya cüt bir kart çəkir, istəyi sınayır, sonra sualın köməyi ilə onu yaxşılaşdırır.",
+          "",
+          "1. **Tərsinə heyvan.** Hər şeyi tərsinə edən bir heyvan icad et. *Yaxşılaşdır:* o harada yaşayır?",
+          "2. **Ən qəribə səhər yeməyi.** Kosmosda yeyilən səhər yeməyinin menyusunu istə. *Yaxşılaşdır:* neçə yemək olsun?",
+          "3. **Danışan əşya.** Çantandakı bir əşya danışa bilsəydi, nə deyərdi? *Yaxşılaşdır:* o şən olsun, yoxsa deyingən?",
+          "4. **Beş cümləlik nağıl.** Düz beş cümlədən ibarət nağıl istə. *Yaxşılaşdır:* qəhrəman kimdir?",
+          "5. **Tapmaca ustası.** Köməkçi sənə bir-bir tapmaca desin. *Yaxşılaşdır:* mövzu nə olsun?",
+          "6. **Yeni bayram.** Hələ mövcud olmayan bir bayram düşün. *Yaxşılaşdır:* o gün insanlar nə edir?",
+          "7. **Super qüvvə mağazası.** Mağazada üç super qüvvə satılır. *Yaxşılaşdır:* hər birinin gülməli zəif cəhəti nədir?",
+          "8. **Səssiz ada.** Heç bir səsin olmadığı adanı təsvir et. *Yaxşılaşdır:* orada nə görürsən, nə iyləyirsən?",
+          "9. **Robot dostun qaydaları.** Robot dost üçün üç qayda yaz. *Yaxşılaşdır:* qaydalar kimə kömək edir?",
+          "10. **İki sözdən oyun.** İki təsadüfi söz seç və onlardan oyun ideyası istə. *Yaxşılaşdır:* oyunda necə qalib gəlmək olar?",
+          "",
+          "> Qayda: bütün adlar uydurma olur. Öz adımızı, məktəbimizi və ünvanımızı yazmırıq."
+        ],
+        "en": [
+          "Cut the cards out and put them in a box. Each child or pair draws a card, tries the request, then improves it with the help of the question.",
+          "",
+          "1. **Upside-down animal.** Invent an animal that does everything the wrong way round. *Improve it:* where does it live?",
+          "2. **The strangest breakfast.** Ask for the menu of a breakfast eaten in space. *Improve it:* how many dishes?",
+          "3. **Talking thing.** If one thing in your bag could talk, what would it say? *Improve it:* is it cheerful or grumpy?",
+          "4. **Five sentence tale.** Ask for a tale that is exactly five sentences long. *Improve it:* who is the hero?",
+          "5. **Riddle master.** Let the helper ask you riddles, one at a time. *Improve it:* what is the topic?",
+          "6. **A new holiday.** Think of a holiday that does not exist yet. *Improve it:* what do people do on that day?",
+          "7. **Superpower shop.** The shop sells three superpowers. *Improve it:* what is the funny weakness of each one?",
+          "8. **Silent island.** Describe an island with no sounds at all. *Improve it:* what do you see and smell there?",
+          "9. **Rules for a robot friend.** Write three rules for a robot friend. *Improve it:* who do the rules help?",
+          "10. **A game from two words.** Pick two random words and ask for a game idea made from them. *Improve it:* how do you win?",
+          "",
+          "> One rule: every name is made up. We never write our own name, school or address."
+        ]
+      }
+    },
+    {
+      "id": "talk-about-ai",
+      "type": "discussion",
+      "emoji": "💬",
+      "minutes": 15,
+      "title": { "az": "Müzakirə: süni intellekt nədir?", "en": "Discussion: what is AI?" },
+      "summary": {
+        "az": "Sinif söhbəti üçün altı sual və hər sualda nəyə qulaq asmaq lazım olduğu. Kompüter tələb etmir.",
+        "en": "Six questions for a class talk, with what to listen for in each one. No computer needed."
+      },
+      "body": {
+        "az": [
+          "Dairə şəklində oturun. Hər sualdan sonra bir neçə uşağı dinləyin, sonra qısa yekun vurun. Düzgün cavabı tələsik deməyin, uşaqlar özləri tapsın.",
+          "",
+          "## Suallar",
+          "1. **Süni intellekt canlıdırmı?** *Qulaq asın:* uşaqlar onu insana bənzədir. Yekun: o, çoxlu mətn oxuyub öyrənmiş proqramdır. Hiss etmir, yorulmur, dostluq etmir.",
+          "2. **O, hər şeyi bilirmi?** *Qulaq asın:* «bəli, çünki kompüterdir». Yekun: o, inamla danışır, amma səhv edə bilir. Vacib şeyi kitabdan və ya müəllimdən yoxlayırıq.",
+          "3. **Hekayəni kim yazır: sən, yoxsa köməkçi?** *Qulaq asın:* kim qərar verir? Yekun: ideya və seçimlər sənindir, köməkçi sadəcə kömək edir.",
+          "4. **Niyə eyni sualı iki uşaq versə, cavablar fərqli olur?** Yekun: çünki hər kəs istəyini fərqli sözlərlə yazır. Aydın istək aydın cavab gətirir.",
+          "5. **Köməkçiyə nəyi yazmaq olmaz?** *Qulaq asın:* ad, soyad, ünvan, məktəb, telefon, parol. Yekun: bunlar bizim sirrimizdir.",
+          "6. **Köməkçi səni incidən və ya qorxudan bir şey yazsa, nə edərsən?** Yekun: dərhal müəllimə və ya etibar etdiyin böyüyə deyirsən.",
+          "",
+          "## Yekun cümlə",
+          "Lövhəyə yazın və birlikdə oxuyun: «Süni intellekt köməkçidir, qərarı mən verirəm.»"
+        ],
+        "en": [
+          "Sit in a circle. After each question listen to a few children, then sum up briefly. Do not rush to give the right answer, let the children find it.",
+          "",
+          "## Questions",
+          "1. **Is an AI alive?** *Listen for:* children comparing it to a person. Sum up: it is a program that learned by reading a huge amount of text. It does not feel, get tired or make friends.",
+          "2. **Does it know everything?** *Listen for:* 'yes, because it is a computer'. Sum up: it sounds sure, but it can be wrong. We check important things in a book or with a teacher.",
+          "3. **Who writes the story: you or the helper?** *Listen for:* who makes the decisions. Sum up: the idea and the choices are yours, the helper only helps.",
+          "4. **Why do two children get different answers to the same question?** Sum up: because each one writes the request in different words. A clear request brings a clear answer.",
+          "5. **What must you never write to the helper?** *Listen for:* first name, surname, address, school, phone, password. Sum up: these are our secrets.",
+          "6. **What do you do if the helper writes something that upsets or scares you?** Sum up: you tell your teacher or a grown-up you trust straight away.",
+          "",
+          "## Closing sentence",
+          "Write it on the board and read it together: 'AI is a helper, I make the decisions.'"
+        ]
+      }
+    },
+    {
+      "id": "robot-teacher",
+      "type": "unplugged",
+      "emoji": "🤖",
+      "minutes": 20,
+      "title": { "az": "Kompütersiz oyun: robot müəllim", "en": "Unplugged game: robot teacher" },
+      "summary": {
+        "az": "Müəllim hər sözü hərfi mənada yerinə yetirən robot olur. Uşaqlar aydın göstəriş verməyin nə qədər vacib olduğunu gülərək öyrənir.",
+        "en": "The teacher becomes a robot that does exactly what the words say. Children learn through laughter how much clear instructions matter."
+      },
+      "body": {
+        "az": [
+          "## Hazırlıq",
+          "Lövhə və marker lazımdır. Uşaqlara deyin: «Mən robotam. Yalnız dediyinizi edirəm, özümdən heç nə əlavə etmirəm.»",
+          "",
+          "## Oyun",
+          "1. Tapşırıq verin: «Mənə lövhədə gülən üz çəkdirin.»",
+          "2. Uşaqlar növbə ilə bir göstəriş verir. Siz onu **hərfi mənada** yerinə yetirin. «Dairə çək» desələr, kiçicik dairəni lövhənin küncündə çəkin. «Göz çək» desələr, gözü dairədən kənarda çəkin.",
+          "3. Sinif güləcək. Soruşun: «Robot nəyi bilmirdi?» Cavablar: harada, nə boyda, neçə dənə.",
+          "4. Lövhəni silin və yenidən başlayın. Bu dəfə hər göstərişdə yer, ölçü və say olmalıdır.",
+          "5. İki şəkli müqayisə edin.",
+          "",
+          "## Söhbət",
+          "- Birinci dəfə niyə alınmadı?",
+          "- Hansı sözlər robota ən çox kömək etdi?",
+          "- Süni intellektə istək yazanda bu bizə nə öyrədir?",
+          "",
+          "## Davamı",
+          "Uşaqlar cütlərə bölünür: biri robot, o biri göstəriş verən olur. Tapşırıq: kağızdan təyyarə qatlamaq və ya ev çəkmək. Sonra rollar dəyişir.",
+          "",
+          "> Robot heç vaxt «səhv dedin» demir. O, sadəcə eşitdiyini edir. Uşaqlar səhvi özləri görür."
+        ],
+        "en": [
+          "## Set up",
+          "You need a board and a marker. Tell the children: 'I am a robot. I only do what you say, and I add nothing myself.'",
+          "",
+          "## The game",
+          "1. Give the task: 'Make me draw a smiling face on the board.'",
+          "2. Children take turns to give one instruction. Follow it **exactly as said**. If they say 'draw a circle', draw a tiny circle in the corner of the board. If they say 'draw an eye', draw the eye outside the circle.",
+          "3. The class will laugh. Ask: 'What did the robot not know?' Answers: where, how big, how many.",
+          "4. Clean the board and start again. This time every instruction needs a place, a size and a number.",
+          "5. Compare the two drawings.",
+          "",
+          "## Talk about it",
+          "- Why did it not work the first time?",
+          "- Which words helped the robot the most?",
+          "- What does this teach us about writing a request to an AI?",
+          "",
+          "## Going further",
+          "Children work in pairs: one is the robot, the other gives instructions. The task: fold a paper plane or draw a house. Then they swap roles.",
+          "",
+          "> The robot never says 'you said it wrong'. It simply does what it hears. The children spot the mistake themselves."
+        ]
+      }
+    },
+    {
+      "id": "parent-note",
+      "type": "parent-note",
+      "emoji": "💌",
+      "minutes": 5,
+      "title": { "az": "Valideyn məktubu: Kəşfçi səviyyəsi", "en": "Note for parents: the Explorer level" },
+      "summary": {
+        "az": "Valideynlərə göndərmək üçün qısa məktub: uşaq nə öyrəndi, evdə nə sınamaq olar və təhlükəsizlik qaydası.",
+        "en": "A short note to send to parents: what the child learned, what to try at home and the safety rule."
+      },
+      "body": {
+        "az": [
+          "Hörmətli valideyn,",
+          "",
+          "Övladınız süni intellektlə işləməyin ilk pilləsini, **Kəşfçi** səviyyəsini keçir.",
+          "",
+          "## Bu səviyyədə nə öyrənir",
+          "- Süni intellekt canlı deyil, çoxlu mətndən öyrənmiş köməkçi proqramdır və səhv edə bilər.",
+          "- Yaxşı cavab almaq üçün istəyi aydın yazmaq lazımdır: KİM, NƏ, NECƏ.",
+          "- Cavab xoşuna gəlməyəndə imtina etmir, bir dəyişiklik istəyir.",
+          "",
+          "## Evdə birlikdə sınayın",
+          "1. **Robot oyunu.** Siz robot olun. Övladınız sizə yalnız sözlərlə şəkil çəkdirsin. Sonra rolları dəyişin.",
+          "2. **Sirli əşya.** Bir əşyanı adını demədən beş təfərrüatla təsvir edin, o biri tapsın.",
+          "3. **Soruşun:** «Bu gün köməkçidən nə istədin və istəyini necə yaxşılaşdırdın?»",
+          "",
+          "## Təhlükəsizlik qaydamız",
+          "Uşaqlar süni intellektə əsl adını, məktəbini, ünvanını, telefon nömrəsini və parolunu yazmır. Dərsdə yalnız ləqəb və uydurma adlardan istifadə edirik. Bu qaydanı evdə də xatırlatmağınızı xahiş edirik.",
+          "",
+          "Suallarınız olsa, müəllimə yazın."
+        ],
+        "en": [
+          "Dear parent,",
+          "",
+          "Your child is working through **Explorer**, the first level of learning to work with AI.",
+          "",
+          "## What they learn at this level",
+          "- An AI is not alive. It is a helper program that learned from a huge amount of text, and it can be wrong.",
+          "- To get a good answer you have to write the request clearly: WHO, WHAT, HOW.",
+          "- When they do not like the answer, they do not give up. They ask for one change.",
+          "",
+          "## Try these together at home",
+          "1. **Robot game.** You are the robot. Your child makes you draw a picture using words only. Then swap roles.",
+          "2. **Mystery object.** Describe an object in five details without naming it, and let the other person guess.",
+          "3. **Ask:** 'What did you ask the helper for today, and how did you make your request better?'",
+          "",
+          "## Our safety rule",
+          "Children never write their real name, school, address, phone number or password to an AI. In class we only use nicknames and made-up names. Please remind your child of this rule at home too.",
+          "",
+          "If you have any questions, write to the teacher."
+        ]
+      }
+    }
+  ],
+  "missions": [
+    {
+      "id": "clear-or-foggy",
+      "type": "quick",
+      "kind": "choice",
+      "emoji": "🌫️",
+      "title": { "az": "Aydın, yoxsa dumanlı?", "en": "Clear or foggy?" },
+      "intro": {
+        "az": "Köməkçi fikrini oxuya bilmir. Hər sualda daha yaxşı cavab gətirəcək istəyi seç.",
+        "en": "The helper cannot read your mind. In each question, pick the request that will bring the better answer."
+      },
+      "questions": [
+        {
+          "q": { "az": "Cəsur pişik haqqında hekayə istəyirsən. Hansı istək daha aydındır?", "en": "You want a story about a brave cat. Which request is clearer?" },
+          "options": [
+            { "az": "Hekayə yaz, hansı olur olsun, təki çox yaxşı və maraqlı alınsın.", "en": "Write a story, any story at all, just make it really good and interesting." },
+            { "az": "Siçandan qorxan cəsur pişik haqqında qısa, gülməli hekayə yaz.", "en": "Write a short, funny story about a brave cat who is afraid of mice." },
+            { "az": "Hekayə yaz.", "en": "Write a story." }
+          ],
+          "answer": 1,
+          "why": { "az": "Bu istək hekayənin kim haqqında olduğunu və necə olmalı olduğunu deyir. Uzun istək hələ aydın istək deyil.", "en": "This request says who the story is about and how it should be. A long request is not yet a clear one." }
+        },
+        {
+          "q": { "az": "Nənən üçün təbrik kartı ideyası axtarırsan. Hansını yazarsan?", "en": "You are looking for an idea for a card for your grandmother. Which one do you write?" },
+          "options": [
+            { "az": "Bağçılığı sevən nənə üçün ad günü kartına üç ideya ver.", "en": "Give me three ideas for a birthday card for a grandmother who loves gardening." },
+            { "az": "Kart ideyaları?", "en": "Card ideas?" },
+            { "az": "Mənə gözəl və qeyri-adi bir şey lazımdır, sən özün fikirləş.", "en": "I need something nice and unusual, think of it yourself." }
+          ],
+          "answer": 0,
+          "why": { "az": "Kart kimin üçündür, nə münasibətlədir və neçə ideya lazımdır: hamısı deyilib.", "en": "Who the card is for, what the occasion is and how many ideas you need: it is all there." }
+        },
+        {
+          "q": { "az": "Tapmaca oynamaq istəyirsən. Hansı istək oyunu işə salar?", "en": "You want to play riddles. Which request gets the game going?" },
+          "options": [
+            { "az": "Tapmaca.", "en": "Riddles." },
+            { "az": "Mən tapmacaları çox sevirəm, onlar həmişə maraqlı olur.", "en": "I love riddles very much, they are always interesting." },
+            { "az": "Heyvanlar haqqında beş asan tapmaca de: bir-bir de və cavabımı gözlə.", "en": "Ask me five easy riddles about animals: one at a time, and wait for my answer." }
+          ],
+          "answer": 2,
+          "why": { "az": "Mövzu, say, çətinlik və oyunun qaydası var. Köməkçi nə edəcəyini dəqiq bilir.", "en": "It has the topic, the number, the difficulty and the rule of the game. The helper knows exactly what to do." }
+        },
+        {
+          "q": { "az": "Cavab çox uzun alındı. İndi nə yazarsan?", "en": "The answer came out too long. What do you write now?" },
+          "options": [
+            { "az": "Pisdir.", "en": "Bad." },
+            { "az": "Qısalt: cəmi üç cümlə olsun.", "en": "Make it shorter: only three sentences." },
+            { "az": "Yenidən.", "en": "Again." }
+          ],
+          "answer": 1,
+          "why": { "az": "Nəyin dəyişməli olduğunu deyəndə köməkçi onu düzəldə bilir. «Pisdir» ona heç nə demir.", "en": "When you say what should change, the helper can fix it. 'Bad' tells it nothing." }
+        },
+        {
+          "q": { "az": "Hansı istəkdə NECƏ sehrli sözü var?", "en": "Which request has the magic word HOW in it?" },
+          "options": [
+            { "az": "Yağış, bulud, külək, qar və hava haqqında bildiyin hər şeyi danış.", "en": "Tell me about rain, clouds, wind, snow and everything else you know about the weather." },
+            { "az": "Yağışın necə yağdığını iki cümlə ilə, səkkiz yaşlı uşağa izah edən kimi danış.", "en": "Explain how rain falls in two sentences, the way you would to an eight year old." },
+            { "az": "Yağış, yağış, yağış.", "en": "Rain, rain, rain." }
+          ],
+          "answer": 1,
+          "why": { "az": "«İki cümlə ilə» və «səkkiz yaşlı uşağa izah edən kimi» cavabın NECƏ olacağını göstərir.", "en": "'In two sentences' and 'the way you would to an eight year old' show HOW the answer should be." }
+        }
+      ]
+    },
+    {
+      "id": "who-what-how",
+      "type": "quick",
+      "kind": "sort",
+      "emoji": "🪄",
+      "title": { "az": "Üç sehrli söz", "en": "Three magic words" },
+      "intro": {
+        "az": "Hekayə istəyinin hissələri qarışıb. Hər hissəni öz qutusuna at: KİM haqqındadır, NƏ baş verir, NECƏ olsun.",
+        "en": "The parts of a story request got mixed up. Drop each part into its box: WHO it is about, WHAT happens, HOW it should be."
+      },
+      "buckets": [
+        { "az": "KİM", "en": "WHO" },
+        { "az": "NƏ", "en": "WHAT" },
+        { "az": "NECƏ", "en": "HOW" }
+      ],
+      "items": [
+        { "text": { "az": "utancaq əjdaha", "en": "a shy dragon" }, "bucket": 0 },
+        { "text": { "az": "itmiş açarı tapır", "en": "finds a lost key" }, "bucket": 1 },
+        { "text": { "az": "gülməli, sonu gözlənilməz", "en": "funny, with a surprise at the end" }, "bucket": 2 },
+        { "text": { "az": "şorbanı sevən robot", "en": "a robot who loves soup" }, "bucket": 0 },
+        { "text": { "az": "yarpaqdan qayıq düzəldir", "en": "builds a boat out of leaves" }, "bucket": 1 },
+        { "text": { "az": "qısa, cəmi beş cümlə", "en": "short, only five sentences" }, "bucket": 2 },
+        { "text": { "az": "üç pinqvin bacı", "en": "three penguin sisters" }, "bucket": 0 },
+        { "text": { "az": "velosiped sürməyi öyrənir", "en": "learns to ride a bicycle" }, "bucket": 1 },
+        { "text": { "az": "qafiyəli şeir kimi", "en": "as a poem that rhymes" }, "bucket": 2 }
+      ]
+    },
+    {
+      "id": "ask-and-get",
+      "type": "quick",
+      "kind": "match",
+      "emoji": "🎯",
+      "title": { "az": "Nə istəsən, onu alarsan", "en": "You get what you ask for" },
+      "intro": {
+        "az": "Hər istəyi onun gətirəcəyi cavabla cütləşdir. İstəkdəki kiçik sözlərə diqqət et.",
+        "en": "Match each request with the answer it will bring. Watch the small words in the request."
+      },
+      "pairs": [
+        { "left": { "az": "Banan haqqında bir zarafat de.", "en": "Tell me one joke about a banana." }, "right": { "az": "Bir qısa zarafat", "en": "One short joke" } },
+        { "left": { "az": "Dənizdə yaşayan beş heyvanı siyahı ilə yaz.", "en": "Write a list of five animals that live in the sea." }, "right": { "az": "Beş bəndlik siyahı", "en": "A list with five lines" } },
+        { "left": { "az": "Göyün niyə mavi olduğunu iki cümlə ilə izah et.", "en": "Explain in two sentences why the sky is blue." }, "right": { "az": "Çox qısa izah", "en": "A very short explanation" } },
+        { "left": { "az": "Kosmos haqqında bir-bir üç sual ver və cavabımı gözlə.", "en": "Ask me three questions about space, one at a time, and wait for my answer." }, "right": { "az": "Köməkçinin səni gözlədiyi viktorina", "en": "A quiz where the helper waits for you" } },
+        { "left": { "az": "Yağış haqqında qafiyəli şeir yaz.", "en": "Write a poem about rain that rhymes." }, "right": { "az": "Sonu eyni səslənən misralar", "en": "Lines that end with the same sound" } }
+      ]
+    },
+    {
+      "id": "prompt-recipe",
+      "type": "quick",
+      "kind": "order",
+      "emoji": "🍳",
+      "title": { "az": "Yaxşı istəyin resepti", "en": "The recipe for a good request" },
+      "intro": {
+        "az": "Köməkçi ilə işləməyin addımları qarışıb. Onları düzgün sıraya düz.",
+        "en": "The steps of working with the helper got mixed up. Put them in the right order."
+      },
+      "steps": [
+        { "az": "Fikirləşirəm: nə almaq istəyirəm?", "en": "I think: what do I want to get?" },
+        { "az": "İstəyimi KİM, NƏ və NECƏ sözləri ilə yazıram.", "en": "I write my request with WHO, WHAT and HOW." },
+        { "az": "Cavabı diqqətlə oxuyuram.", "en": "I read the answer carefully." },
+        { "az": "Köməkçiyə nəyi dəyişməli olduğunu deyirəm.", "en": "I tell the helper what to change." },
+        { "az": "Nəticəni yoxlayıram və kiməsə göstərirəm.", "en": "I check the result and show it to someone." }
+      ],
+      "why": {
+        "az": "Yaxşı istək nadir hallarda ilk dəfədən alınır. Soruşursan, oxuyursan, yaxşılaşdırırsan.",
+        "en": "A good request rarely works the first time. You ask, you read, you improve."
+      }
+    },
+    {
+      "id": "share-or-keep",
+      "type": "quick",
+      "kind": "sort",
+      "emoji": "🔒",
+      "title": { "az": "Yazmaq olar, yoxsa sirdir?", "en": "Fine to write, or a secret?" },
+      "intro": {
+        "az": "Bəzi şeyləri köməkçiyə yazmaq olar, bəziləri isə yalnız sənin sirrindir. Hər birini öz qutusuna at.",
+        "en": "Some things are fine to write to the helper, and some are your secret only. Drop each one into its box."
+      },
+      "buckets": [
+        { "az": "Yazmaq olar", "en": "Fine to write" },
+        { "az": "Sirdir", "en": "A secret" }
+      ],
+      "items": [
+        { "text": { "az": "Sevdiyin rəng", "en": "Your favourite colour" }, "bucket": 0 },
+        { "text": { "az": "Evinin ünvanı", "en": "Your home address" }, "bucket": 1, "why": { "az": "Ünvanını yalnız ailən və etibar etdiyin böyüklər bilməlidir.", "en": "Only your family and grown-ups you trust should know your address." } },
+        { "text": { "az": "Uydurma ləqəb", "en": "A made-up nickname" }, "bucket": 0 },
+        { "text": { "az": "Telefon nömrən", "en": "Your phone number" }, "bucket": 1 },
+        { "text": { "az": "Hekayəndəki əjdahanın adı", "en": "The name of the dragon in your story" }, "bucket": 0 },
+        { "text": { "az": "Məktəbinin adı", "en": "The name of your school" }, "bucket": 1, "why": { "az": "Məktəbin adı səni harada tapmağın mümkün olduğunu göstərir.", "en": "The name of your school shows where you can be found." } },
+        { "text": { "az": "Parolun", "en": "Your password" }, "bucket": 1, "why": { "az": "Parolu heç kimə və heç bir proqrama yazmırıq.", "en": "We never write a password to anyone or to any program." } },
+        { "text": { "az": "Qurmaq istədiyin oyunun növü", "en": "The kind of game you want to build" }, "bucket": 0 },
+        { "text": { "az": "Əsl adın və soyadın", "en": "Your real first name and surname" }, "bucket": 1 }
+      ]
+    },
+    {
+      "id": "what-is-ai",
+      "type": "quick",
+      "kind": "choice",
+      "emoji": "🤖",
+      "title": { "az": "Köməkçi kimdir?", "en": "Who is the helper?" },
+      "intro": {
+        "az": "Süni intellekt haqqında nə bilirsən? Dörd suala cavab ver.",
+        "en": "What do you know about AI? Answer four questions."
+      },
+      "questions": [
+        {
+          "q": { "az": "Süni intellekt köməkçisi nədir?", "en": "What is an AI helper?" },
+          "options": [
+            { "az": "Çox sürətli yazan insan", "en": "A person who types very fast" },
+            { "az": "Çoxlu mətndən öyrənmiş kompüter proqramı", "en": "A computer program that learned from lots of text" },
+            { "az": "Ekranın içində yaşayan robot", "en": "A robot that lives inside the screen" }
+          ],
+          "answer": 1,
+          "why": { "az": "O, proqramdır. Çoxlu mətn oxuyub və növbəti sözü təxmin etməyi öyrənib.", "en": "It is a program. It read a huge amount of text and learned to guess the next word." }
+        },
+        {
+          "q": { "az": "Köməkçi səhv edə bilərmi?", "en": "Can the helper make mistakes?" },
+          "options": [
+            { "az": "Xeyr, kompüterlər həmişə düz deyir", "en": "No, computers are always right" },
+            { "az": "Yalnız internet zəif olanda", "en": "Only when the internet is slow" },
+            { "az": "Bəli, inamla danışıb səhv deyə bilər", "en": "Yes, it can sound sure and still be wrong" }
+          ],
+          "answer": 2,
+          "why": { "az": "Köməkçi cavabı təxmin edir, ona görə bəzən səhv edir. Vacib şeyi yoxlamaq lazımdır.", "en": "The helper guesses its answer, so it is sometimes wrong. Important things need checking." }
+        },
+        {
+          "q": { "az": "Hekayənin və ya oyununun necə olacağına kim qərar verir?", "en": "Who decides what your story or game will be like?" },
+          "options": [
+            { "az": "Sən qərar verirsən, köməkçi kömək edir", "en": "You decide, the helper helps" },
+            { "az": "Hər şeyi köməkçi özü seçir", "en": "The helper chooses everything itself" },
+            { "az": "Heç kim, hər şey təsadüfən alınır", "en": "Nobody, it all happens by chance" }
+          ],
+          "answer": 0,
+          "why": { "az": "İdeya və seçimlər sənindir. Köməkçi sənin dediyini yerinə yetirir.", "en": "The idea and the choices are yours. The helper does what you tell it." }
+        },
+        {
+          "q": { "az": "Köməkçi elə bir şey yazdı ki, doğru olduğuna əmin deyilsən. Ən yaxşısı nədir?", "en": "The helper wrote something and you are not sure it is true. What is the best thing to do?" },
+          "options": [
+            { "az": "İnanmaq, çünki ağıllı səslənir", "en": "Believe it, because it sounds clever" },
+            { "az": "Müəllimdən soruşmaq və ya kitabdan yoxlamaq", "en": "Ask the teacher or check in a book" },
+            { "az": "Kompüteri həmişəlik bağlamaq", "en": "Switch the computer off for ever" }
+          ],
+          "answer": 1,
+          "why": { "az": "Ağıllı səslənmək hələ doğru olmaq deyil. Yoxlamaq yaxşı kəşfçinin işidir.", "en": "Sounding clever is not the same as being true. Checking is what a good explorer does." }
+        }
+      ]
+    },
+    {
+      "id": "robot-drawing",
+      "type": "offline",
+      "emoji": "✏️",
+      "minutes": 15,
+      "title": { "az": "Sözlə şəkil çəkdir", "en": "Draw with words" },
+      "intro": {
+        "az": "Dostun və ya ailə üzvün robot olsun. Ona yalnız sözlərlə şəkil çəkdir və hansı sözlərin kömək etdiyini kəşf et.",
+        "en": "Let a friend or someone in your family be the robot. Make them draw a picture using words only, and find out which words help."
+      },
+      "needs": { "az": "İki vərəq, karandaş və bir tərəfdaş", "en": "Two sheets of paper, a pencil and a partner" },
+      "steps": {
+        "az": [
+          "Sadə bir şəkil çək (ev, ağac, günəş) və onu gizlət.",
+          "Tərəfdaşına şəkli necə çəkməyi yalnız sözlərlə de. Barmaqla göstərmək olmaz!",
+          "İki şəkli müqayisə et. Nə fərqlidir?",
+          "Yenidən oyna: bu dəfə hər hissənin ölçüsünü, yerini və formasını de.",
+          "Yenə müqayisə et. Hansı göstərişlər daha yaxşı işlədi?"
+        ],
+        "en": [
+          "Draw a simple picture (a house, a tree, the sun) and hide it.",
+          "Tell your partner how to draw it, using words only. No pointing!",
+          "Compare the two pictures. What is different?",
+          "Play again: this time say the size, the place and the shape of every part.",
+          "Compare again. Which instructions worked better?"
+        ]
+      },
+      "show": {
+        "az": "Müəlliminə və ya bir böyüyə hər iki cəhdin şəkillərini göstər və hansı sözlərin ən çox kömək etdiyini de.",
+        "en": "Show your teacher or a grown-up the drawings from both tries, and say which words helped the most."
+      }
+    },
+    {
+      "id": "mystery-object",
+      "type": "offline",
+      "emoji": "🎁",
+      "minutes": 10,
+      "title": { "az": "Sirli əşya", "en": "Mystery object" },
+      "intro": {
+        "az": "Bir əşyanı adını demədən təsvir et. Təfərrüat nə qədər dəqiq olsa, o qədər tez tapılar.",
+        "en": "Describe an object without saying its name. The more exact the details, the faster it is guessed."
+      },
+      "needs": { "az": "Otaqdakı istənilən əşya və tapan bir nəfər", "en": "Any object in the room and one person to guess" },
+      "steps": {
+        "az": [
+          "Bir əşya seç və adını heç kimə demə.",
+          "Onu beş təfərrüatla təsvir et: ölçüsü, rəngi, forması, nədən düzəldilib, nə üçündür.",
+          "Hər təfərrüatdan sonra o biri adam təxmin etsin.",
+          "Neçə təfərrüat lazım olduğunu say.",
+          "Rolları dəyişin və nəticəni yaxşılaşdırmağa çalışın."
+        ],
+        "en": [
+          "Pick an object and do not tell anyone its name.",
+          "Describe it with five details: its size, colour and shape, what it is made of and what it is for.",
+          "After each detail, let the other person guess.",
+          "Count how many details were needed.",
+          "Swap roles and try to beat the score."
+        ]
+      },
+      "show": {
+        "az": "Müəlliminə və ya bir böyüyə hansı təfərrüatın ən çox kömək etdiyini və niyə belə olduğunu danış.",
+        "en": "Tell your teacher or a grown-up which detail helped the most, and why."
+      }
+    }
+  ]
+}

@@ -1,78 +1,47 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'node:http';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
+import { ROOT, sleep, fakeAnthropic, startApp } from './helpers.js';
 
 // Fake Anthropic API so the whole pipeline runs offline.
 const GAME = '<!doctype html><html><head><title>Tap</title></head><body><button onclick="1">tap</button></body></html>';
 let turnAuth = null; // what the fake Cloudflare TURN API was sent
 let lastChat = null; // the last tutor request the fake Anthropic API was sent
-const fake = http.createServer((req, res) => {
-  if (req.url.startsWith('/v1/turn/keys/')) { // fake Cloudflare TURN: short-lived credentials, including a port 53 address browsers refuse
+const fake = fakeAnthropic({
+  usage: { input_tokens: 100, output_tokens: 50 },
+  other(req, res) { // fake Cloudflare TURN: short-lived credentials, including a port 53 address browsers refuse
+    if (!req.url.startsWith('/v1/turn/keys/')) return false;
     turnAuth = [req.method, req.url, req.headers.authorization];
     res.setHeader('content-type', 'application/json');
-    return res.end(JSON.stringify({ iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.cloudflare.com:53'] },
+    res.end(JSON.stringify({ iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.cloudflare.com:53'] },
       { urls: ['turn:turn.cloudflare.com:3478?transport=udp', 'turn:turn.cloudflare.com:53?transport=udp', 'turns:turn.cloudflare.com:443?transport=tcp'], username: 'u1', credential: 'c1' }] }));
-  }
-  let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
-    const body = JSON.parse(b || '{}'), usage = { input_tokens: 100, output_tokens: 50 };
-    const isMod = String(body.system).includes('safety filter'), isEval = String(body.system).includes('level evaluator');
-    const base = { id: 'msg_1', type: 'message', role: 'assistant', model: body.model, stop_reason: 'end_turn', stop_sequence: null, usage };
-    if (isMod) {
-      const bad = body.messages[0].content.includes('badword');
-      res.setHeader('content-type', 'application/json');
-      if (body.messages[0].content.includes('modrefuse')) return res.end(JSON.stringify({ ...base, stop_reason: 'refusal', content: [] })); // the model's own safeguards
-      return res.end(JSON.stringify({ ...base, content: [{ type: 'text', text: bad ? '{"ok":false,"category":"sexual"}' : '{"ok":true}' }] }));
-    }
-    if (isEval) { // passes unless the student only said "lazy"
-      const lazy = /STUDENT: lazy\n?(?!STUDENT)/.test(body.messages[0].content) && !/STUDENT: (?!lazy)/.test(body.messages[0].content);
-      res.setHeader('content-type', 'application/json');
-      return res.end(JSON.stringify({ ...base, content: [{ type: 'text', text: lazy ? '{"pass":false,"stars":0,"feedback":"Try more"}' : '{"pass":true,"stars":2,"feedback":"Great job"}' }] }));
-    }
+    return true;
+  },
+  filter: ({ messages: [m] }) => (m.content.includes('modrefuse') ? { stop_reason: 'refusal', content: [] } // the model's own safeguards
+    : m.content.includes('badword') ? '{"ok":false,"category":"sexual"}' : '{"ok":true}'),
+  evaluate({ messages: [m] }) { // passes unless the student only said "lazy"
+    const lazy = /STUDENT: lazy\n?(?!STUDENT)/.test(m.content) && !/STUDENT: (?!lazy)/.test(m.content);
+    return lazy ? '{"pass":false,"stars":0,"feedback":"Try more"}' : '{"pass":true,"stars":2,"feedback":"Great job"}';
+  },
+  chat(body, sys) {
     lastChat = body;
     const said = String(body.messages[body.messages.length - 1].content);
     // "hugegame": the reply runs out of room in the middle of the game file; "refuseme": the model declines; "justtalk": no game
     const stop = said.includes('hugegame') ? 'max_tokens' : said.includes('refuseme') ? 'refusal' : 'end_turn';
-    const reply = stop === 'max_tokens' ? 'Here it comes!\n```html\n<!doctype html><html><body><p>half a ga' : stop === 'refusal' ? '' : said.includes('justtalk') ? 'Sure, tell me more.'
-      : String(body.system).includes('Making creations') ? 'Nice!\n```creation\nCaptain Cloud\nPowers: rain\n```' : 'Here you go!\n```html\n' + GAME + '\n```';
-    res.writeHead(200, { 'content-type': 'text/event-stream' });
-    const ev = (type, data) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
-    ev('message_start', { message: { ...base, stop_reason: null, content: [], usage: { input_tokens: 100, output_tokens: 1 } } });
-    if (reply) {
-      ev('content_block_start', { index: 0, content_block: { type: 'text', text: '' } });
-      ev('content_block_delta', { index: 0, delta: { type: 'text_delta', text: reply } });
-      ev('content_block_stop', { index: 0 });
-    }
-    ev('message_delta', { delta: { stop_reason: stop, stop_sequence: null }, usage: { output_tokens: 50 } });
-    ev('message_stop', {}); res.end();
-  });
+    const text = stop === 'max_tokens' ? 'Here it comes!\n```html\n<!doctype html><html><body><p>half a ga' : stop === 'refusal' ? '' : said.includes('justtalk') ? 'Sure, tell me more.'
+      : sys.includes('Making creations') ? 'Nice!\n```creation\nCaptain Cloud\nPowers: rain\n```' : 'Here you go!\n```html\n' + GAME + '\n```';
+    return { text, stop };
+  },
 });
 
-let server, base, dir;
-const jar = {}; // name -> cookie
-async function call(who, method, url, body) {
-  const r = await fetch(base + url, { method, headers: { 'Content-Type': 'application/json', ...(jar[who] ? { cookie: jar[who] } : {}) }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(8000) })
-    .catch((e) => { throw new Error(`${method} ${url}: ${e.message}`); });
-  const sc = r.headers.get('set-cookie'); if (sc) jar[who] = sc.split(';')[0];
-  const ct = r.headers.get('content-type') || '';
-  return { status: r.status, data: ct.includes('json') ? await r.json() : await r.text() };
-}
-
+let app, base, jar, call, dir;
 before(async () => {
-  await new Promise((r) => fake.listen(0, r));
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pp-'));
-  const port = 3100 + Math.floor(Math.random() * 500); base = `http://localhost:${port}`;
-  server = spawn('node', ['server/index.js'], { env: { ...process.env, PORT: port, SESSION_GRACE_MS: '600', SUBMIT_COOLDOWN_MS: '1000', DB_PATH: path.join(dir, 't.db'), ANTHROPIC_API_KEY: 'x',
-    ANTHROPIC_BASE_URL: `http://localhost:${fake.address().port}`, CLOUDFLARE_TURN_API: `http://localhost:${fake.address().port}`,
-    CLOUDFLARE_TURN_KEY_ID: 'key1', CLOUDFLARE_TURN_API_TOKEN: 'tok1', ADMIN_EMAIL: 'a@x.com', ADMIN_PASSWORD: 'adminpw' }, stdio: 'inherit' });
-  for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/me'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+  app = await startApp(fake, (ai) => ({ SESSION_GRACE_MS: '600', SUBMIT_COOLDOWN_MS: '1000', CLOUDFLARE_TURN_API: ai, CLOUDFLARE_TURN_KEY_ID: 'key1', CLOUDFLARE_TURN_API_TOKEN: 'tok1' }));
+  ({ base, jar, call, dir } = app);
 });
-after(() => { server.kill(); fake.close(); fs.rmSync(dir, { recursive: true, force: true }); });
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+after(() => app.stop());
 
 test('pages: / is the public home page, /join and /join/<token> are the join and login page', async () => {
   const home = await call('x', 'GET', '/');
@@ -93,6 +62,42 @@ test('pages: / is the public home page, /join and /join/<token> are the join and
     const r = await fetch(base + url);
     assert.equal(r.status, 200, url);
     assert.match(r.headers.get('content-type'), type, url);
+  }
+});
+
+test('access code: the teacher side opens with one shared code and no account', async () => {
+  assert.equal((await call('c1', 'GET', '/api/classes')).status, 401, 'closed before the code');
+  for (const code of ['', '2', '11', null]) {
+    const r = await call('c1', 'POST', '/api/access', { code });
+    assert.deepEqual([r.status, r.data.error], [401, 'bad_access']);
+  }
+  assert.deepEqual((await call('c1', 'POST', '/api/access', { code: ' 1 ' })).data, { role: 'teacher' });
+  const me = (await call('c1', 'GET', '/api/me')).data;
+  assert.equal(me.role, 'teacher');
+  assert.equal((await call('c1', 'GET', '/api/classes')).status, 200);
+  assert.equal((await call('c1', 'GET', '/api/library')).status, 200);
+  assert.equal((await call('c1', 'GET', '/api/admin/usage')).status, 401, 'the code does not open the admin page');
+  // a second browser with the code is the same teacher and sees the same rooms
+  await call('c2', 'POST', '/api/access', { code: '1' });
+  assert.equal((await call('c2', 'GET', '/api/me')).data.id, me.id);
+  const room = (await call('c1', 'POST', '/api/library/trial-class/room', { lang: 'en', name: 'Shared', consent: true })).data.id;
+  assert.ok((await call('c2', 'GET', '/api/classes')).data.some((c) => c.id === room));
+  await call('c1', 'POST', '/api/logout');
+  assert.equal((await call('c1', 'GET', '/api/me')).status, 401);
+  // the pages ask for the code in a popup instead of sending people away
+  for (const f of ['teacher.html', 'course.html', 'library.html']) assert.match(fs.readFileSync(path.join(ROOT, 'public', f), 'utf8'), /await teacherGate\(\)/, f);
+  assert.match((await call('x', 'GET', '/join')).data, /id="codeHere"/, 'the teacher tab of the join page asks for the code');
+  // a wrong access code and a wrong class code are two different messages
+  const strings = fs.readFileSync(path.join(ROOT, 'public', 'common.js'), 'utf8');
+  for (const text of ["bad_code: 'Class code not found'", "bad_access: 'That code is not right'", "bad_code: 'Sinif kodu tapılmadı'", "bad_access: 'Kod düz deyil'"]) assert.ok(strings.includes(text), text);
+  assert.equal((await call('x', 'POST', '/api/join', { code: 'ZZZZZ', nickname: 'Ali', pin: '1234' })).data.error, 'bad_code');
+});
+
+test('access code: ACCESS_CODE= (empty) turns it off, another value replaces it', async () => {
+  for (const [value, tries] of [['', [['1', 401], ['', 401]]], ['maple7', [['1', 401], ['maple7', 200]]]]) {
+    const other = await startApp(null, { ACCESS_CODE: value }, 3700);
+    try { for (const [code, status] of tries) assert.equal((await other.call(code, 'POST', '/api/access', { code })).status, status, `ACCESS_CODE=${JSON.stringify(value)}, code ${JSON.stringify(code)}`); }
+    finally { other.stop(); }
   }
 });
 

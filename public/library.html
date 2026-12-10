@@ -5,11 +5,10 @@
 <div class="top"><a id="back" href="/teacher.html" data-t="back"></a><b class="logo">🎮 PromptPlay</b><span class="pill" data-t="lib_h"></span><span class="grow"></span><button class="ghost" id="lang"></button></div>
 <main class="lib" id="main"></main>
 <script type="module">
-import { api, t, getLang, applyI18n, toggleLang, esc, $, toast, langHtml } from '/common.js';
-import { fmt } from '/library-i18n.js';
-applyI18n(); $('#lang').innerHTML = langHtml(); $('#lang').onclick = toggleLang;
-let me;
-try { me = await api('/api/me'); } catch { location = '/join#teacher'; await new Promise(() => {}); } // leaving: do not run the rest of the page
+import { api, teacherGate, t, getLang, initPage, esc, $, toast } from '/common.js';
+import { fmt, modeOptions, approvalOptions, consentBox } from '/library-i18n.js';
+initPage();
+const me = await teacherGate();
 const admin = me.role === 'admin', main = $('#main');
 $('#back').href = admin ? '/admin.html' : '/teacher.html';
 
@@ -22,10 +21,10 @@ const AGES = ['8-11', '12-17'], LENGTHS = ['one', 'short', 'long'], THEMES = ['s
 const filters = { age: '', theme: '', length: '', programme: '', q: '' };
 let facets = null;
 
+// Age range, number of sessions and minutes per session, as text: for the pills and for the summary for parents.
+const facts = (c) => [fmt(t('lib_agesFmt'), { a: c.age.min, b: c.age.max }), c.sessions === 1 ? t('len_one') : fmt(t('lib_sessionsN'), { n: c.sessions }), fmt(t('lib_mins'), { a: c.minutes[0], b: c.minutes[1] })];
 const metaPills = (c) => [
-  `<span class="pill">${esc(fmt(t('lib_agesFmt'), { a: c.age.min, b: c.age.max }))}</span>`,
-  `<span class="pill soft">${esc(c.sessions === 1 ? t('len_one') : fmt(t('lib_sessionsN'), { n: c.sessions }))}</span>`,
-  `<span class="pill soft">${esc(c.minutes[0] === c.minutes[1] ? fmt(t('lib_mins'), { a: c.minutes[0], b: c.minutes[0] }) : fmt(t('lib_mins'), { a: c.minutes[0], b: c.minutes[1] }))}</span>`,
+  ...facts(c).map((f, i) => `<span class="pill${i ? ' soft' : ''}">${esc(f)}</span>`),
   `<span class="pill soft">${c.levels?.length ?? c.levels} ${esc(t('levelsN'))}</span>`,
   ...c.programmes.map((p) => `<span class="pill soft">${esc(t('pr_' + p))}</span>`),
   ...(admin && c.hidden ? [`<span class="pill warn">${esc(t('lib_hidden'))}</span>`] : []),
@@ -63,7 +62,7 @@ function chips() {
 async function grid() {
   const qs = new URLSearchParams(Object.entries(filters).filter(([, v]) => v));
   const { courses } = await api('/api/library?' + qs);
-  $('#grid').innerHTML = courses.map((c) => `<a class="libcard" href="#${esc(c.id)}">
+  $('#grid').innerHTML = courses.map((c) => `<a class="card libcard" href="#${esc(c.id)}">
       <div class="lc-top"><span class="lc-emoji" aria-hidden="true">${esc(c.emoji)}</span><div><b>${esc(pick(c.title))}</b><span class="muted">${esc(pick(c.promise))}</span></div></div>
       <div class="metas">${metaPills(c)}</div></a>`).join('') || `<p class="muted">${t('lib_none')}</p>`;
 }
@@ -73,8 +72,7 @@ async function detail(id) {
   let d;
   try { d = await api('/api/library/' + encodeURIComponent(id)); } catch { location.hash = ''; return; }
   const c = d.course, other = cl === 'az' ? 'en' : 'az', goals = c.goals[cl] || c.goals[other] || [];
-  const summaryText = [pick(c.title), pick(c.promise), [fmt(t('lib_agesFmt'), { a: c.age.min, b: c.age.max }), c.sessions === 1 ? t('len_one') : fmt(t('lib_sessionsN'), { n: c.sessions }),
-    fmt(t('lib_mins'), { a: c.minutes[0], b: c.minutes[1] })].join(' · '), '', t('lib_parentGoals'), ...goals.map((g) => '- ' + g)].join('\n');
+  const summaryText = [pick(c.title), pick(c.promise), facts(c).join(' · '), '', t('lib_parentGoals'), ...goals.map((g) => '- ' + g)].join('\n');
   document.title = pick(c.title) + ' – PromptPlay';
   main.innerHTML = `<div class="libdetail"><a href="#" id="toList">${t('lib_back')}</a>
     <h1><span aria-hidden="true">${esc(c.emoji)}</span> ${esc(pick(c.title))}</h1>
@@ -96,9 +94,10 @@ async function detail(id) {
         <button id="openRoom" aria-expanded="false">${t('lib_openRoom')}</button>
         <form class="roomform" id="roomForm" hidden>
           <label for="rn">${t('roomName')}</label><input id="rn" maxlength="60" value="${esc(pick(c.title).slice(0, 60))}" required>
-          <label for="ap">${t('approvalMode')}</label><select id="ap"><option value="ai">${t('approval_ai')}</option><option value="teacher">${t('approval_teacher')}</option></select>
+          <label for="md">${t('lib_roomType')}</label><select id="md">${modeOptions()}</select>
+          <label for="ap">${t('approvalMode')}</label><select id="ap">${approvalOptions()}</select>
           <label for="dl">${t('dailyLimit')}</label><input id="dl" type="number" min="1" value="30">
-          <label style="display:flex;gap:.5rem;align-items:flex-start;color:inherit"><input type="checkbox" id="cc" style="width:auto;margin-top:.3rem">${t('consent')}</label>
+          ${consentBox('cc')}
           <p class="err" id="err" role="alert"></p><button id="mk">${t('create')}</button></form>
         <p class="muted help" style="margin-top:.6rem">${t('lib_copyHelp')}</p><button class="ghost" id="copy">${t('lib_copy')}</button>`}
       <button class="ghost" id="parent">${t('lib_parent')}</button>
@@ -111,12 +110,14 @@ async function detail(id) {
     toast(t('lib_parentCopied'), 'ok');
   };
   if (admin) return;
+  // The education centre links here with ?mode=self: the form opens ready for a self-paced room.
+  if (new URLSearchParams(location.search).get('mode') === 'self') { $('#md').value = 'self'; $('#roomForm').hidden = false; $('#openRoom').setAttribute('aria-expanded', 'true'); }
   $('#openRoom').onclick = () => { $('#roomForm').hidden = !$('#roomForm').hidden; $('#openRoom').setAttribute('aria-expanded', String(!$('#roomForm').hidden)); if (!$('#roomForm').hidden) $('#rn').focus(); };
   $('#roomForm').onsubmit = async (e) => {
     e.preventDefault();
     if (!$('#cc').checked) return ($('#err').textContent = t('consentNeeded'));
     try {
-      const r = await api(`/api/library/${encodeURIComponent(c.id)}/room`, 'POST', { lang: cl, name: $('#rn').value, consent: true, daily_limit: +$('#dl').value, approval: $('#ap').value });
+      const r = await api(`/api/library/${encodeURIComponent(c.id)}/room`, 'POST', { lang: cl, name: $('#rn').value, consent: true, daily_limit: +$('#dl').value, approval: $('#ap').value, mode: $('#md').value });
       location = '/teacher.html?class=' + r.id;
     } catch (x) { $('#err').textContent = x.code === 'name' ? t('roomName') : t(x.code); }
   };

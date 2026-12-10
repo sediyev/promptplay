@@ -1,0 +1,678 @@
+{
+  "id": "builder",
+  "order": 2,
+  "emoji": "🛠️",
+  "title": { "az": "Qurucu", "en": "Builder" },
+  "tagline": {
+    "az": "Köməkçi ilə hekayə və oyun qur, sonra onları addım-addım yaxşılaşdır.",
+    "en": "Build real things with the helper and make them better step by step."
+  },
+  "description": {
+    "az": "İkinci pillə. Uşaqlar köməkçi ilə hekayə yazır, sadə oyun qurur və elm mövzusunu izah edir. Əsas vərdiş budur: hər dəfə bir şeyi dəyiş, nəticəni sına, sonra nə edəcəyinə qərar ver. Uşaqlar həm də təfərrüatla təsvir etməyi, hekayəni və oyunu əvvəlcədən planlamağı, nəyin alınmadığını köməkçiyə aydın deməyi və fikri sadə izah etməyi öyrənir. Bir dərs üçün dərs planı ilə iş vərəqi kifayətdir. Səviyyəni «Hekayə Studiyası» və «Elm İzahçıları» kurslarından əvvəl və ya onlarla yanaşı keçin. Missiyaları uşaqlar evdə və ya dərsin sonunda sərbəst keçə bilər.",
+    "en": "The second step. Children build real things with the helper: a story, a simple game and a science explanation. The main habit is this: change one thing at a time, test the result, then decide what to do next. Children also learn to describe with details, to plan a story and a game before asking for them, to tell the helper clearly what went wrong and to explain an idea simply. The lesson plan and the worksheet are enough for one lesson. Use the level before or alongside the courses 'Storytelling Studio' and 'Science Explainers'. Children can play the missions on their own, at home or at the end of a lesson."
+  },
+  "age": { "min": 8, "max": 17 },
+  "skills": {
+    "az": [
+      "Hər dəfə bir şeyi dəyişir, nəticəni sınayır və növbəti addımı özü seçir.",
+      "Personajı və məkanı «böyük» və ya «gözəl» demək əvəzinə təfərrüatla təsvir edir: nə görünür, nə eşidilir, nə iyi gəlir.",
+      "Hekayəni (başlanğıc, problem, dönüş, son) və sadə oyunu (məqsəd, qələbə, məğlubiyyət, idarəetmə) istəməzdən əvvəl planlayır.",
+      "Nəyin alınmadığını köməkçiyə aydın deyir və fikri gündəlik nümunə və müqayisə ilə sadə izah edir."
+    ],
+    "en": [
+      "Changes one thing at a time, tests the result and decides what to try next.",
+      "Describes characters and places with details and the senses instead of 'big' or 'nice'.",
+      "Plans a story (beginning, problem, twist, ending) and a simple game (goal, win, lose, controls) before asking for it.",
+      "Tells the helper clearly what went wrong, and explains an idea simply with an everyday example and a comparison."
+    ]
+  },
+  "courses": ["storytelling-studio", "science-explainers"],
+  "materials": [
+    {
+      "id": "one-change-lesson",
+      "type": "lesson-plan",
+      "emoji": "🔁",
+      "minutes": 45,
+      "title": { "az": "Dərs: hər dəfə bir dəyişiklik", "en": "Lesson: one change at a time" },
+      "summary": {
+        "az": "45 dəqiqəlik hazır dərs. Uşaqlar köməkçinin ilk cavabını üç dövrədə yaxşılaşdırır: dəyiş, sına, qərar ver.",
+        "en": "A ready 45 minute lesson. Children improve the helper's first answer in three rounds: change, test, decide."
+      },
+      "body": {
+        "az": [
+          "## Məqsəd",
+          "Dərsin sonunda hər uşaq köməkçinin cavabını addım-addım yaxşılaşdıra bilir: hər dəfə **bir şeyi dəyişir**, nəticəni **sınayır** və növbəti addıma **qərar verir**.",
+          "",
+          "## Lazım olanlar",
+          "- Hamının görə bildiyi ekran və ya hər cütə bir cihaz",
+          "- Hər uşağa «Qurucunun dəftəri» iş vərəqi",
+          "- Lövhə, kağız və karandaş",
+          "- İstəsəniz, «Hekayə Studiyası» və ya «Elm İzahçıları» kursu ilə açılmış otaq",
+          "",
+          "## Dərsin gedişi",
+          "1. **İsinmə, 5 dəqiqə.** Sinfə danışın: «Çayım dadsız idi. İçinə eyni anda şəkər, limon və nanə atdım. İndi çox dadlıdır. Hansı kömək etdi?» Uşaqlar fərqli cavablar verəcək. Soruşun: «Bunu necə dəqiq bilmək olardı?» Cavab: bir-bir əlavə edib hər dəfə dadına baxmaqla.",
+          "2. **Əsas fikir, 10 dəqiqə.** Lövhəyə üç söz yazın: **DƏYİŞ, SINA, QƏRAR VER**. Ekranda köməkçidən istəyin: «Meşədə yaşayan əjdaha haqqında dörd cümləlik hekayə yaz.» Cavabı ucadan oxuyun. Deyin: bu, ilk variantdır, qurucunun işi indi başlayır. Uşaqlardan nəyi dəyişmək istədiklərini soruşun və hamısını lövhəyə yazın.",
+          "3. **Birlikdə üç dövrə, 10 dəqiqə.** Siyahıdan səsvermə ilə **yalnız bir** dəyişiklik seçin və köməkçiyə yazın. Yeni cavabı oxuyun, bu, sınaqdır. Soruşun: «Yaxşılaşdı, pisləşdi, yoxsa eyni qaldı? Saxlayaq, yoxsa geri qaytaraq?» Bunu üç dəfə təkrarlayın. Hər dövrəni lövhədə qeyd edin: nəyi dəyişdik, nə oldu, sonra nə edirik.",
+          "4. **Sərbəst iş, 15 dəqiqə.** Cütlər iş vərəqini doldurur. Otağınız varsa, öz hekayəsi və ya oyunu üzərində üç dövrə edir və hər dövrəni vərəqə yazır.",
+          "5. **Yekun, 5 dəqiqə.** Hər cüt bir cümlə deyir: «Ən çox kömək edən dəyişiklik bu oldu: ...»",
+          "",
+          "## Nəyə diqqət edək",
+          "- Uşaq bir istəkdə beş dəyişiklik yazırsa, soruşun: «Hansı birinci olsun?»",
+          "- Uşaq «pisdir» və ya «işləmir» deyirsə, iki sual verin: «Nə baş verdi? Sən nə gözləyirdin?»",
+          "- Dəyişiklik işi pisləşdiribsə, geri qayıtmaq da yaxşı qərardır. Bunu ucadan tərifləyin.",
+          "- Uşaqlara xatırladın: ad, məktəb, ünvan və telefon nömrəsi yazılmır. Bütün adlar uydurma olur.",
+          "",
+          "> Dərsdən sonra uşaqlar missiya xəritəsində «Bir dəyişiklik, bir sınaq» missiyasını sərbəst keçə bilər."
+        ],
+        "en": [
+          "## Goal",
+          "By the end of the lesson every child can improve the helper's answer step by step: they **change one thing**, **test** the result and **decide** on the next step.",
+          "",
+          "## You need",
+          "- A screen everyone can see, or one device for each pair",
+          "- The worksheet 'The builder's notebook', one for each child",
+          "- A board, paper and pencils",
+          "- If you like, a room opened with the course 'Storytelling Studio' or 'Science Explainers'",
+          "",
+          "## Steps",
+          "1. **Warm up, 5 minutes.** Tell the class: 'My tea had no taste. I put in sugar, lemon and mint, all at the same time. Now it is delicious. Which one helped?' The children will give different answers. Ask: 'How could we have known for sure?' The answer: by adding them one at a time and tasting after each one.",
+          "2. **The big idea, 10 minutes.** Write three words on the board: **CHANGE, TEST, DECIDE**. On the screen, ask the helper: 'Write a four sentence story about a dragon who lives in a forest.' Read the answer aloud. Say: this is a first draft, and the builder's work starts now. Ask the children what they would like to change and write all of it on the board.",
+          "3. **Three rounds together, 10 minutes.** Let the class vote for **only one** change from the list and write it to the helper. Read the new answer, this is the test. Ask: 'Did it get better, worse or stay the same? Do we keep it or go back?' Do this three times. Log each round on the board: what we changed, what happened, what we do next.",
+          "4. **Own work, 15 minutes.** Pairs fill in the worksheet. If you have a room, they do three rounds on their own story or game and write each round on the sheet.",
+          "5. **Wrap up, 5 minutes.** Each pair says one sentence: 'The change that helped the most was ...'",
+          "",
+          "## What to watch for",
+          "- When a child puts five changes into one request, ask: 'Which one goes first?'",
+          "- When a child says 'it is bad' or 'it does not work', ask two questions: 'What happened? What did you expect?'",
+          "- If a change made things worse, going back is a good decision too. Praise it out loud.",
+          "- Remind the children: no names, school, address or phone number. Every name is made up.",
+          "",
+          "> After the lesson, children can play the mission 'One change, one test' on the mission map by themselves."
+        ]
+      }
+    },
+    {
+      "id": "builder-notebook",
+      "type": "worksheet",
+      "emoji": "📓",
+      "minutes": 20,
+      "title": { "az": "İş vərəqi: qurucunun dəftəri", "en": "Worksheet: the builder's notebook" },
+      "summary": {
+        "az": "Çap olunan vərəq. Uşaq solğun cümləni canlandırır, hekayəni dörd hissədə planlayır, nəyin alınmadığını aydın yazır və üç dövrəsini qeyd edir.",
+        "en": "A printable sheet. The child brings a flat sentence to life, plans a story in four parts, writes clearly what went wrong and logs three rounds."
+      },
+      "body": {
+        "az": [
+          "## 1. Solğun cümləni canlandır",
+          "Cümlə belədir: «Meşə gözəl idi.» İndi «gözəl» sözünü işlətmədən yaz.",
+          "Orada nə **görürsən**?",
+          "___",
+          "Nə **eşidirsən**?",
+          "___",
+          "Nə **iyləyirsən** və ya nəyə **toxunursan**?",
+          "___",
+          "",
+          "## 2. Hekayəni planla",
+          "Qəhrəmanın uydurma adı:",
+          "___",
+          "**Başlanğıc.** O kimdir və nə istəyir?",
+          "___",
+          "**Problem.** Yolunda nə dayanır?",
+          "___",
+          "**Dönüş.** Heç kimin gözləmədiyi nə baş verir?",
+          "___",
+          "**Son.** Hər şey necə bitir?",
+          "___",
+          "",
+          "## 3. Nə alınmadı?",
+          "Köməkçidən pişiyin yumaq yığdığı oyun istədin. Oyunda pişik divarların içindən keçir. «İşləmir» yazma, iki cümlə yaz.",
+          "**Nə baş verdi:**",
+          "___",
+          "**Nə gözləyirdim:**",
+          "___",
+          "",
+          "## 4. Mənim üç dövrəm",
+          "Hər dövrədə yalnız **bir** şeyi dəyiş. Sınayandan sonra qərarını yaz: saxlayıram və ya geri qaytarıram.",
+          "**Dövrə 1.** Nəyi dəyişdim, nə oldu, qərarım nədir?",
+          "___",
+          "**Dövrə 2.** Nəyi dəyişdim, nə oldu, qərarım nədir?",
+          "___",
+          "**Dövrə 3.** Nəyi dəyişdim, nə oldu, qərarım nədir?",
+          "___",
+          "",
+          "## 5. Bunu bacarıram",
+          "- [ ] «Böyük» və «gözəl» əvəzinə təfərrüat yaza bilirəm",
+          "- [ ] Hekayəmdə başlanğıc, problem, dönüş və son var",
+          "- [ ] Nəyin alınmadığını iki cümlə ilə deyə bilirəm",
+          "- [ ] Hər dəfə bir şeyi dəyişirəm və nəticəni sınayıram"
+        ],
+        "en": [
+          "## 1. Bring a flat sentence to life",
+          "The sentence is: 'The forest was nice.' Now write without the word 'nice'.",
+          "What do you **see** there?",
+          "___",
+          "What do you **hear**?",
+          "___",
+          "What do you **smell** or **touch**?",
+          "___",
+          "",
+          "## 2. Plan the story",
+          "The made-up name of your hero:",
+          "___",
+          "**Beginning.** Who are they and what do they want?",
+          "___",
+          "**Problem.** What stands in the way?",
+          "___",
+          "**Twist.** What happens that nobody expected?",
+          "___",
+          "**Ending.** How does it all finish?",
+          "___",
+          "",
+          "## 3. What went wrong?",
+          "You asked the helper for a game where a cat collects balls of wool. In the game the cat walks through the walls. Do not write 'It does not work', write two sentences.",
+          "**What happened:**",
+          "___",
+          "**What I expected:**",
+          "___",
+          "",
+          "## 4. My three rounds",
+          "Change only **one** thing in each round. After you test it, write your decision: I keep it, or I go back.",
+          "**Round 1.** What did I change, what happened, what do I decide?",
+          "___",
+          "**Round 2.** What did I change, what happened, what do I decide?",
+          "___",
+          "**Round 3.** What did I change, what happened, what do I decide?",
+          "___",
+          "",
+          "## 5. I can do this",
+          "- [ ] I can write details instead of 'big' and 'nice'",
+          "- [ ] My story has a beginning, a problem, a twist and an ending",
+          "- [ ] I can say what went wrong in two sentences",
+          "- [ ] I change one thing at a time and test the result"
+        ]
+      }
+    },
+    {
+      "id": "build-and-improve",
+      "type": "idea-cards",
+      "emoji": "🧰",
+      "minutes": 10,
+      "title": { "az": "İdeya kartları: qur və yaxşılaşdır", "en": "Idea cards: build it, then improve it" },
+      "summary": {
+        "az": "On qısa layihə ideyası: hekayə, oyun və izah. Hər kartda nə qurmaq lazım olduğu və sınamaq üçün bir dəyişiklik var.",
+        "en": "Ten short project ideas: stories, games and explanations. Each card says what to build and gives one change to test."
+      },
+      "body": {
+        "az": [
+          "Kartları kəsib qutuya yığın. Hər uşaq və ya cüt bir kart çəkir, köməkçi ilə qurur, sonra kartdakı **bir** dəyişikliyi sınayır və işin yaxşılaşıb-yaxşılaşmadığını deyir.",
+          "",
+          "1. **Sirli qonşu.** Uydurma bir personajı «böyük», «gözəl» və «yaxşı» sözləri olmadan təsvir et. *Bir dəyişiklik:* onun çıxardığı bir səsi əlavə et.",
+          "2. **Gizli guşə.** Bir məkanı təsvir et: orada nə görürsən, nə eşidirsən, nə iyləyirsən? *Bir dəyişiklik:* günün vaxtını dəyiş, gündüzü gecə et.",
+          "3. **Dörd cümləlik hekayə.** Başlanğıc, problem, dönüş və son: hər birinə bir cümlə. *Bir dəyişiklik:* yalnız dönüşü başqası ilə əvəz et.",
+          "4. **Üç cəhd.** Qəhrəman problemi üç dəfə həll etməyə çalışır, üçüncüsü alınır. *Bir dəyişiklik:* ikinci cəhdi daha gülməli et.",
+          "5. **Tullanan qurbağa.** Oyunun planını yaz: məqsəd, necə udursan, necə uduzursan, hansı düymələrlə oynayırsan. Sonra oyunu istə. *Bir dəyişiklik:* yalnız qurbağanın sürətini dəyiş.",
+          "6. **Ulduz tutan səbət.** Göydən ulduzlar düşür, sən onları səbətlə tutursan. Əvvəlcə planı yaz. *Bir dəyişiklik:* xal sayğacı əlavə et.",
+          "7. **Nə baş verdi?** Oyununda alınmayan bir şey tap və köməkçiyə iki cümlə yaz: nə baş verdi, sən nə gözləyirdin. *Bir dəyişiklik:* yalnız həmin şeyi düzəltməsini istə.",
+          "8. **Mətbəxdən nümunə.** Köməkçidən buzun niyə əridiyini mətbəxdən bir nümunə ilə izah etməsini istə. *Bir dəyişiklik:* mətbəx nümunəsini həyətdən bir nümunə ilə əvəz et.",
+          "9. **Bu, nəyə bənzəyir?** Bitkinin suyu necə içdiyi haqqında üç müqayisə istə və ən yaxşısını seç. *Bir dəyişiklik:* izahı yeddi yaşlı uşaq üçün sadələşdir.",
+          "10. **Üç suallıq viktorina.** Mövzun haqqında üç sual və hər birinə bir ipucu hazırla. *Bir dəyişiklik:* səhv cavablardan birini daha inandırıcı et.",
+          "",
+          "> Qayda: bütün adlar uydurma olur. Öz adımızı, məktəbimizi, ünvanımızı və telefon nömrəmizi yazmırıq. Elm faktlarını kitabdan və ya müəllimdən yoxlayırıq."
+        ],
+        "en": [
+          "Cut the cards out and put them in a box. Each child or pair draws a card, builds it with the helper, then tests the **one** change on the card and says whether the work got better.",
+          "",
+          "1. **Mystery neighbour.** Describe a made-up character without the words 'big', 'nice' or 'good'. *One change:* add one sound the character makes.",
+          "2. **Secret corner.** Describe a place: what do you see, hear and smell there? *One change:* change the time of day, turn day into night.",
+          "3. **Four sentence story.** Beginning, problem, twist and ending: one sentence for each. *One change:* swap only the twist for another one.",
+          "4. **Three tries.** The hero tries to solve the problem three times, and the third try works. *One change:* make the second try funnier.",
+          "5. **Jumping frog.** Write the plan of the game: the goal, how you win, how you lose, which keys you play with. Then ask for the game. *One change:* change only the speed of the frog.",
+          "6. **Star basket.** Stars fall from the sky and you catch them in a basket. Write the plan first. *One change:* add a score counter.",
+          "7. **What happened?** Find one thing in your game that went wrong and write two sentences to the helper: what happened and what you expected. *One change:* ask it to fix that one thing only.",
+          "8. **An example from the kitchen.** Ask the helper to explain why ice melts with an example from the kitchen. *One change:* swap it for an example from the yard.",
+          "9. **What is it like?** Ask for three comparisons for how a plant drinks water and choose the best one. *One change:* make the explanation simple enough for a seven year old.",
+          "10. **Three question quiz.** Prepare three questions about your topic, each with a hint. *One change:* make one of the wrong answers more believable.",
+          "",
+          "> One rule: every name is made up. We never write our own name, school, address or phone number. We check science facts in a book or with the teacher."
+        ]
+      }
+    },
+    {
+      "id": "builders-talk",
+      "type": "discussion",
+      "emoji": "💬",
+      "minutes": 15,
+      "title": { "az": "Müzakirə: yaxşı qurucu necə işləyir?", "en": "Discussion: how does a good builder work?" },
+      "summary": {
+        "az": "Sinif söhbəti üçün altı sual, hər birində nəyə qulaq asmaq lazım olduğu və qısa yekun. Kompüter lazım deyil.",
+        "en": "Six questions for a class talk, each with what to listen for and a short summing up. No computer needed."
+      },
+      "body": {
+        "az": [
+          "Dairə şəklində oturun. Hər sualdan sonra bir neçə uşağı dinləyin, sonra qısa yekun vurun. Uşaqlar öz hekayə və oyunlarından nümunə gətirsə, lap yaxşı olar.",
+          "",
+          "## Suallar",
+          "1. **Köməkçinin ilk cavabı hazır işdirmi?** *Qulaq asın:* «bəli, onsuz da yaxşıdır». Yekun: ilk cavab ilk variantdır. Qurucu onu oxuyur, sınayır və yaxşılaşdırır.",
+          "2. **Niyə hər dəfə yalnız bir şeyi dəyişirik?** *Qulaq asın:* «hamısını birdən demək daha tezdir». Yekun: beş şeyi birdən dəyişsən, hansının kömək etdiyini, hansının korladığını bilməzsən.",
+          "3. **Hansı cümlə daha çox şey göstərir: «İt böyük idi», yoxsa «İtin başı qapının dəstəyinə çatırdı»? Niyə?** Yekun: «böyük» hər kəsin ağlında fərqlidir. Təfərrüat isə hamıya eyni şəkli göstərir.",
+          "4. **Hekayəni hadisələrin siyahısından nə fərqləndirir?** *Qulaq asın:* «problem» sözünü kim deyəcək. Yekun: kimsə nəsə istəyir, yolunda problem durur, gözlənilməz dönüş olur və hər şey bir sonla bitir.",
+          "5. **Oyunun istədiyin kimi işləmir. Köməkçiyə nə yazarsan?** *Qulaq asın:* «işləmir», «düzəlt». Yekun: iki cümlə yazırıq: nə baş verdi və mən nə gözləyirdim.",
+          "6. **Bir fikri həqiqətən başa düşdüyünü necə bilirsən?** *Qulaq asın:* «əzbər deyə bilirəm». Yekun: onu özündən kiçik uşağa gündəlik nümunə və müqayisə ilə izah edə bilirsənsə, başa düşmüsən. Köməkçi də səhv edə bilər, ona görə faktı kitabdan və ya müəllimdən yoxlayırıq.",
+          "",
+          "## Yekun cümlə",
+          "Lövhəyə yazın və birlikdə oxuyun: «Birini dəyişirəm, sınayıram, qərarı mən verirəm.»"
+        ],
+        "en": [
+          "Sit in a circle. After each question listen to a few children, then sum up briefly. It is even better when children bring examples from their own stories and games.",
+          "",
+          "## Questions",
+          "1. **Is the helper's first answer the finished work?** *Listen for:* 'yes, it is good enough already'. Sum up: the first answer is a first draft. A builder reads it, tests it and improves it.",
+          "2. **Why do we change only one thing at a time?** *Listen for:* 'it is faster to say everything at once'. Sum up: if you change five things together, you cannot tell which one helped and which one spoiled it.",
+          "3. **Which sentence shows you more: 'The dog was big' or 'The dog's head reached the door handle'? Why?** Sum up: 'big' is different in everyone's mind. A detail shows everyone the same picture.",
+          "4. **What makes a story different from a list of events?** *Listen for:* who says the word 'problem'. Sum up: someone wants something, a problem stands in the way, there is a surprising twist, and it all comes to an ending.",
+          "5. **Your game does not work the way you wanted. What do you write to the helper?** *Listen for:* 'it does not work', 'fix it'. Sum up: we write two sentences: what happened and what I expected.",
+          "6. **How do you know that you really understand an idea?** *Listen for:* 'I can say it by heart'. Sum up: you understand it when you can explain it to a younger child with an everyday example and a comparison. The helper can be wrong too, so we check the facts in a book or with the teacher.",
+          "",
+          "## Closing sentence",
+          "Write it on the board and read it together: 'I change one thing, I test it, and I make the decision.'"
+        ]
+      }
+    },
+    {
+      "id": "paper-plane-lab",
+      "type": "unplugged",
+      "emoji": "✈️",
+      "minutes": 25,
+      "title": { "az": "Kompütersiz oyun: kağız təyyarə laboratoriyası", "en": "Unplugged game: the paper plane lab" },
+      "summary": {
+        "az": "Komandalar kağız təyyarəni hər dövrədə yalnız bir dəyişikliklə yaxşılaşdırır və nəticəni ölçür. «Dəyiş, sına, qərar ver» vərdişi əl işi ilə möhkəmlənir.",
+        "en": "Teams improve a paper plane with only one change per round and measure the result. The habit of 'change, test, decide' is learned with the hands."
+      },
+      "body": {
+        "az": [
+          "## Hazırlıq",
+          "Hər komandaya (iki və ya üç uşaq) bir neçə vərəq və karandaş lazımdır. Döşəmədə start xətti seçin. Təyyarələr yalnız boş divara tərəf atılır, adamlara tərəf yox.",
+          "",
+          "## Oyun",
+          "1. Hər komanda sadə bir təyyarə qatlayır və start xəttindən atır. Neçə addım uzağa uçduğunu ölçür və yazır. Bu, ilk variantdır.",
+          "2. Qaydanı deyin: hər dövrədə **yalnız bir şeyi** dəyişmək olar. Məsələn, qanadın ucunu qatlamaq, burnu ağırlaşdırmaq və ya qanadı enlətmək.",
+          "3. Komanda dəyişikliyi edir və təyyarəni yenə eyni xətdən atır. Hər dəfə eyni uşaq, eyni güclə atır, yoxsa sınaq ədalətli olmaz.",
+          "4. Komanda qərar verir: təyyarə daha uzağa uçdusa, dəyişiklik qalır. Daha yaxına düşdüsə, geri qaytarılır.",
+          "5. Dörd dövrə oynayın. Komanda hər dövrədə üç şey yazır: nəyi dəyişdik, neçə addım uçdu, saxladıq, yoxsa geri qaytardıq.",
+          "",
+          "## Söhbət",
+          "- Hansı dəyişikliyin kömək etdiyini haradan bildiniz?",
+          "- İki şeyi birdən dəyişsəydiniz, nə olardı?",
+          "- Geri qaytarmaq uduzmaqdır, yoxsa öyrənmək?",
+          "- Köməkçi ilə hekayə və ya oyun quranda bu bizə nə öyrədir?",
+          "",
+          "## Davamı",
+          "Cütlərdə oynayın. Bir uşaq təyyarəsi haqqında yalnız «pis uçur» deyir. O biri ona kömək edə bilirmi? Sonra eyni şeyi iki cümlə ilə deyir: «Nə baş verdi: təyyarə dərhal burnu üstə düşür. Nə gözləyirdim: düz uçsun.» İndi məsləhət vermək asandır.",
+          "",
+          "> Yalnız ən uzağa uçan təyyarəni yox, qeydlərini ən səliqəli aparan komandanı da alqışlayın."
+        ],
+        "en": [
+          "## Set up",
+          "Each team (two or three children) needs a few sheets of paper and a pencil. Choose a start line on the floor. Planes are thrown only towards an empty wall, never towards people.",
+          "",
+          "## The game",
+          "1. Each team folds a simple plane and throws it from the start line. They measure how many steps it flew and write the number down. This is the first draft.",
+          "2. Give the rule: in each round you may change **only one thing**. For example, fold the wing tips, make the nose heavier or make the wings wider.",
+          "3. The team makes the change and throws the plane again from the same line. The same child throws each time, with the same strength, or the test is not fair.",
+          "4. The team decides: if the plane flew further, the change stays. If it landed closer, the change is undone.",
+          "5. Play four rounds. In every round the team writes three things: what we changed, how many steps it flew, whether we kept it or went back.",
+          "",
+          "## Talk about it",
+          "- How did you know which change helped?",
+          "- What would have happened if you had changed two things at once?",
+          "- Is going back losing, or is it learning?",
+          "- What does this teach us about building a story or a game with the helper?",
+          "",
+          "## Going further",
+          "Play in pairs. One child says only 'it flies badly' about their plane. Can the other one help? Then the child says it in two sentences: 'What happened: the plane dives nose first straight away. What I expected: it should fly straight.' Now it is easy to give advice.",
+          "",
+          "> Do not cheer only for the plane that flew furthest. Cheer for the team that kept the tidiest notes too."
+        ]
+      }
+    },
+    {
+      "id": "builder-parent-note",
+      "type": "parent-note",
+      "emoji": "💌",
+      "minutes": 5,
+      "title": { "az": "Valideyn məktubu: Qurucu səviyyəsi", "en": "Note for parents: the Builder level" },
+      "summary": {
+        "az": "Valideynlərə göndərmək üçün qısa məktub: uşaq bu pillədə nə öyrənir, evdə nə sınamaq olar və təhlükəsizlik qaydası.",
+        "en": "A short note to send to parents: what the child learns at this level, what to try at home and the safety rule."
+      },
+      "body": {
+        "az": [
+          "Hörmətli valideyn,",
+          "",
+          "Övladınız süni intellektlə işləməyin ikinci pilləsini, **Qurucu** səviyyəsini keçir. Bu pillədə o, köməkçi ilə hekayə yazır, sadə oyun qurur, elm mövzusunu izah edir və işini addım-addım yaxşılaşdırır.",
+          "",
+          "## Bu səviyyədə nə öyrənir",
+          "- Köməkçinin ilk cavabı hazır iş deyil. Uşaq hər dəfə bir şeyi dəyişir, nəticəni sınayır, sonra qərar verir.",
+          "- «Böyük» və ya «gözəl» demək əvəzinə təfərrüatla təsvir edir: nə görünür, nə eşidilir, nə iyi gəlir.",
+          "- Hekayəni və oyunu əvvəlcə kağızda planlayır.",
+          "- Nəsə alınmayanda «işləmir» demir, iki cümlə deyir: nə baş verdi və o, nə gözləyirdi.",
+          "",
+          "## Evdə birlikdə sınayın",
+          "1. **Bir dəyişiklik.** Birlikdə limonad və ya salat hazırlayın. Hər dəfə yalnız bir şey əlavə edin və dadına baxın. Nə dəyişdi?",
+          "2. **Yeri tap.** Evdəki bir yeri adını demədən təsvir edin: orada nə görünür, nə eşidilir, nə iyi gəlir? O biri tapsın.",
+          "3. **Soruşun:** «Bu gün nə qurdun? Hansı bir şeyi dəyişdin və nə oldu?»",
+          "",
+          "## Təhlükəsizlik qaydamız",
+          "Uşaqlar süni intellektə əsl adını, məktəbini, ünvanını, telefon nömrəsini və parolunu yazmır. Hekayə və oyunlarda yalnız uydurma adlardan istifadə edirik. Köməkçinin dediyi faktları kitabdan və ya müəllimdən yoxlayırıq. Bu qaydaları evdə də xatırlatmağınızı xahiş edirik.",
+          "",
+          "Suallarınız olsa, müəllimə yazın."
+        ],
+        "en": [
+          "Dear parent,",
+          "",
+          "Your child is working through **Builder**, the second level of learning to work with AI. At this level they build a story, a simple game and an explanation with the helper, and improve them step by step.",
+          "",
+          "## What they learn at this level",
+          "- The helper's first answer is not the finished work. Your child changes one thing at a time, tests the result, then decides.",
+          "- Instead of saying 'big' or 'nice', they describe with details: what you can see, hear and smell.",
+          "- They plan a story and a game on paper first.",
+          "- When something goes wrong, they do not say 'it does not work'. They say two sentences: what happened and what they expected.",
+          "",
+          "## Try these together at home",
+          "1. **One change.** Make lemonade or a salad together. Add only one thing at a time and taste it. What changed?",
+          "2. **Guess the place.** Describe a place in your home without naming it: what can you see, hear and smell there? The other person guesses.",
+          "3. **Ask:** 'What did you build today? Which one thing did you change, and what happened?'",
+          "",
+          "## Our safety rule",
+          "Children never write their real name, school, address, phone number or password to an AI. In stories and games we only use made-up names. We check the facts the helper gives in a book or with the teacher. Please remind your child of these rules at home too.",
+          "",
+          "If you have any questions, write to the teacher."
+        ]
+      }
+    }
+  ],
+  "missions": [
+    {
+      "id": "one-change-one-test",
+      "type": "quick",
+      "kind": "choice",
+      "emoji": "🔧",
+      "title": { "az": "Bir dəyişiklik, bir sınaq", "en": "One change, one test" },
+      "intro": {
+        "az": "Yaxşı qurucu tələsmir: bir şeyi dəyişir, sınayır, sonra qərar verir. Hər sualda qurucunun addımını seç.",
+        "en": "A good builder does not rush: change one thing, test it, then decide. In each question, pick the builder's move."
+      },
+      "questions": [
+        {
+          "q": { "az": "Köməkçi hekayə yazdı. Hekayə çox uzundur, sonu kədərlidir, qəhrəmanın adı da xoşuna gəlmir. İndi nə edərsən?", "en": "The helper wrote a story. It is too long, the ending is sad and you do not like the hero's name either. What do you do now?" },
+          "options": [
+            { "az": "Hamısını birdən yazıram: qısalt, sonunu şən et, adı dəyiş, bir də əjdaha və qafiyə əlavə et.", "en": "I write it all at once: make it shorter, make the ending happy, change the name, and add a dragon and rhymes too." },
+            { "az": "Birini seçirəm: «Hekayəni beş cümləyə qədər qısalt.» Sonra oxuyub baxıram.", "en": "I pick one: 'Shorten the story to five sentences.' Then I read it and see." },
+            { "az": "Hər şeyi silib tamam başqa hekayə istəyirəm.", "en": "I delete everything and ask for a completely different story." }
+          ],
+          "answer": 1,
+          "why": { "az": "Bir şeyi dəyişəndə onun kömək edib-etmədiyini dərhal görürsən. O biri dəyişikliklər növbəsini gözləyə bilər.", "en": "When you change one thing, you see straight away whether it helped. The other changes can wait their turn." }
+        },
+        {
+          "q": { "az": "Oyununda sürəti, rəngləri və xal sayğacını eyni anda dəyişdin. Oyun daha maraqlı oldu. Nəyi dəqiq bilirsən?", "en": "You changed the speed, the colours and the score counter in your game, all at the same time. The game got more fun. What do you know for sure?" },
+          "options": [
+            { "az": "Sürətin kömək etdiyini", "en": "That the speed helped" },
+            { "az": "Rənglərin kömək etdiyini", "en": "That the colours helped" },
+            { "az": "Hansı dəyişikliyin kömək etdiyini bilmirəm", "en": "I do not know which change helped" }
+          ],
+          "answer": 2,
+          "why": { "az": "Üç şey birdən dəyişəndə hansının kömək etdiyini ayırmaq olmur. Ona görə bir-bir dəyişirik.", "en": "When three things change at once, you cannot tell which one did the trick. That is why we change them one by one." }
+        },
+        {
+          "q": { "az": "Köməkçidən pişiyi daha sürətli etməsini istədin. İndi oyunu udmaq mümkün deyil. Ən yaxşı addım hansıdır?", "en": "You asked the helper to make the cat faster. Now the game is impossible to win. What is the best move?" },
+          "options": [
+            { "az": "«Əvvəlki sürətə qayıt» yazıram və başqa bir dəyişiklik sınayıram.", "en": "I write 'Go back to the old speed' and try a different change." },
+            { "az": "Yeni şeylər əlavə etməyə davam edirəm, bəlkə oyun bir gün özü düzələr və hər şey yaxşı olar.", "en": "I keep adding new things, maybe one day the game will fix itself and everything will be fine." },
+            { "az": "Oyunu bağlayıram, çünki alınmadı.", "en": "I close the game, because it did not work." }
+          ],
+          "answer": 0,
+          "why": { "az": "Geri qayıtmaq uduzmaq deyil, qərardır. Sınaq sənə bu dəyişikliyin uyğun olmadığını göstərdi.", "en": "Going back is not losing, it is a decision. The test showed you that this change did not fit." }
+        },
+        {
+          "q": { "az": "Köməkçi istədiyin dəyişikliyi etdi. İlk növbədə nə edirsən?", "en": "The helper made the change you asked for. What do you do first?" },
+          "options": [
+            { "az": "Dərhal növbəti dəyişikliyi istəyirəm", "en": "I ask for the next change straight away" },
+            { "az": "Nəticəni sınayıram: oxuyuram və ya oynayıram", "en": "I test the result: I read it or play it" },
+            { "az": "Heç baxmadan işi bitmiş sayıram", "en": "I call the work finished without looking" }
+          ],
+          "answer": 1,
+          "why": { "az": "Sınamasan, köməkçinin səni düz başa düşüb-düşmədiyini bilməzsən. Əvvəl sına, sonra davam et.", "en": "Without a test you cannot know whether the helper understood you. Test first, then go on." }
+        },
+        {
+          "q": { "az": "Hansı istək «bir dəyişiklik» istəyidir?", "en": "Which request asks for 'one change'?" },
+          "options": [
+            { "az": "Oyunu daha yaxşı, daha maraqlı, daha gözəl və ümumiyyətlə hamının xoşuna gələn et.", "en": "Make the game better, more interesting, prettier and generally something everybody will like." },
+            { "az": "Hər şeyi dəyiş.", "en": "Change everything." },
+            { "az": "Qurbağa iki dəfə hündür tullansın.", "en": "Make the frog jump twice as high." }
+          ],
+          "answer": 2,
+          "why": { "az": "Bu istək bir şeyi dəyişir və onu dəqiq deyir. Sınamaq da asandır: qurbağa ya hündür tullanır, ya yox.", "en": "This request changes one thing and says it exactly. It is easy to test too: either the frog jumps higher or it does not." }
+        }
+      ]
+    },
+    {
+      "id": "flat-or-vivid",
+      "type": "quick",
+      "kind": "sort",
+      "emoji": "🎨",
+      "title": { "az": "Solğun, yoxsa canlı?", "en": "Flat or vivid?" },
+      "intro": {
+        "az": "Solğun cümlə sadəcə «böyük» və ya «gözəl» deyir. Canlı cümlə isə nə gördüyünü, nə eşitdiyini və nə hiss etdiyini göstərir. Hər cümləni öz qutusuna at.",
+        "en": "A flat sentence only says 'big' or 'nice'. A vivid sentence shows what you see, hear and feel. Drop each sentence into its box."
+      },
+      "buckets": [
+        { "az": "Solğun", "en": "Flat" },
+        { "az": "Canlı", "en": "Vivid" }
+      ],
+      "items": [
+        { "text": { "az": "Mağara böyük idi.", "en": "The cave was big." }, "bucket": 0 },
+        { "text": { "az": "Mağaranın tavanından su damırdı: tıp, tıp.", "en": "Water dripped from the ceiling of the cave: plink, plink." }, "bucket": 1, "why": { "az": "Səsi eşidirsən, ona görə mağara gözünün qabağına gəlir.", "en": "You can hear the sound, so you can picture the cave." } },
+        { "text": { "az": "Bazar gözəl idi.", "en": "The market was nice." }, "bucket": 0 },
+        { "text": { "az": "Bazardan isti çörək və nanə iyi gəlirdi.", "en": "The market smelled of warm bread and mint." }, "bucket": 1 },
+        { "text": { "az": "Əjdaha qəribə idi.", "en": "The dragon was strange." }, "bucket": 0, "why": { "az": "«Qəribə» hər kəsin ağlında fərqlidir. Onun nəyi qəribədir?", "en": "'Strange' is different in everyone's mind. What exactly is strange about it?" } },
+        { "text": { "az": "Əjdahanın pulcuqları köhnə qəpiklər kimi cingildəyirdi.", "en": "The dragon's scales jingled like old coins." }, "bucket": 1 },
+        { "text": { "az": "Otaq yaxşı idi.", "en": "The room was fine." }, "bucket": 0 },
+        { "text": { "az": "Otağın döşəməsi hər addımda cırıldayırdı.", "en": "The floor of the room creaked at every step." }, "bucket": 1 },
+        { "text": { "az": "Robot maraqlı idi.", "en": "The robot was interesting." }, "bucket": 0 },
+        { "text": { "az": "Robotun əlləri buz kimi soyuq, səsi isə xırıltılı idi.", "en": "The robot's hands were as cold as ice and its voice was crackly." }, "bucket": 1, "why": { "az": "Əllərinin soyuqluğunu hiss edirsən, səsini eşidirsən. Robot gözünün qabağında canlanır.", "en": "You feel the cold hands and hear the voice. The robot comes to life in front of you." } }
+      ]
+    },
+    {
+      "id": "story-in-order",
+      "type": "quick",
+      "kind": "order",
+      "emoji": "📚",
+      "title": { "az": "Hekayəni yığ", "en": "Put the story together" },
+      "intro": {
+        "az": "Kirpi Tikanın hekayəsi dağılıb. Cümlələri sıraya düz: başlanğıc, problem, cəhdlər, dönüş və son.",
+        "en": "The story of Tikan the hedgehog has fallen apart. Put the sentences in order: the beginning, the problem, the tries, the twist and the ending."
+      },
+      "steps": [
+        { "az": "Kirpi Tikan hər səhər meşənin ən kiçik çörəkxanasında kökə bişirirdi.", "en": "Every morning Tikan the hedgehog baked buns in the smallest bakery in the forest." },
+        { "az": "Bir səhər gördü ki, unun hamısı yoxa çıxıb.", "en": "One morning he saw that all the flour had vanished." },
+        { "az": "Əvvəlcə dələdən un istədi, amma dələdə yalnız qoz var idi.", "en": "First he asked the squirrel for flour, but the squirrel only had nuts." },
+        { "az": "Sonra yerdəki ağ izin ardınca getdi və köhnə palıdın yanına çıxdı.", "en": "Then he followed a white trail on the ground and came to the old oak." },
+        { "az": "Palıdın altında məlum oldu ki, unu dostları aparıb: onlar gizlicə Tikana ad günü tortu bişirirmiş!", "en": "Under the oak it turned out that his friends had taken the flour: they were secretly baking a birthday cake for Tikan!" },
+        { "az": "Tikan güldü və tortu hamı ilə bölüşdü.", "en": "Tikan laughed and shared the cake with everyone." }
+      ],
+      "why": {
+        "az": "Hekayə belə qurulur: başlanğıc qəhrəmanı tanıdır, problem onu hərəkətə gətirir, o, bir neçə dəfə cəhd edir, dönüş hamını təəccübləndirir, son isə hər şeyi yerinə qoyur.",
+        "en": "This is how a story is built: the beginning introduces the hero, the problem gets him moving, he tries more than once, the twist surprises everyone and the ending puts everything in its place."
+      }
+    },
+    {
+      "id": "it-is-like",
+      "type": "quick",
+      "kind": "match",
+      "emoji": "🔗",
+      "title": { "az": "Bu, nəyə bənzəyir?", "en": "What is it like?" },
+      "intro": {
+        "az": "Yaxşı izah çətin fikri tanış bir şeyə bənzədir. Hər fikri ona uyğun müqayisə ilə cütləşdir.",
+        "en": "A good explanation compares a hard idea to something you already know. Match each idea with the comparison that fits it."
+      },
+      "pairs": [
+        { "left": { "az": "Ürək", "en": "The heart" }, "right": { "az": "Nasos kimi qanı bütün bədənə vurur", "en": "Like a pump, it pushes blood around the whole body" } },
+        { "left": { "az": "Ağciyərlər", "en": "The lungs" }, "right": { "az": "Şar kimi hava ilə dolur və boşalır", "en": "Like balloons, they fill with air and empty again" } },
+        { "left": { "az": "Skelet", "en": "The skeleton" }, "right": { "az": "Çadırın dirəkləri kimi bədəni dik saxlayır", "en": "Like the poles of a tent, it holds the body up" } },
+        { "left": { "az": "Göz qapağı", "en": "The eyelid" }, "right": { "az": "Maşının şüşəsiləni kimi gözü silib təmizləyir", "en": "Like a windscreen wiper on a car, it wipes the eye clean" } },
+        { "left": { "az": "Bitkinin kökü", "en": "The root of a plant" }, "right": { "az": "Süngər kimi torpaqdakı suyu özünə çəkir", "en": "Like a sponge, it soaks up water from the soil" } },
+        { "left": { "az": "Ay", "en": "The Moon" }, "right": { "az": "Güzgü kimi Günəşin işığını əks etdirir", "en": "Like a mirror, it reflects the light of the Sun" } }
+      ]
+    },
+    {
+      "id": "game-plan-gap",
+      "type": "quick",
+      "kind": "choice",
+      "emoji": "🎮",
+      "title": { "az": "Planda nə çatışmır?", "en": "What is missing from the plan?" },
+      "intro": {
+        "az": "Yaxşı oyun planında dörd şey olur: məqsəd (oyunda nə edirsən), qələbə (nə vaxt udursan), məğlubiyyət (nə vaxt uduzursan) və idarəetmə (hansı düymələrlə oynayırsan). Hər planda biri unudulub. Tap!",
+        "en": "A good game plan has four things: the goal (what you do in the game), winning (when you win), losing (when you lose) and the controls (which keys you play with). Each plan forgot one of them. Find it!"
+      },
+      "questions": [
+        {
+          "q": { "az": "Plan: «Dovşan bostanda yerkökü yığır. 10 yerkökü yığanda qalib gəlirsən. Tülkü sənə çatsa, uduzursan.» Nə çatışmır?", "en": "The plan: 'A rabbit collects carrots in the garden. You win when you have 10 carrots. You lose if the fox catches up with you.' What is missing?" },
+          "options": [
+            { "az": "Məqsəd", "en": "The goal" },
+            { "az": "Qələbə", "en": "How to win" },
+            { "az": "Məğlubiyyət", "en": "How to lose" },
+            { "az": "İdarəetmə", "en": "The controls" }
+          ],
+          "answer": 3,
+          "why": { "az": "Plan dovşanı necə hərəkət etdirəcəyini demir. Düymələri köməkçi özü seçəcək, bəlkə də sənin gözlədiyin kimi yox.", "en": "The plan does not say how you move the rabbit. The helper will pick the keys itself, and maybe not the ones you expected." }
+        },
+        {
+          "q": { "az": "Plan: «Raket ox düymələri ilə sağa-sola uçur və ulduz yığır. Üç dəfə buluda dəysən, uduzursan.» Nə çatışmır?", "en": "The plan: 'A rocket flies left and right with the arrow keys and collects stars. You lose if you bump into a cloud three times.' What is missing?" },
+          "options": [
+            { "az": "Məqsəd", "en": "The goal" },
+            { "az": "Qələbə", "en": "How to win" },
+            { "az": "Məğlubiyyət", "en": "How to lose" },
+            { "az": "İdarəetmə", "en": "The controls" }
+          ],
+          "answer": 1,
+          "why": { "az": "Neçə ulduz yığanda qalib gəlirsən? Plan bunu demir, ona görə oyun heç vaxt bitməyə bilər.", "en": "How many stars do you need to win? The plan does not say, so the game might never end." }
+        },
+        {
+          "q": { "az": "Plan: «Pinqvin buzun üstündə balıq yığır və boşluq düyməsi ilə tullanır. 15 balıq yığanda qalib gəlirsən.» Nə çatışmır?", "en": "The plan: 'A penguin collects fish on the ice and jumps with the space bar. You win when you have 15 fish.' What is missing?" },
+          "options": [
+            { "az": "Məqsəd", "en": "The goal" },
+            { "az": "Qələbə", "en": "How to win" },
+            { "az": "Məğlubiyyət", "en": "How to lose" },
+            { "az": "İdarəetmə", "en": "The controls" }
+          ],
+          "answer": 2,
+          "why": { "az": "Uduzmaq mümkün deyilsə, oyun tez darıxdırır. Məsələn, belə yaza bilərsən: üç dəfə suya düşsən, uduzursan.", "en": "If you cannot lose, the game gets boring fast. You could write, for example: fall into the water three times and you lose." }
+        },
+        {
+          "q": { "az": "Plan: «Oyunda bir arı var. O, ox düymələri ilə uçur. 20 xal toplayanda qalib gəlirsən, vaxt bitəndə uduzursan.» Nə çatışmır?", "en": "The plan: 'There is a bee in the game. It flies with the arrow keys. You win at 20 points and you lose when the time runs out.' What is missing?" },
+          "options": [
+            { "az": "Məqsəd", "en": "The goal" },
+            { "az": "Qələbə", "en": "How to win" },
+            { "az": "Məğlubiyyət", "en": "How to lose" },
+            { "az": "İdarəetmə", "en": "The controls" }
+          ],
+          "answer": 0,
+          "why": { "az": "Arı oyunda nə edir və xalı nəyə görə alır? Çiçək yığır, yoxsa yağış damcılarından qaçır? Plan məqsədi demir.", "en": "What does the bee do in the game, and what earns the points? Does it collect flowers or dodge raindrops? The plan does not give the goal." }
+        }
+      ]
+    },
+    {
+      "id": "what-happened",
+      "type": "quick",
+      "kind": "sort",
+      "emoji": "🐞",
+      "title": { "az": "Nə baş verdi, nə gözləyirdim?", "en": "What happened, what did I expect?" },
+      "intro": {
+        "az": "Nəsə alınmayanda köməkçiyə iki şey lazımdır: nə baş verdi və sən nə gözləyirdin. «İşləmir» ona heç nə demir. Cümlələri qutulara at.",
+        "en": "When something goes wrong, the helper needs two things: what happened and what you expected. 'It does not work' tells it nothing. Drop the sentences into the boxes."
+      },
+      "buckets": [
+        { "az": "Nə baş verdi", "en": "What happened" },
+        { "az": "Nə gözləyirdim", "en": "What I expected" },
+        { "az": "Heç nə demir", "en": "Says nothing" }
+      ],
+      "items": [
+        { "text": { "az": "Qurbağa divarın içindən keçir.", "en": "The frog walks through the wall." }, "bucket": 0 },
+        { "text": { "az": "Qurbağa divarın qarşısında dayanmalıdır.", "en": "The frog should stop at the wall." }, "bucket": 1 },
+        { "text": { "az": "İşləmir!", "en": "It does not work!" }, "bucket": 2, "why": { "az": "Nə işləmir? Köməkçi oyuna sənin gözünlə baxa bilmir.", "en": "What does not work? The helper cannot see the game through your eyes." } },
+        { "text": { "az": "Ulduzu tutanda xal artmır.", "en": "The score does not go up when I catch a star." }, "bucket": 0 },
+        { "text": { "az": "Hər ulduz bir xal verməlidir.", "en": "Each star should give one point." }, "bucket": 1 },
+        { "text": { "az": "Pisdir, düzəlt.", "en": "It is bad, fix it." }, "bucket": 2 },
+        { "text": { "az": "Hekayənin ortasında pişiyin adı dəyişir.", "en": "The cat's name changes in the middle of the story." }, "bucket": 0 },
+        { "text": { "az": "Pişiyin adı axıra qədər Məstan qalmalıdır.", "en": "The cat should be called Mestan until the end." }, "bucket": 1 },
+        { "text": { "az": "Yenə alınmadı, nəsə başqa cür et.", "en": "Wrong again, do something different." }, "bucket": 2, "why": { "az": "«Başqa cür» necədir? Nə baş verdiyini və nə gözlədiyini yaz.", "en": "Different how? Write what happened and what you expected." } }
+      ]
+    },
+    {
+      "id": "look-listen-sniff",
+      "type": "offline",
+      "emoji": "👃",
+      "minutes": 15,
+      "title": { "az": "Gör, eşit, iylə", "en": "Look, listen, sniff" },
+      "intro": {
+        "az": "Evdə və ya həyətdə bir yer seç və onu elə təsvir et ki, adını deməsən də tapsınlar. «Böyük» və «gözəl» sözləri qadağandır!",
+        "en": "Pick a place at home or in the yard and describe it so well that people can guess it without hearing its name. The words 'big' and 'nice' are not allowed!"
+      },
+      "needs": { "az": "Kağız, karandaş və tapan bir nəfər", "en": "Paper, a pencil and one person to guess" },
+      "steps": {
+        "az": [
+          "Bir yer seç (mətbəx, eyvan, həyət) və adını heç kimə demə.",
+          "Orada bir dəqiqə sakit dayan. Nə görürsən, nə eşidirsən, nə iyləyirsən, nəyə toxunursan?",
+          "Hər biri üçün bir cümlə yaz. «Böyük», «gözəl» və «yaxşı» sözlərini işlətmə.",
+          "Cümlələri bir-bir oxu. O biri adam hər cümlədən sonra yeri təxmin etsin.",
+          "Hansı cümlədən sonra tapdığını qeyd et. Sonra bir cümləni daha dəqiq et və başqa birinə oxuyub sına."
+        ],
+        "en": [
+          "Pick a place (the kitchen, the balcony, the yard) and do not tell anyone its name.",
+          "Stand still there for one minute. What do you see, hear and smell, and what can you touch?",
+          "Write one sentence for each. Do not use the words 'big', 'nice' or 'good'.",
+          "Read the sentences one at a time. After each one, let the other person guess the place.",
+          "Note which sentence gave it away. Then make one sentence more exact and test it on someone else."
+        ]
+      },
+      "show": {
+        "az": "Müəlliminə və ya bir böyüyə cümlələrini göstər və hansı təfərrüatın yeri tapmağa kömək etdiyini de.",
+        "en": "Show your sentences to your teacher or a grown-up, and say which detail helped to guess the place."
+      }
+    },
+    {
+      "id": "paper-board-game",
+      "type": "offline",
+      "emoji": "🎲",
+      "minutes": 25,
+      "title": { "az": "Kağızda oyun qur", "en": "Build a game on paper" },
+      "intro": {
+        "az": "Qurucu köməkçidən oyun istəməzdən əvvəl plan yazır. Öz stolüstü oyununu planla, oyna, sonra bir qaydanı dəyişib yenə sına.",
+        "en": "A builder writes a plan before asking the helper for a game. Plan your own board game, play it, then change one rule and test it again."
+      },
+      "needs": { "az": "Kağız, karandaş, bir qəpik, hər oyunçuya bir düymə və ya paxla, bir oyun yoldaşı", "en": "Paper, a pencil, a coin, a button or a bean for each player, and someone to play with" },
+      "steps": {
+        "az": [
+          "Vərəqdə 15 xanalıq yol çək. Oyunun planını yaz: məqsəd nədir, necə qalib gəlirsən, necə uduzursan.",
+          "Necə oynandığını da yaz: qəpiyi at, şir düşsə bir xana, xət düşsə iki xana irəli get.",
+          "Yolda üç xüsusi xana işarələ, məsələn: «bir növbə gözlə» və ya «iki xana geri qayıt».",
+          "Oyunu yoldaşınla bir dəfə oyna. Bu, sınaqdır. Nə maraqlı idi, nə darıxdırıcı?",
+          "Yalnız bir qaydanı dəyiş və yenə oyna.",
+          "Qərar ver: yeni qayda qalır, yoxsa əvvəlkinə qayıdırsan? Niyə?"
+        ],
+        "en": [
+          "Draw a path of 15 squares on the sheet. Write the plan of the game: what the goal is, how you win and how you lose.",
+          "Write how to play too: toss the coin, heads means one square forward, tails means two.",
+          "Mark three special squares on the path, for example 'miss a turn' or 'go back two squares'.",
+          "Play the game once with your partner. This is the test. What was fun and what was boring?",
+          "Change only one rule and play again.",
+          "Decide: does the new rule stay, or do you go back to the old one? Why?"
+        ]
+      },
+      "show": {
+        "az": "Müəlliminə və ya bir böyüyə oyununu və planını göstər. Hansı bir qaydanı dəyişdiyini və oyunun bundan necə dəyişdiyini danış.",
+        "en": "Show your game and its plan to your teacher or a grown-up. Tell them which one rule you changed and how that changed the game."
+      }
+    }
+  ]
+}

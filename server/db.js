@@ -2,6 +2,9 @@ import { DatabaseSync } from 'node:sqlite';
 import crypto from 'node:crypto';
 
 export const db = new DatabaseSync(process.env.DB_PATH || 'promptplay.db');
+export const one = (sql, ...p) => db.prepare(sql).get(...p);
+export const all = (sql, ...p) => db.prepare(sql).all(...p);
+export const run = (sql, ...p) => db.prepare(sql).run(...p);
 db.exec(`
 PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, email TEXT UNIQUE, name TEXT, pass TEXT, role TEXT, created INTEGER);
@@ -30,13 +33,16 @@ CREATE TABLE IF NOT EXISTS library_hidden (slug TEXT PRIMARY KEY);
 
 // ---------- migrations (columns added after the pilot) ----------
 function addCol(table, col, def) {
-  if (!db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
+  if (!all(`PRAGMA table_info(${table})`).some((c) => c.name === col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
 }
 addCol('classes', 'course_id', 'INTEGER');
 addCol('classes', 'invite', 'TEXT');
 addCol('classes', 'live', 'INTEGER DEFAULT 0');
 addCol('classes', 'approval', "TEXT DEFAULT 'ai'"); // 'ai': the evaluator unlocks levels; 'teacher': the teacher approves each one
 addCol('classes', 'kind', "TEXT DEFAULT 'course'"); // 'course': a room that plays a course; 'meeting': a video meeting only, with no course
+// 'live': students are in only while the teacher runs a session; 'self': a self-paced room that stays open until the teacher closes it.
+addCol('classes', 'mode', "TEXT DEFAULT 'live'");
+addCol('classes', 'seen_at', 'INTEGER'); // when the teacher last marked a self-paced room's digest as read
 addCol('students', 'pin', 'TEXT');
 addCol('students', 'avatar', "TEXT DEFAULT '🙂'");
 addCol('messages', 'level_id', 'INTEGER');
@@ -50,8 +56,8 @@ addCol('courses', 'edited', 'INTEGER DEFAULT 0'); // 1 once the teacher changed 
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS class_invite ON classes(invite)');
 
 export const now = () => Date.now();
-export const getSetting = (k, d) => db.prepare('SELECT value FROM settings WHERE key=?').get(k)?.value ?? d;
-export const setSetting = (k, v) => db.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(k, String(v));
+export const getSetting = (k, d) => one('SELECT value FROM settings WHERE key=?', k)?.value ?? d;
+export const setSetting = (k, v) => run('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', k, String(v));
 
 export function hashPassword(pw) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -75,32 +81,31 @@ const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export function newClassCode() {
   for (;;) {
     const code = Array.from({ length: 5 }, () => CODE_CHARS[crypto.randomInt(CODE_CHARS.length)]).join('');
-    if (!db.prepare('SELECT 1 FROM classes WHERE code=?').get(code)) return code;
+    if (!one('SELECT 1 FROM classes WHERE code=?', code)) return code;
   }
 }
 
 export function purgeOld() {
-  const days = +getSetting('retention_days', 30);
-  const cutoff = now() - days * DAY;
-  db.prepare('DELETE FROM messages WHERE created<?').run(cutoff);
-  db.prepare('DELETE FROM games WHERE created<?').run(cutoff);
-  db.prepare('DELETE FROM students WHERE last_seen<?').run(cutoff);
-  db.prepare("DELETE FROM sessions WHERE kind='student' AND ref NOT IN (SELECT id FROM students)").run();
-  db.prepare('DELETE FROM progress WHERE student_id NOT IN (SELECT id FROM students)').run();
+  const cutoff = now() - +getSetting('retention_days', 30) * DAY;
+  run('DELETE FROM messages WHERE created<?', cutoff);
+  run('DELETE FROM games WHERE created<?', cutoff);
+  run('DELETE FROM students WHERE last_seen<?', cutoff);
+  run("DELETE FROM sessions WHERE kind='student' AND ref NOT IN (SELECT id FROM students)");
+  run('DELETE FROM progress WHERE student_id NOT IN (SELECT id FROM students)');
 }
 
 // Pilot classes had a flat list of lessons; turn each class's lessons into a course of levels so nothing is lost.
 export function migrateLessons() {
-  for (const c of db.prepare("SELECT * FROM classes WHERE course_id IS NULL AND kind='course'").all()) { // meeting rooms have no course on purpose
-    const lessons = db.prepare('SELECT * FROM lessons WHERE class_id=? ORDER BY id').all(c.id);
-    const course = db.prepare('INSERT INTO courses(teacher_id,title,description,created,updated) VALUES(?,?,?,?,?)')
-      .run(c.teacher_id, `${c.name} lessons`, 'Converted from the lessons of this class.', now(), now()).lastInsertRowid;
+  for (const c of all("SELECT * FROM classes WHERE course_id IS NULL AND kind='course'")) { // meeting rooms have no course on purpose
+    const lessons = all('SELECT * FROM lessons WHERE class_id=? ORDER BY id', c.id);
+    const course = run('INSERT INTO courses(teacher_id,title,description,created,updated) VALUES(?,?,?,?,?)',
+      c.teacher_id, `${c.name} lessons`, 'Converted from the lessons of this class.', now(), now()).lastInsertRowid;
     lessons.forEach((l, i) => {
-      const lv = db.prepare("INSERT INTO levels(course_id,position,title,emoji,intro,task,ai_guide,criteria,output,created) VALUES(?,?,?,?,?,?,?,?,'game',?)")
-        .run(course, i + 1, l.title, '🎮', '', l.goal, '', 'The student made a real attempt at the goal.', now()).lastInsertRowid;
-      db.prepare('UPDATE messages SET level_id=? WHERE lesson_id=?').run(lv, l.id);
+      const lv = run("INSERT INTO levels(course_id,position,title,emoji,intro,task,ai_guide,criteria,output,created) VALUES(?,?,?,?,?,?,?,?,'game',?)",
+        course, i + 1, l.title, '🎮', '', l.goal, '', 'The student made a real attempt at the goal.', now()).lastInsertRowid;
+      run('UPDATE messages SET level_id=? WHERE lesson_id=?', lv, l.id);
     });
-    db.prepare('UPDATE classes SET course_id=? WHERE id=?').run(course, c.id);
+    run('UPDATE classes SET course_id=? WHERE id=?', course, c.id);
   }
-  for (const c of db.prepare('SELECT id FROM classes WHERE invite IS NULL').all()) db.prepare('UPDATE classes SET invite=? WHERE id=?').run(newInvite(), c.id);
+  for (const c of all('SELECT id FROM classes WHERE invite IS NULL')) run('UPDATE classes SET invite=? WHERE id=?', newInvite(), c.id);
 }

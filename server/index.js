@@ -4,14 +4,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
-import { db, now, getSetting, setSetting, hashPassword, checkPassword, newToken, newInvite, dayStart, dayRange, newClassCode, purgeOld, migrateLessons } from './db.js';
+import { one, all, run, now, getSetting, setSetting, hashPassword, checkPassword, newToken, newInvite, dayStart, dayRange, newClassCode, purgeOld, migrateLessons } from './db.js';
 import { moderate, chat, evaluate, systemPrompt, pickLang, costOf } from './ai.js';
 import { buildHistory, cutOpenBlock } from './history.js';
-import { LANGS, loadBuiltin, sortCourses, validateCourse, summary, matches, flatten, contentHash, languages } from './library.js';
+import { LANGS, OUTPUTS, isList, pick, loadBuiltin, sortCourses, validateCourse, summary, matches, flatten, contentHash, languages } from './library.js';
+import { loadCenter, summary as centerSummary, quickIds } from './center.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), PUBLIC = path.join(HERE, '..', 'public');
 const STARTER = JSON.parse(fs.readFileSync(path.join(HERE, 'starter-course.json'), 'utf8'));
 const BUILTIN_LIBRARY = loadBuiltin(path.join(HERE, 'library')); // ready-made courses shipped with the app
+const CENTER = loadCenter(path.join(HERE, 'center')); // the education centre: skill levels with materials and missions
 // A live room closes this long after the teacher's dashboard disconnects (closed tab, sleeping laptop).
 const GRACE = +process.env.SESSION_GRACE_MS || 15 * 60000;
 const SUBMIT_COOLDOWN = +process.env.SUBMIT_COOLDOWN_MS || 15000; // between two "check my work" presses
@@ -21,32 +23,41 @@ app.set('trust proxy', 'loopback'); // Caddy on the same host forwards the real 
 app.use(express.json({ limit: '300kb' }));
 app.use(express.static(PUBLIC));
 // "/" is the public home page (public/index.html, served by express.static); joining and logging in live at /join.
-app.get(['/join', '/join/:token'], (_req, res) => res.sendFile(path.join(PUBLIC, 'join.html')));
+const page = (res, file) => res.sendFile(path.join(PUBLIC, file));
+app.get(['/join', '/join/:token'], (_req, res) => page(res, 'join.html'));
+// The education centre: /center is the hub, /center/<level> one level (missions, materials, AI courses), /center/<level>/mission/<id> the mission player.
+app.get('/center', (_req, res) => page(res, 'center.html'));
+app.get('/center/:level', (req, res) => (CENTER.some((l) => l.id === req.params.level) ? page(res, 'center-level.html') : res.redirect('/center')));
+app.get('/center/:level/mission/:mission', (req, res) => (CENTER.find((l) => l.id === req.params.level)?.missions.some((m) => m.id === req.params.mission)
+  ? page(res, 'center-mission.html') : res.redirect('/center')));
 
 // ---------- helpers ----------
-const one = (sql, ...p) => db.prepare(sql).get(...p);
-const all = (sql, ...p) => db.prepare(sql).all(...p);
-const run = (sql, ...p) => db.prepare(sql).run(...p);
 const fail = (res, status, error) => res.status(status).json({ error });
 
 // Channels: "t:<class>" teacher dashboard, "s:<class>" all students of a room, "u:<student>" one student.
 const subs = new Map(); // channel -> Set<res>
+const openStream = (res) => res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' }).flushHeaders();
+const keepAlive = (res) => setInterval(() => !res.writableEnded && res.write(': ping\n\n'), 25000);
+const frame = (ev) => `data: ${JSON.stringify(ev)}\n\n`;
 function subscribe(req, res, channels, onClose) {
-  res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' }).flushHeaders();
+  openStream(res);
   res.write(': ok\n\n');
   for (const c of channels) { if (!subs.has(c)) subs.set(c, new Set()); subs.get(c).add(res); }
-  const ping = setInterval(() => !res.writableEnded && res.write(': ping\n\n'), 25000);
+  const ping = keepAlive(res);
   req.on('close', () => { clearInterval(ping); channels.forEach((c) => subs.get(c)?.delete(res)); onClose?.(); });
 }
 // A hung-up stream stays in its other channels until its 'close' event fires, so skip ended ones.
-const publish = (channel, ev) => subs.get(channel)?.forEach((r) => !r.writableEnded && r.write(`data: ${JSON.stringify(ev)}\n\n`));
+const publish = (channel, ev) => subs.get(channel)?.forEach((r) => !r.writableEnded && r.write(frame(ev)));
 const hangUp = (channel) => subs.get(channel)?.forEach((r) => r.end());
 
 // Presence: open dashboard tabs per room and open student tabs per student.
 const teacherConns = new Map(), studentConns = new Map(), graceTimers = new Map();
 const bump = (m, k, d) => { const n = (m.get(k) || 0) + d; n > 0 ? m.set(k, n) : m.delete(k); return n; };
+const selfPaced = (room) => room?.mode === 'self' && room.kind !== 'meeting';
+const stopGrace = (classId) => { clearTimeout(graceTimers.get(classId)); graceTimers.delete(classId); };
 function armGrace(classId) {
   clearTimeout(graceTimers.get(classId));
+  if (selfPaced(one('SELECT mode,kind FROM classes WHERE id=?', classId))) return; // a self-paced room stays open while the teacher is away
   graceTimers.set(classId, setTimeout(() => {
     graceTimers.delete(classId);
     if (!teacherConns.get(classId) && one('SELECT live FROM classes WHERE id=?', classId)?.live) closeRoom(classId);
@@ -62,10 +73,7 @@ function closeRoom(classId) {
   publish(`t:${classId}`, { type: 'room' });
 }
 
-function cookie(req, name) {
-  const m = (req.headers.cookie || '').match(new RegExp(`(?:^|; )${name}=([^;]+)`));
-  return m && m[1];
-}
+const cookie = (req, name) => (req.headers.cookie || '').match(new RegExp(`(?:^|; )${name}=([^;]+)`))?.[1];
 // Separate cookies so a teacher and a student can use the same browser (e.g. a teacher testing).
 const COOKIE = { user: 'pp_user', student: 'pp_student' };
 function startSession(res, kind, ref) {
@@ -81,23 +89,24 @@ function auth(req, _res, next) {
   next();
 }
 app.use(auth);
-const needRole = (role) => (req, res, next) => (req.user?.role === role ? next() : fail(res, 401, 'auth'));
-const needTeacher = needRole('teacher'), needAdmin = needRole('admin');
+const needRole = (...roles) => (req, res, next) => (roles.includes(req.user?.role) ? next() : fail(res, 401, 'auth'));
+const needTeacher = needRole('teacher'), needAdmin = needRole('admin'), needStaff = needRole('teacher', 'admin');
+const roomOf = (stu) => one('SELECT * FROM classes WHERE id=?', stu.class_id);
+const courseOf = (room) => one('SELECT title,library_slug,library_lang FROM courses WHERE id=?', room.course_id);
 // A student account only works while the teacher keeps the room's session open.
 function needStudent(req, res, next) {
   if (!req.student) return fail(res, 401, 'auth');
-  req.room = one('SELECT * FROM classes WHERE id=?', req.student.class_id);
+  req.room = roomOf(req.student);
   req.room?.live ? next() : fail(res, 401, 'room_closed');
 }
 
-function ownClass(req, res, next) {
-  req.cls = one('SELECT * FROM classes WHERE id=? AND teacher_id=?', +req.params.id, req.user.id);
-  req.cls ? next() : fail(res, 404, 'not_found');
-}
-function ownCourse(req, res, next) {
-  req.course = one('SELECT * FROM courses WHERE id=? AND teacher_id=?', +req.params.id, req.user.id);
-  req.course ? next() : fail(res, 404, 'not_found');
-}
+// Loads the row a route names into req[key], or answers 404 when it does not belong to this teacher (or this student).
+const own = (key, sql, who = 'user') => (req, res, next) => {
+  req[key] = one(sql, +req.params.id, req[who].id);
+  req[key] ? next() : fail(res, 404, 'not_found');
+};
+const ownClass = own('cls', 'SELECT * FROM classes WHERE id=? AND teacher_id=?');
+const ownCourse = own('course', 'SELECT * FROM courses WHERE id=? AND teacher_id=?');
 const spent = () => one('SELECT COALESCE(SUM(cost),0) c FROM usage').c;
 const overBudget = () => { const cap = +getSetting('spend_cap', 0); return cap > 0 && spent() >= cap; };
 const logUsage = (cls, stu, u) => u && run('INSERT INTO usage(class_id,student_id,tokens_in,tokens_out,cost,created) VALUES(?,?,?,?,?,?)',
@@ -107,16 +116,13 @@ const usedToday = (sid) => one("SELECT COUNT(*) n FROM messages WHERE student_id
 // Last complete ```html / ```creation block in an AI reply.
 function extractOutput(text, kind) {
   const re = kind === 'game' ? /```html\s*([\s\S]*?)```/g : /```creation\s*([\s\S]*?)```/g;
-  let m, last = null;
-  while ((m = re.exec(text))) last = m[1].trim();
-  return last;
+  return [...text.matchAll(re)].at(-1)?.[1].trim() ?? null;
 }
 
 // ---------- courses ----------
-const OUTPUTS = ['game', 'creation', 'chat'];
 const str = (v, max) => String(v ?? '').trim().slice(0, max);
 function cleanLevels(levels) {
-  if (!Array.isArray(levels) || levels.length > 100) return null;
+  if (!isList(levels, 0, 100)) return null;
   const out = levels.map((l) => ({
     id: +l?.id || null, title: str(l?.title, 100), emoji: str(l?.emoji, 8) || '⭐', intro: str(l?.intro, 1000), task: str(l?.task, 2000),
     ai_guide: str(l?.ai_guide, 2000), criteria: str(l?.criteria, 1000), output: OUTPUTS.includes(l?.output) ? l.output : 'game',
@@ -175,7 +181,6 @@ app.delete('/api/courses/:id', needTeacher, ownCourse, (req, res) => {
 
 // ---------- course library ----------
 // Built-in courses come from server/library/*.json; the admin can add in-house ones (stored in the database) and hide any of them from teachers.
-const needStaff = (req, res, next) => (req.user?.role === 'teacher' || req.user?.role === 'admin' ? next() : fail(res, 401, 'auth'));
 const hiddenSlugs = () => new Set(all('SELECT slug FROM library_hidden').map((r) => r.slug));
 const inhouseCourses = () => all('SELECT data FROM library_courses ORDER BY created, slug').map((r) => JSON.parse(r.data));
 const libraryCatalog = () => sortCourses([...BUILTIN_LIBRARY, ...inhouseCourses()]);
@@ -195,7 +200,7 @@ function visibleLibraryCourse(req, res, next) {
 // Suggested follow-ups of a library course that teachers can currently see.
 function nextAdventures(slug) {
   const c = slug && libraryCourse(slug), hidden = hiddenSlugs();
-  return (c?.next || []).map(libraryCourse).filter((n) => n && !hidden.has(n.id)).map((n) => ({ id: n.id, emoji: n.emoji, title: n.title }));
+  return (c?.next || []).map(libraryCourse).filter((n) => n && !hidden.has(n.id)).map((n) => pick(n, 'id', 'emoji', 'title'));
 }
 // A teacher's own copy of a library course in one language. `fresh` always makes a new one (for editing);
 // otherwise an untouched copy of the same content is reused, so opening five rooms does not litter "My courses".
@@ -238,6 +243,9 @@ function levelMap(stu, courseId) {
     return { ...l, status, stars: p?.stars || 0, feedback: p?.feedback || '' };
   });
 }
+// The newest turns of one level's chat, oldest first; `where` can narrow them further.
+const turns = (sid, levelId, limit, where = '') =>
+  all(`SELECT role,content FROM messages WHERE student_id=? AND level_id=? AND role IN ('user','assistant')${where} ORDER BY id DESC LIMIT ${limit}`, sid, levelId).reverse();
 const openLevel = (stu, courseId, levelId) => levelMap(stu, courseId).find((l) => l.id === levelId && l.status !== 'locked');
 function setProgress(sid, levelId, status, stars, feedback, outputId) {
   run(`INSERT INTO progress(student_id,level_id,status,stars,feedback,output_id,created) VALUES(?,?,?,?,?,?,?)
@@ -245,12 +253,50 @@ function setProgress(sid, levelId, status, stars, feedback, outputId) {
       output_id=COALESCE(excluded.output_id,output_id),created=excluded.created`, sid, levelId, status, stars, feedback, outputId ?? null, now());
 }
 
+// ---------- education centre ----------
+// Open to everyone: the levels, their materials for teachers and the missions children play alone (those are checked in the browser
+// and their progress stays in the browser, so nothing about a child is stored here). A level's "AI missions" are library courses,
+// played in a room a teacher opens; a visitor sees what such a course is about, never the tutor's hidden guidance.
+const centerNav = (l) => (l ? { ...pick(l, 'id', 'emoji', 'title'), quick: quickIds(l) } : null);
+function centerCourses(level) {
+  const hidden = hiddenSlugs();
+  return level.courses.map(libraryCourse).filter((c) => c && !hidden.has(c.id)).map((c) => ({ ...pick(c, 'id', 'emoji', 'title', 'promise', 'age', 'sessions', 'minutes', 'goals'),
+    levels: c.levels.map((l) => pick(l, 'emoji', 'output', 'title')) }));
+}
+// Who is looking: staff (may open rooms), and a student whose room is open right now (may carry on with its AI course).
+function centerViewer(req) {
+  const room = req.student && roomOf(req.student);
+  let student = null;
+  if (room?.live && !isMeeting(room)) {
+    const map = levelMap(req.student, room.course_id), course = courseOf(room);
+    student = { nickname: req.student.nickname, avatar: req.student.avatar, room: room.name, course: course?.title ?? '', slug: course?.library_slug ?? null,
+      done: map.filter((l) => l.status === 'done').length, total: map.length, stars: map.reduce((a, l) => a + l.stars, 0) };
+  }
+  return { role: req.user?.role ?? null, student };
+}
+app.get('/api/center', (req, res) => res.json({ levels: CENTER.map(centerSummary), viewer: centerViewer(req) }));
+app.get('/api/center/:id', (req, res) => {
+  const i = CENTER.findIndex((l) => l.id === req.params.id);
+  if (i < 0) return fail(res, 404, 'not_found');
+  res.json({ level: CENTER[i], courses: centerCourses(CENTER[i]), prev: centerNav(CENTER[i - 1]), next: centerNav(CENTER[i + 1]), viewer: centerViewer(req) });
+});
+
 // ---------- auth ----------
 app.post('/api/login', (req, res) => {
   const u = one('SELECT * FROM users WHERE email=?', String(req.body.email || '').trim().toLowerCase());
   if (!u || !checkPassword(String(req.body.password || ''), u.pass)) return fail(res, 401, 'bad_login');
   startSession(res, 'user', u.id);
   res.json({ role: u.role });
+});
+// While the site is being tried out nobody needs an account: one shared code opens the teacher side.
+// Everyone who enters it works as the same teacher. ACCESS_CODE= (empty) turns this off and leaves only email logins.
+const ACCESS_CODE = String(process.env.ACCESS_CODE ?? '1').trim(), SHARED_EMAIL = 'shared@promptplay.local';
+app.post('/api/access', (req, res) => {
+  if (!ACCESS_CODE || String(req.body.code ?? '').trim() !== ACCESS_CODE) return fail(res, 401, 'bad_access');
+  const u = one('SELECT id FROM users WHERE email=?', SHARED_EMAIL)
+    || { id: run("INSERT INTO users(email,name,pass,role,created) VALUES(?, 'Teacher', ?, 'teacher', ?)", SHARED_EMAIL, hashPassword(newToken()), now()).lastInsertRowid };
+  startSession(res, 'user', u.id);
+  res.json({ role: 'teacher' });
 });
 app.post('/api/logout', (req, res) => {
   run('DELETE FROM sessions WHERE token=?', cookie(req, COOKIE.user) || '');
@@ -260,16 +306,23 @@ app.get('/api/me', (req, res) => (req.user ? res.json(req.user) : fail(res, 401,
 
 // ---------- teacher: rooms ----------
 const APPROVAL = ['ai', 'teacher'];
+// 'live': a lesson the teacher runs (the room closes when they leave); 'self': self-paced, open day and night until the teacher closes it.
+const MODES = ['live', 'self'];
 // Room settings shared by "new room" and "open a room from the library"; checked before anything is created.
 function roomFields(body) {
-  const { name, consent, daily_limit, approval } = body || {};
+  const { name, consent, daily_limit, approval, mode } = body || {};
   if (!String(name || '').trim()) return { error: 'name' };
   if (consent !== true) return { error: 'consent' };
-  return { name: String(name).trim().slice(0, 60), daily_limit: Math.max(1, +daily_limit || 30), approval: APPROVAL.includes(approval) ? approval : 'ai' };
+  return { name: String(name).trim().slice(0, 60), daily_limit: Math.max(1, +daily_limit || 30), approval: APPROVAL.includes(approval) ? approval : 'ai',
+    mode: MODES.includes(mode) ? mode : 'live' };
 }
 // A room either plays a course (kind 'course') or is a video meeting only (kind 'meeting': no course, levels or AI chat).
-const insertRoom = (teacherId, f, courseId, kind = 'course') => +run('INSERT INTO classes(teacher_id,name,code,consent_at,daily_limit,course_id,invite,approval,kind,live,created) VALUES(?,?,?,?,?,?,?,?,?,0,?)',
-  teacherId, f.name, newClassCode(), now(), f.daily_limit, courseId, newInvite(), f.approval, kind, now()).lastInsertRowid;
+// A self-paced room is open from the moment it is made: the teacher only has to share the link.
+function insertRoom(teacherId, f, courseId, kind = 'course') {
+  const mode = kind === 'course' ? f.mode : 'live';
+  return +run('INSERT INTO classes(teacher_id,name,code,consent_at,daily_limit,course_id,invite,approval,kind,mode,live,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+    teacherId, f.name, newClassCode(), now(), f.daily_limit, courseId, newInvite(), f.approval, kind, mode, mode === 'self' ? 1 : 0, now()).lastInsertRowid;
+}
 const isMeeting = (room) => room?.kind === 'meeting';
 app.post('/api/classes', needTeacher, (req, res) => {
   const f = roomFields(req.body);
@@ -279,7 +332,7 @@ app.post('/api/classes', needTeacher, (req, res) => {
   res.json({ id: insertRoom(req.user.id, f, +req.body.course_id) });
 });
 app.get('/api/classes', needTeacher, (req, res) =>
-  res.json(all(`SELECT c.id,c.name,c.code,c.paused,c.live,c.kind,co.title course,(SELECT COUNT(*) FROM students s WHERE s.class_id=c.id) students
+  res.json(all(`SELECT c.id,c.name,c.code,c.paused,c.live,c.kind,c.mode,co.title course,(SELECT COUNT(*) FROM students s WHERE s.class_id=c.id) students
     FROM classes c LEFT JOIN courses co ON co.id=c.course_id WHERE c.teacher_id=? ORDER BY c.id DESC`, req.user.id)));
 
 app.get('/api/classes/:id', needTeacher, ownClass, (req, res) => {
@@ -290,19 +343,38 @@ app.get('/api/classes/:id', needTeacher, ownClass, (req, res) => {
     FROM students s WHERE s.class_id=? ORDER BY s.nickname`, dayStart(), req.cls.id).map((s) => {
     const map = levelMap(s, req.cls.course_id), cur = map.find((l) => l.status !== 'done' && l.status !== 'locked');
     return { ...s, online: !!studentConns.get(s.id), ...attentionOf(s.id), level: cur?.id ?? null, done: map.filter((l) => l.status === 'done').length,
-      stars: map.reduce((a, l) => a + l.stars, 0), pending: cur?.status === 'pending', progress: map.map((l) => ({ id: l.id, status: l.status, stars: l.stars })) };
+      stars: map.reduce((a, l) => a + l.stars, 0), pending: cur?.status === 'pending', progress: map.map((l) => pick(l, 'id', 'status', 'stars')) };
   });
   const pending = all(`SELECT p.student_id,p.level_id,p.stars,p.feedback,p.output_id,p.created,s.nickname,s.avatar,l.title,l.position FROM progress p
     JOIN students s ON s.id=p.student_id JOIN levels l ON l.id=p.level_id WHERE s.class_id=? AND p.status='pending' ORDER BY p.created`, req.cls.id);
-  const source = one('SELECT library_slug FROM courses WHERE id=?', req.cls.course_id)?.library_slug;
-  res.json({ ...req.cls, course, levels, students, pending, next: nextAdventures(source), teacherOnline: !!teacherConns.get(req.cls.id), call: callSummary(req.cls.id) });
+  const source = courseOf(req.cls)?.library_slug;
+  res.json({ ...req.cls, course, levels, students, pending, next: nextAdventures(source), teacherOnline: !!teacherConns.get(req.cls.id), call: callSummary(req.cls.id),
+    digest: selfPaced(req.cls) ? roomDigest(req.cls) : null });
 });
+// Self-paced rooms: what happened while the teacher was away, since they last pressed "I have seen this" (or since the room was made).
+// Every safety alert of that time is listed, because nobody was watching the live feed.
+function roomDigest(cls) {
+  const since = cls.seen_at || cls.created, n = (sql) => one(sql, cls.id, since).n;
+  return { since,
+    active: n("SELECT COUNT(DISTINCT student_id) n FROM messages WHERE class_id=? AND created>?"),
+    messages: n("SELECT COUNT(*) n FROM messages WHERE class_id=? AND role='user' AND created>?"),
+    checked: n('SELECT COUNT(*) n FROM progress p JOIN students s ON s.id=p.student_id WHERE s.class_id=? AND p.created>?'),
+    alerts: all(`SELECT m.id,m.flag,m.created,m.content,s.nickname,s.avatar FROM messages m JOIN students s ON s.id=m.student_id
+      WHERE m.class_id=? AND m.role='blocked' AND m.created>? ORDER BY m.id DESC LIMIT 30`, cls.id, since) };
+}
 app.patch('/api/classes/:id', needTeacher, ownClass, (req, res) => {
-  const { paused, daily_limit, live, approval, regen_invite } = req.body;
-  if (paused !== undefined) run('UPDATE classes SET paused=? WHERE id=?', paused ? 1 : 0, req.cls.id);
-  if (daily_limit !== undefined) run('UPDATE classes SET daily_limit=? WHERE id=?', Math.max(1, +daily_limit || 30), req.cls.id);
-  if (APPROVAL.includes(approval)) run('UPDATE classes SET approval=? WHERE id=?', approval, req.cls.id);
-  if (regen_invite) run('UPDATE classes SET invite=? WHERE id=?', newInvite(), req.cls.id);
+  const { paused, daily_limit, live, approval, regen_invite, mode, seen } = req.body;
+  const set = (col, v) => run(`UPDATE classes SET ${col}=? WHERE id=?`, v, req.cls.id);
+  if (MODES.includes(mode) && !isMeeting(req.cls) && mode !== req.cls.mode) {
+    set('mode', mode);
+    // back to a live lesson with the dashboard closed: the usual countdown starts; to self-paced: any countdown stops
+    if (mode === 'live' && req.cls.live && !teacherConns.get(req.cls.id)) armGrace(req.cls.id); else stopGrace(req.cls.id);
+  }
+  if (seen === true) set('seen_at', now());
+  if (paused !== undefined) set('paused', paused ? 1 : 0);
+  if (daily_limit !== undefined) set('daily_limit', Math.max(1, +daily_limit || 30));
+  if (APPROVAL.includes(approval)) set('approval', approval);
+  if (regen_invite) set('invite', newInvite());
   if (live === true) { run('UPDATE classes SET live=1 WHERE id=?', req.cls.id); if (isMeeting(req.cls)) openCall(req.cls.id); } // a meeting is its call
   if (live === false && req.cls.live) closeRoom(req.cls.id);
   publish(`s:${req.cls.id}`, { type: 'state' });
@@ -313,10 +385,7 @@ app.get('/api/classes/:id/qr.svg', needTeacher, ownClass, async (req, res) =>
   res.type('image/svg+xml').send(await QRCode.toString(joinUrl(req, req.cls.invite), { type: 'svg', margin: 1 })));
 
 // ---------- teacher: students, progress, messages, outputs ----------
-function ownStudent(req, res, next) {
-  req.stu = one('SELECT s.* FROM students s JOIN classes c ON c.id=s.class_id WHERE s.id=? AND c.teacher_id=?', +req.params.id, req.user.id);
-  req.stu ? next() : fail(res, 404, 'not_found');
-}
+const ownStudent = own('stu', 'SELECT s.* FROM students s JOIN classes c ON c.id=s.class_id WHERE s.id=? AND c.teacher_id=?');
 const PIN_RE = /^\d{4}$/;
 app.patch('/api/students/:id', needTeacher, ownStudent, (req, res) => {
   if (req.body.paused !== undefined) run('UPDATE students SET paused=? WHERE id=?', req.body.paused ? 1 : 0, req.stu.id);
@@ -338,7 +407,7 @@ app.delete('/api/students/:id', needTeacher, ownStudent, (req, res) => {
 });
 // Teacher overrides: approve or reject a pending level, pass (skip) any level, or reset one so it is played again.
 app.post('/api/students/:id/progress', needTeacher, ownStudent, (req, res) => {
-  const levelId = +req.body.level_id, room = one('SELECT * FROM classes WHERE id=?', req.stu.class_id);
+  const levelId = +req.body.level_id, room = roomOf(req.stu);
   if (!one('SELECT 1 FROM levels WHERE id=? AND course_id=?', levelId, room.course_id)) return fail(res, 404, 'not_found');
   const p = one('SELECT * FROM progress WHERE student_id=? AND level_id=?', req.stu.id, levelId), note = str(req.body.feedback, 500);
   if (req.body.action === 'pass') setProgress(req.stu.id, levelId, 'done', Math.min(3, Math.max(0, +(req.body.stars ?? p?.stars ?? 1) || 0)), note || p?.feedback || '', null);
@@ -349,11 +418,10 @@ app.post('/api/students/:id/progress', needTeacher, ownStudent, (req, res) => {
   res.json({ ok: true });
 });
 // "Student view": the teacher opens the page the student sees, read-only, to find where they got stuck (also after the session).
-const viewRoom = (stu) => one('SELECT * FROM classes WHERE id=?', stu.class_id);
 app.get('/api/students/:id/view', needTeacher, ownStudent, (req, res) =>
-  res.json({ ...studentPage(req.stu, viewRoom(req.stu)), student_id: req.stu.id, class_id: req.stu.class_id }));
+  res.json({ ...studentPage(req.stu, roomOf(req.stu)), student_id: req.stu.id, class_id: req.stu.class_id }));
 app.get('/api/students/:id/view/levels/:level', needTeacher, ownStudent, (req, res) => {
-  const r = studentLevel(req.stu, viewRoom(req.stu), +req.params.level);
+  const r = studentLevel(req.stu, roomOf(req.stu), +req.params.level);
   r ? res.json(r) : fail(res, 403, 'locked');
 });
 app.get('/api/students/:id/view/games', needTeacher, ownStudent, (req, res) => res.json(studentGallery(req.stu)));
@@ -368,7 +436,7 @@ app.get('/api/classes/:id/messages', needTeacher, ownClass, (req, res) => {
 });
 app.get('/api/classes/:id/events', needTeacher, ownClass, (req, res) => {
   const id = req.cls.id;
-  bump(teacherConns, id, 1); clearTimeout(graceTimers.get(id)); graceTimers.delete(id);
+  bump(teacherConns, id, 1); stopGrace(id);
   subscribe(req, res, [`t:${id}`], () => { if (!bump(teacherConns, id, -1)) armGrace(id); });
 });
 app.get('/api/classes/:id/games', needTeacher, ownClass, (req, res) =>
@@ -377,7 +445,7 @@ app.get('/api/classes/:id/games', needTeacher, ownClass, (req, res) =>
 app.post('/api/games/:id/showcase', needTeacher, (req, res) => {
   const g = one('SELECT g.title,g.html,g.kind,s.nickname,g.class_id FROM games g JOIN students s ON s.id=g.student_id JOIN classes c ON c.id=g.class_id WHERE g.id=? AND c.teacher_id=?', +req.params.id, req.user.id);
   if (!g) return fail(res, 404, 'not_found');
-  publish(`s:${g.class_id}`, { type: 'showcase', game: { title: g.title, html: g.html, kind: g.kind, nickname: g.nickname } });
+  publish(`s:${g.class_id}`, { type: 'showcase', game: pick(g, 'title', 'html', 'kind', 'nickname') });
   res.json({ ok: true });
 });
 
@@ -426,13 +494,12 @@ app.post('/api/join', (req, res) => {
 
 // ---------- student: map and levels ----------
 function studentState(stu, room) {
-  const used = usedToday(stu.id);
-  return { used, limit: room.daily_limit, classPaused: !!room.paused, paused: !!stu.paused, budget: overBudget() };
+  return { used: usedToday(stu.id), limit: room.daily_limit, classPaused: !!room.paused, paused: !!stu.paused, budget: overBudget() };
 }
 // What the student page shows: the map, one level with its chat, the gallery. The teacher's "student view" reads the same data.
 function studentPage(stu, room) {
-  const levels = levelMap(stu, room.course_id).map(({ id, position, title, emoji, output, status, stars }) => ({ id, position, title, emoji, output, status, stars }));
-  const course = one('SELECT title,library_slug FROM courses WHERE id=?', room.course_id);
+  const levels = levelMap(stu, room.course_id).map((l) => pick(l, 'id', 'position', 'title', 'emoji', 'output', 'status', 'stars'));
+  const course = courseOf(room);
   const finished = levels.length > 0 && levels.every((l) => l.status === 'done');
   return { nickname: stu.nickname, avatar: stu.avatar, room: room.name, kind: room.kind, course: course?.title, approval: room.approval, levels,
     next: finished ? nextAdventures(course?.library_slug) : [], call: studentCall(room.id), ...studentState(stu, room) };
@@ -440,12 +507,12 @@ function studentPage(stu, room) {
 function studentLevel(stu, room, levelId) {
   const l = openLevel(stu, room.course_id, levelId);
   if (!l) return null;
-  const messages = all("SELECT role,content FROM messages WHERE student_id=? AND level_id=? AND role IN ('user','assistant') ORDER BY id DESC LIMIT 60", stu.id, l.id).reverse();
-  const { id, position, title, emoji, intro, task, output, status, stars, feedback } = l;
-  return { level: { id, position, title, emoji, intro, task, output, status, stars, feedback }, messages };
+  return { level: pick(l, 'id', 'position', 'title', 'emoji', 'intro', 'task', 'output', 'status', 'stars', 'feedback'), messages: turns(stu.id, l.id, 60) };
 }
 const studentGallery = (stu) => all(`SELECT g.id,g.title,g.html,g.kind,g.shared,g.student_id,s.nickname,s.avatar FROM games g JOIN students s ON s.id=g.student_id
   WHERE g.class_id=? AND (g.student_id=? OR g.shared=1) ORDER BY g.id DESC LIMIT 100`, stu.class_id, stu.id);
+const saveGame = (classId, sid, levelId, kind, title, html) =>
+  +run('INSERT INTO games(class_id,student_id,level_id,kind,title,html,created) VALUES(?,?,?,?,?,?,?)', classId, sid, levelId, kind, title, html, now()).lastInsertRowid;
 app.get('/api/student/me', needStudent, (req, res) => {
   run('UPDATE students SET last_seen=? WHERE id=?', now(), req.student.id);
   res.json(studentPage(req.student, req.room));
@@ -506,7 +573,7 @@ app.post('/api/chat', needStudent, async (req, res) => {
   if (st.budget) return fail(res, 503, 'budget');
   const level = openLevel(stu, room.course_id, +req.body.level_id);
   if (!level) return fail(res, 403, 'locked');
-  const course = one('SELECT title,library_lang FROM courses WHERE id=?', room.course_id);
+  const course = courseOf(room);
   const tch = `t:${room.id}`;
   const save = (role, content, flag) => run('INSERT INTO messages(class_id,student_id,level_id,role,content,flag,created) VALUES(?,?,?,?,?,?,?)',
     room.id, stu.id, level.id, role, content, flag || null, now());
@@ -524,7 +591,7 @@ app.post('/api/chat', needStudent, async (req, res) => {
 
   // Conversation context: the recent turns of this level, with every game or creation but the newest taken out (history.js).
   // When the newest one is older than those turns, it goes into the system prompt so the tutor can still change it.
-  const { messages: msgs, hasOutput } = buildHistory(all("SELECT role,content FROM messages WHERE student_id=? AND level_id=? AND role IN ('user','assistant') AND flag IS NOT 'refused' ORDER BY id DESC LIMIT 16", stu.id, level.id).reverse());
+  const { messages: msgs, hasOutput } = buildHistory(turns(stu.id, level.id, 16, " AND flag IS NOT 'refused'"));
   let current = null;
   if (!hasOutput && level.output !== 'chat') {
     const tag = level.output === 'game' ? 'html' : 'creation';
@@ -572,7 +639,7 @@ app.post('/api/levels/:id/submit', needStudent, async (req, res) => {
   if (level.status === 'pending') return fail(res, 409, 'pending');
   if (now() - (lastSubmit.get(stu.id) || 0) < SUBMIT_COOLDOWN) return fail(res, 429, 'too_fast');
 
-  const msgs = all("SELECT role,content FROM messages WHERE student_id=? AND level_id=? AND role IN ('user','assistant') ORDER BY id DESC LIMIT 30", stu.id, level.id).reverse();
+  const msgs = turns(stu.id, level.id, 30);
   if (!msgs.some((m) => m.role === 'user')) return fail(res, 400, 'no_work');
   let output = null;
   if (level.output !== 'chat') {
@@ -585,10 +652,9 @@ app.post('/api/levels/:id/submit', needStudent, async (req, res) => {
   let outputId = null;
   if (output) {
     const title = level.output === 'game' ? (output.match(/<title>([^<]*)<\/title>/i)?.[1].trim() || level.title) : output.split('\n')[0].replace(/[#*]/g, '').trim();
-    outputId = +run('INSERT INTO games(class_id,student_id,level_id,kind,title,html,created) VALUES(?,?,?,?,?,?,?)',
-      room.id, stu.id, level.id, level.output, title.slice(0, 40) || level.title, output.slice(0, 200000), now()).lastInsertRowid;
+    outputId = saveGame(room.id, stu.id, level.id, level.output, title.slice(0, 40) || level.title, output.slice(0, 200000));
   }
-  const course = one('SELECT title,library_lang FROM courses WHERE id=?', room.course_id);
+  const course = courseOf(room);
   const r = await evaluate(level, transcript, level.output === 'game' ? output?.slice(0, 20000) : output, pickLang(req.body?.lang, course, level));
   logUsage(room.id, stu.id, r.usage);
   if (r.error) return fail(res, 502, 'try_again');
@@ -606,19 +672,15 @@ app.post('/api/levels/:id/submit', needStudent, async (req, res) => {
 });
 
 // ---------- student: gallery ----------
-const gameOwner = (req, res, next) => {
-  req.game = one('SELECT * FROM games WHERE id=? AND student_id=?', +req.params.id, req.student.id);
-  req.game ? next() : fail(res, 404, 'not_found');
-};
+const gameOwner = own('game', 'SELECT * FROM games WHERE id=? AND student_id=?', 'student');
 app.post('/api/games', needStudent, (req, res) => {
   const html = String(req.body.html || ''), title = String(req.body.title || '').trim().slice(0, 40) || 'Game';
   const kind = req.body.kind === 'creation' ? 'creation' : 'game';
   if (!html || html.length > 200000) return fail(res, 400, 'bad_game');
   const level = req.body.level_id && openLevel(req.student, req.room.course_id, +req.body.level_id);
-  const r = run('INSERT INTO games(class_id,student_id,level_id,kind,title,html,created) VALUES(?,?,?,?,?,?,?)',
-    req.student.class_id, req.student.id, level?.id ?? null, kind, title, html, now());
+  const id = saveGame(req.student.class_id, req.student.id, level?.id ?? null, kind, title, html);
   publish(`t:${req.student.class_id}`, { type: 'usage' }); // teacher gallery refresh
-  res.json({ id: +r.lastInsertRowid });
+  res.json({ id });
 });
 app.get('/api/games', needStudent, (req, res) => res.json(studentGallery(req.student)));
 app.patch('/api/games/:id', needStudent, gameOwner, (req, res) => {
@@ -644,7 +706,7 @@ function openCall(classId) {
   calls.set(classId, { peers: new Map(), removed: new Set(), max: roomMax(classId) }); callChanged(classId);
 }
 const callPeers = new Map(); // peer id -> { id, classId, owner, kind, name, avatar, student_id, mic, cam, screen, res }
-const peerInfo = ({ id, kind, name, avatar, student_id, mic, cam, screen }) => ({ id, kind, name, avatar, student_id, mic, cam, screen });
+const peerInfo = (p) => pick(p, 'id', 'kind', 'name', 'avatar', 'student_id', 'mic', 'cam', 'screen');
 function callSummary(classId) {
   const c = calls.get(classId);
   return { open: !!c, max: c?.max ?? roomMax(classId), peers: c ? [...c.peers.values()].map(peerInfo) : [] };
@@ -654,7 +716,7 @@ const studentCall = (classId) => {
   const s = callSummary(classId), students = s.peers.filter((p) => p.kind === 'student').length;
   return { open: s.open, max: s.max, count: s.peers.length, full: students >= s.max - 1 };
 };
-const toPeer = (p, ev) => !p.res.writableEnded && p.res.write(`data: ${JSON.stringify(ev)}\n\n`);
+const toPeer = (p, ev) => !p.res.writableEnded && p.res.write(frame(ev));
 function callChanged(classId, students = true) {
   publish(`t:${classId}`, { type: 'call', call: callSummary(classId) });
   if (students) publish(`s:${classId}`, { type: 'call', call: studentCall(classId) });
@@ -711,8 +773,8 @@ const hasRelay = (list) => list.some((s) => [].concat(s.urls).some((u) => /^turn
 async function joinCall(req, res, classId, who) {
   const relay = await cloudflareIce();
   if (req.socket.destroyed) return; // they left while the relay answered: never add a place nobody holds
-  res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' }).flushHeaders();
-  const c = calls.get(classId), end = (type) => res.end(`data: ${JSON.stringify({ type })}\n\n`);
+  openStream(res);
+  const c = calls.get(classId), end = (type) => res.end(frame({ type }));
   if (!c) return end('ended');
   if (c.removed.has(who.owner)) return end('removed');
   for (const p of c.peers.values()) if (p.owner === who.owner) dropPeer(p, { type: 'replaced' }); // the same person in a second tab
@@ -726,7 +788,7 @@ async function joinCall(req, res, classId, who) {
   toPeer(p, { type: 'welcome', id: p.id, max: c.max, peers: others.map(peerInfo), iceServers: ice, relay: hasRelay(ice) });
   for (const o of others) toPeer(o, { type: 'join', peer: peerInfo(p) });
   callChanged(classId);
-  const ping = setInterval(() => !res.writableEnded && res.write(': ping\n\n'), 25000);
+  const ping = keepAlive(res);
   res.on('close', () => {
     clearInterval(ping); callPeers.delete(p.id);
     if (!c.peers.delete(p.id)) return;
