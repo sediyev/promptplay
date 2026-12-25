@@ -33,17 +33,17 @@
 <script type="module">
 import { api, t, addStrings, initPage, $ } from '/common.js';
 addStrings({
-  az: { jn_hi: 'Dərsə xoş gəldin!', jn_cont: 'Davam et', jn_other: 'Bu mən deyiləm', jn_teacher: 'Mən müəlliməm', jn_with: 'Müəllim:', jn_hello: 'Salam, {n}!', jn_last: 'Son dərsimə qayıt' },
-  en: { jn_hi: 'Welcome to the lesson!', jn_cont: 'Continue', jn_other: 'I am someone else', jn_teacher: 'I am a teacher', jn_with: 'Teacher:', jn_hello: 'Hi, {n}!', jn_last: 'Back to my last lesson' },
+  az: { jn_hi: 'Dərsə xoş gəldin!', jn_cont: 'Davam et', jn_other: 'Bu mən deyiləm', jn_teacher: 'Mən müəlliməm', jn_with: 'Müəllim:', jn_hello: 'Salam, {n}!', jn_last: 'Son dərsimə qayıt', jn_out: 'Dərsdən çıxmısan. Qayıtmaq üçün ləqəbini yaz.' },
+  en: { jn_hi: 'Welcome to the lesson!', jn_cont: 'Continue', jn_other: 'I am someone else', jn_teacher: 'I am a teacher', jn_with: 'Teacher:', jn_hello: 'Hi, {n}!', jn_last: 'Back to my last lesson', jn_out: 'You are out of the lesson. Type your nickname to come back.' },
 });
 initPage();
 // Old links to the teacher entrance
 const fromHash = () => { if (location.hash === '#teacher') location.replace('/login'); };
 fromHash(); addEventListener('hashchange', fromHash);
 
-const params = new URLSearchParams(location.search);
-if (params.get('closed')) { $('#notice').hidden = false; $('#notice').textContent = t('sessionEnded'); }
-const invite = location.pathname.match(/^\/join\/([\w-]+)/)?.[1];
+const closed = new URLSearchParams(location.search).get('closed'), invite = location.pathname.match(/^\/join\/([\w-]+)/)?.[1];
+const tellClosed = (group) => { if (closed) { $('#notice').hidden = false; $('#notice').textContent = t(group ? 'jn_out' : 'sessionEnded'); } }; // a group is never closed: its child was signed out
+if (!invite) tellClosed();
 let avatar; try { avatar = localStorage.getItem('avatar'); } catch {} // the player chosen on the home page
 function avatars(list) {
   if (!list.includes(avatar)) avatar = list[Math.floor(Math.random() * list.length)];
@@ -62,7 +62,7 @@ if (invite) {
   $('#newHere').textContent = t('newHereLink');
   $('#join').hidden = true; // until we know whether this child has been here before
   try {
-    const r = await api('/api/invite/' + invite);
+    const r = await api('/api/invite/' + invite); if (!r.me) tellClosed(r.kind === 'group');
     $('#invited').hidden = false; $('#roomName').textContent = r.name; $('#courseName').textContent = r.kind === 'meeting' ? t('mt_label') : r.course || '';
     avatars(r.avatars);
     if (r.kind === 'group') { // a tutor's group: one link for every lesson, no code and no PIN
@@ -71,7 +71,7 @@ if (invite) {
     }
     if (!r.me) $('#join').hidden = false;
     live = r.live;
-    if (!live) { if (!params.get('closed')) { $('#wait').hidden = false; $('#wait').textContent = t('waitStart'); } watchLive(); }
+    if (!live) { if (!closed) { $('#wait').hidden = false; $('#wait').textContent = t('waitStart'); } watchLive(); }
   } catch (x) { $('#join').hidden = false; badLink(x); }
 } else {
   avatars(await api('/api/avatars'));
@@ -84,8 +84,9 @@ function welcomeBack(r) {
   $('#other').onclick = () => { show(false); $('#nick').value = ''; $('#nick').focus(); };
   show(true);
 }
-// A link the teacher replaced: say so, and forget it so this device stops coming back to it.
+// A link the teacher replaced: say so, without a form that leads nowhere, and forget it so this device stops coming back to it.
 function badLink(x) {
+  if (x.code === 'bad_invite') $('#join').hidden = $('#again').hidden = true;
   $('#wait').hidden = true; $('#notice').hidden = false; $('#notice').textContent = t(x.code || 'try_again');
   if (x.code === 'bad_invite') try { if (localStorage.getItem('invite') === invite) localStorage.removeItem('invite'); } catch {}
 }

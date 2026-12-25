@@ -20,6 +20,7 @@
       <label for="pw" data-t="password"></label><div class="pw"><input id="pw" type="password" maxlength="200"><button type="button" class="ghost" id="show" aria-controls="pw"></button></div>
       <p class="fine" id="rule" data-t="lg_rule" style="margin-top:.35rem"></p>
       <p class="err" id="err" role="alert"></p>
+      <p class="fine" id="forgot" role="status" style="margin:0 0 .9rem"></p>
       <button class="xl" id="go"></button>
       <p class="fine" id="agree"><span data-t="lg_agree"></span> <a href="/privacy" data-t="lg_priv"></a></p>
     </form>
@@ -28,15 +29,17 @@
   <p style="text-align:center"><button class="ghost" id="lang"></button></p>
 </main></div>
 <script type="module">
-import { api, t, addStrings, initPage, $ } from '/common.js';
+import { api, t, addStrings, initPage, contactHref, $ } from '/common.js';
 addStrings({
   az: { lg_new: 'Yeni hesab', lg_old: 'Daxil ol', lg_name: 'Adınız (uşaqlar və valideynlər görür)', lg_rule: 'Ən azı 8 simvol.', lg_go: 'Hesab aç', lg_enter: 'Daxil ol', lg_show: 'Göstər', lg_hide: 'Gizlət',
     lg_hi: 'Dərs hazırlayın, uşaqların cavablarını canlı görün.', lg_draft: 'Dərsiniz hazırlanmağa hazırdır, bir addım qalıb.', lg_back: 'Xoş gördük!', lg_in: 'Artıq daxil olmusunuz:', lg_on: 'Davam et',
     lg_agree: 'Hesab açmaqla razılaşırsınız ki, PromptPlay-dən yalnız valideynlərinin xəbəri olan uşaqlarla istifadə edəcəksiniz.', lg_priv: 'Məxfilik', lg_child: 'Şagirdəm, sinif kodum var',
+    lg_forgot: 'Parolu unutmusunuz? Bizə yazın, yenisini verək:', lg_forgot0: 'Parolu unutmusunuz? Saytın sahibi sizə yenisini verə bilər.',
     bad_name: 'Adınızı yazın', bad_email: 'E-poçt ünvanı düzgün görünmür', exists: 'Bu e-poçtla artıq hesab var. Parolunuzu yazıb daxil olun.', too_many: 'Çox cəhd oldu. Bir neçə dəqiqə gözləyin.', error: 'Bağlantı alınmadı. Yenidən cəhd edin.' },
   en: { lg_new: 'New account', lg_old: 'Log in', lg_name: 'Your name (children and parents see it)', lg_rule: 'At least 8 characters.', lg_go: 'Make my account', lg_enter: 'Log in', lg_show: 'Show', lg_hide: 'Hide',
     lg_hi: 'Prepare a lesson and see every child’s answers live.', lg_draft: 'Your lesson is ready to be made, one step left.', lg_back: 'Good to see you again!', lg_in: 'You are already logged in:', lg_on: 'Continue',
     lg_agree: 'By making an account you agree to use PromptPlay only with children whose parents know about it.', lg_priv: 'Privacy', lg_child: 'I am a student with a class code',
+    lg_forgot: 'Forgot your password? Write to us and we will give you a new one:', lg_forgot0: 'Forgot your password? The owner of this site can give you a new one.',
     exists: 'There is already an account with this email. Type your password to log in.', error: 'No connection. Please try again.' },
 });
 initPage();
@@ -55,13 +58,19 @@ function tab(isNew, keep) {
   $('#pw').autocomplete = fresh ? 'new-password' : 'current-password';
   $('#go').textContent = t(fresh ? 'lg_go' : 'lg_enter');
   $('#why').textContent = t(get('draftTopic') ? 'lg_draft' : fresh ? 'lg_hi' : 'lg_back');
-  if (!keep) $('#err').textContent = '';
+  if (!keep) $('#err').textContent = $('#forgot').textContent = '';
+}
+// A new password comes from the admin, so a teacher who is stuck needs to know whom to write to.
+async function forgot() {
+  const { contact } = await api('/api/site').catch(() => ({}));
+  $('#forgot').textContent = t(contact ? 'lg_forgot' : 'lg_forgot0');
+  if (contact) $('#forgot').append(' ', Object.assign(document.createElement('a'), { href: contactHref(contact), textContent: contact.replace(/^https?:\/\//, '') }));
 }
 $('#tabNew').onclick = () => tab(true); $('#tabOld').onclick = () => tab(false);
 $('#show').textContent = t('lg_show');
 $('#show').onclick = () => { const on = $('#pw').type === 'password'; $('#pw').type = on ? 'text' : 'password'; $('#show').textContent = t(on ? 'lg_hide' : 'lg_show'); $('#pw').focus(); };
 $('#form').onsubmit = async (e) => {
-  e.preventDefault(); $('#err').textContent = ''; $('#go').disabled = true;
+  e.preventDefault(); $('#err').textContent = $('#forgot').textContent = ''; $('#go').disabled = true;
   try {
     const { role } = await api(fresh ? '/api/signup' : '/api/login', 'POST', { name: $('#name').value, email: $('#email').value, password: $('#pw').value });
     try { localStorage.setItem('hadAccount', '1'); } catch {}
@@ -69,7 +78,7 @@ $('#form').onsubmit = async (e) => {
   } catch (x) {
     $('#go').disabled = false;
     if (x.code === 'exists') { tab(false, true); $('#pw').focus(); }
-    $('#err').textContent = t(x.code || 'error');
+    $('#err').textContent = t(x.code || 'error'); if (!fresh && ['bad_login', 'too_many'].includes(x.code)) forgot();
     ({ bad_name: $('#name'), bad_email: $('#email'), weak_password: $('#pw'), bad_login: $('#pw') })[x.code]?.focus();
   }
 };

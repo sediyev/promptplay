@@ -15,7 +15,7 @@ addStrings({
     pl_stay: 'Your teacher sees your result. Stay on this page.', pl_tap: 'Tap an exercise to see the answer.', pl_back: 'Back', pl_ok: 'OK', pl_play: 'Show my work',
     pl_m_right: 'right', pl_m_second: 'right on the second try', pl_m_retry: 'one more try', pl_m_wrong: 'wrong', pl_m_none: 'not answered',
     pl_e_net: '📡 No internet. Your answer is still here. Press again when the internet is back.', pl_e_try_again: 'We could not check it. Your answer is still here. Press again.',
-    pl_e_ai_budget: 'We cannot check this answer right now. Tell your teacher and go on to the next one.', pl_e_busy: 'One moment, your last answer is still being checked.', pl_e_empty: 'Write your answer first.',
+    pl_e_ai_budget: 'We cannot check this answer right now. Tell your teacher and go on to the next one.', pl_e_limit: 'We cannot check any more written answers today. Go on to the next one.', pl_e_busy: 'One moment, your last answer is still being checked.', pl_e_empty: 'Write your answer first.',
     pl_offBar: '📡 No internet. Trying to come back…', pl_ready: 'Done', pl_readyHelp: 'First make it with the AI. Then press this button.', pl_readyHelp2: 'Do you like it? Press the button. Or ask the AI to change something.',
     pl_aiHi_game: 'Hi! What should your game be like? Write to me and I will build it.', pl_aiHi_creation: 'Hi! What should we make? Write your idea to me.',
     pl_markRight: '✓ Your teacher marked your answer as right!', pl_markWrong: 'Your teacher checked one of your answers again.', pl_dots: 'Exercises',
@@ -31,7 +31,7 @@ addStrings({
     pl_stay: 'Müəllim nəticəni görür. Bu səhifədə qal.', pl_tap: 'Cavabı görmək üçün tapşırığa toxun.', pl_back: 'Geri', pl_ok: 'Oldu', pl_play: 'İşimi göstər',
     pl_m_right: 'düzgün', pl_m_second: 'ikinci cəhddə düzgün', pl_m_retry: 'bir cəhd də var', pl_m_wrong: 'səhv', pl_m_none: 'cavab yoxdur',
     pl_e_net: '📡 İnternet yoxdur. Cavabın burada qalıb. İnternet qayıdanda yenidən bas.', pl_e_try_again: 'Yoxlaya bilmədik. Cavabın burada qalıb. Yenidən bas.',
-    pl_e_ai_budget: 'Bu cavabı indi yoxlaya bilmirik. Müəlliminə de və növbətiyə keç.', pl_e_busy: 'Bir az gözlə, əvvəlki cavabın yoxlanılır.', pl_e_empty: 'Əvvəlcə cavabını yaz.',
+    pl_e_ai_budget: 'Bu cavabı indi yoxlaya bilmirik. Müəlliminə de və növbətiyə keç.', pl_e_limit: 'Bu gün yazılı cavabları daha yoxlaya bilmirik. Növbətiyə keç.', pl_e_busy: 'Bir az gözlə, əvvəlki cavabın yoxlanılır.', pl_e_empty: 'Əvvəlcə cavabını yaz.',
     pl_offBar: '📡 İnternet yoxdur. Yenidən qoşulmağa çalışırıq…', pl_ready: 'Hazırdır', pl_readyHelp: 'Əvvəlcə süni intellektlə işini düzəlt. Sonra bu düyməni bas.', pl_readyHelp2: 'Xoşuna gəldi? Düyməni bas. Ya da süni intellektdən nəyisə dəyişməsini istə.',
     pl_aiHi_game: 'Salam! Oyunun necə olsun? Mənə yaz, düzəldim.', pl_aiHi_creation: 'Salam! Nə hazırlayaq? Fikrini mənə yaz.',
     pl_markRight: '✓ Müəllim cavabını düzgün saydı!', pl_markWrong: 'Müəllim bir cavabına yenidən baxdı.', pl_dots: 'Tapşırıqlar',
@@ -208,7 +208,7 @@ async function submit(it, answer, button) {
   if (res) { if (res.category !== 'personal_info' && $('#ans')) { $('#ans').value = ''; draft.set(it, ''); } return note(res.category === 'self_harm' ? 'heart' : 'info', blockedText(res.category)); }
   if (err.code === 'run_closed' || err.status === 404) return refresh();
   if (err.code === 'no_output') return note('info', t('pl_readyHelp'));
-  note('info', t(['net', 'ai_budget', 'busy', 'empty'].includes(err.code) ? 'pl_e_' + err.code : 'pl_e_try_again'));
+  note('info', t(['net', 'ai_budget', 'busy', 'limit', 'empty'].includes(err.code) ? 'pl_e_' + err.code : 'pl_e_try_again'));
 }
 
 // ---------- "build" exercises: a talk with the AI helper, and what came out of it ----------
@@ -386,7 +386,7 @@ const es = onEvents('/api/student/events', (ev) => {
     if (view === 'done') showDone(); else if (view === 'item') { paintDots(); if (run.items[cur].id === ev.item_id && !sending) paintItem(run.items[cur]); }
   }
 });
-es.onopen = () => { $('#offline').hidden = true; if (opened) { toldAt = ''; if (view === 'item') tellAt(run.items[cur].id); refresh(); } opened = true; }; // back after a gap: something may have been missed
+es.onopen = () => { $('#offline').hidden = true; if (opened) { toldAt = ''; if (view === 'item') tellAt(run.items[cur].id); } opened = true; refresh(); }; // something may have been missed: before this stream opened, or in a gap
 // A closed stream after an error means the server refused it: signed out. Anything else is the network, and the browser tries again.
 es.onerror = () => { $('#offline').hidden = false; setTimeout(() => { if (es.readyState === EventSource.CLOSED) ask('/api/play/me').then(() => setTimeout(() => location.reload(), 3000), () => setTimeout(es.onerror, 4000)); }, 500); };
 addEventListener('offline', () => ($('#offline').hidden = false)); addEventListener('online', () => { $('#offline').hidden = es.readyState === EventSource.OPEN; refresh(); });

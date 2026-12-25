@@ -36,10 +36,10 @@ label { display:block; margin:.8em 0 .25em; color:var(--muted); font-size:.85rem
 .top { display:flex; gap:.7rem; align-items:center; padding:.7rem 20px; background:color-mix(in srgb,var(--card) 85%,transparent); backdrop-filter:blur(10px);
   border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
 .logo { font-weight:800; font-size:1.1rem; background:linear-gradient(135deg,var(--tg1),var(--tg2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
-/* one line on phones: the context text gives way first */
-.top:not(.roomtop) > * { flex:none; white-space:nowrap; } .top > .grow { flex:1; }
+/* one line on phones: the context text gives way first; two lines when the letters are very large */
+.top:not(.roomtop) { flex-wrap:wrap; } .top:not(.roomtop) > * { flex:none; white-space:nowrap; } .top > .grow { flex:1; }
 .top .ctx { min-width:0; overflow:hidden; text-overflow:ellipsis; }
-@media (max-width:600px) { .top { gap:.5rem; padding-inline:12px; } .top .ctx { visibility:hidden; } .top .wide-t { display:none; } }
+@media (max-width:600px) { .top { gap:.5rem; padding-inline:12px; } .top > button { padding-inline:.85em; } .top .ctx { visibility:hidden; } .top .wide-t { display:none; } }
 .pill { background:var(--brand-soft); color:var(--link); padding:.2em .7em; border-radius:999px; font-size:.85rem; font-weight:600; }
 .banner { padding:.6rem 20px; background:var(--warn); color:var(--warn-ink); font-size:.92rem; }
 .banner.stop { background:var(--bad); color:#fff; font-weight:600; }

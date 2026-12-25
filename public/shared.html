@@ -44,7 +44,7 @@ async function copy(askLogin) {
   try { const { id } = await api(`/api/shared/${token}/copy`, 'POST'); location.replace('/app#lesson=' + id); }
   catch (x) {
     $('#use').disabled = false; $('#use').textContent = t('sh_use');
-    if (x.status === 401) { if (askLogin) location = '/login?next=' + encodeURIComponent(`/l/${token}?copy=1`); } else $('#err').textContent = t('sh_err');
+    if (x.status === 401) { if (askLogin) location = '/login?next=' + encodeURIComponent(`/l/${token}?copy=1`); } else $('#err').textContent = t(['lessons_full', 'too_many'].includes(x.code) ? x.code : 'sh_err');
   }
 }
 </script></body></html>

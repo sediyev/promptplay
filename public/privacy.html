@@ -75,11 +75,10 @@
 </article>
 </main>
 <script type="module">
-import { api, initPage } from '/common.js';
+import { api, initPage, contactHref } from '/common.js';
 initPage();
 api('/api/site').then(({ contact }) => {
   if (!contact) return;
-  const href = /^https?:\/\//.test(contact) ? contact : contact.includes('@') ? 'mailto:' + contact : 'tel:' + contact.replace(/[^\d+]/g, '');
-  for (const s of document.querySelectorAll('.contact')) { s.hidden = false; Object.assign(s.querySelector('a'), { href, textContent: contact.replace(/^https?:\/\//, '') }); }
+  for (const s of document.querySelectorAll('.contact')) { s.hidden = false; Object.assign(s.querySelector('a'), { href: contactHref(contact), textContent: contact.replace(/^https?:\/\//, '') }); }
 }).catch(() => {});
 </script></body></html>

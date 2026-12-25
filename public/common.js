@@ -72,7 +72,8 @@ Object.assign(DICT.en, {
   bad_invite: 'This invite link is not valid. Ask your teacher for a new one.', sessionEnded: 'Your teacher ended the session. See you next time! 👋',
   newHere: 'New here? Pick a nickname and a PIN. Coming back? Use the same ones.',
   newHereLink: 'Write your nickname and pick an avatar. Coming back? Write the same nickname.',
-  nick_online: 'Someone with this nickname is in the lesson right now. Pick another one, or ask your teacher.',
+  nick_online: 'Someone with this nickname is in the lesson right now. Pick another one, or ask your teacher.', group_full: 'There is no more room in this group. Please tell your teacher.',
+  busy: 'One moment, the last one is still being answered. Then send it again.', lessons_full: 'You have 300 saved lessons, and more do not fit. Delete a few you no longer need, then try again.',
   use_link: 'This nickname joined with the invite link. Open the link your teacher sent to come back in.',
   waitStart: 'The lesson has not started yet. Write your nickname and press "Go": you will get in as soon as your teacher starts.',
   waiting: '⏳ Waiting for your teacher…',
@@ -112,7 +113,8 @@ Object.assign(DICT.az, {
   bad_invite: 'Bu dəvət linki etibarsızdır. Müəllimindən yenisini istə.', sessionEnded: 'Müəllim dərsi bitirdi. Növbəti dəfə görüşərik! 👋',
   newHere: 'Yenisən? Ləqəb və PIN seç. Qayıdırsan? Eynilərini yaz.',
   newHereLink: 'Ləqəbini yaz və avatar seç. Qayıdırsan? Eyni ləqəbi yaz.',
-  nick_online: 'Bu ləqəblə kimsə indi dərsdədir. Başqa ləqəb seç və ya müəllimindən soruş.',
+  nick_online: 'Bu ləqəblə kimsə indi dərsdədir. Başqa ləqəb seç və ya müəllimindən soruş.', group_full: 'Bu qrupda daha yer yoxdur. Müəlliminə de.',
+  busy: 'Bir az gözlə, əvvəlkinə hələ cavab yazılır. Sonra yenidən göndər.', lessons_full: 'Artıq 300 dərsiniz var, daha çox saxlamaq olmur. Lazım olmayan bir neçəsini silin, sonra yenidən cəhd edin.',
   use_link: 'Bu ləqəb dəvət linki ilə qoşulub. Geri qayıtmaq üçün müəllimin göndərdiyi linki aç.',
   waitStart: 'Dərs hələ başlamayıb. Ləqəbini yaz və «Başla» düyməsini bas: müəllim dərsi başladan kimi içəri girəcəksən.',
   waiting: '⏳ Müəllimi gözləyirik…',
@@ -188,12 +190,14 @@ export function applyI18n(root = document) {
   root.querySelectorAll('[data-aria]').forEach((e) => e.setAttribute('aria-label', t(e.dataset.aria)));
 }
 
-export async function api(url, method = 'GET', body) {
-  const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+export async function api(url, method = 'GET', body, more) { // more: other fetch options, such as keepalive
+  const r = await fetch(url, { ...more, method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(data.error || 'error'), { code: data.error, status: r.status });
   return data;
 }
+// Where the site's CONTACT leads: an email address, a phone number or a link.
+export const contactHref = (c) => (/^https?:\/\//.test(c) ? c : c.includes('@') ? 'mailto:' + c : 'tel:' + c.replace(/[^\d+]/g, ''));
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const $ = (s, r = document) => r.querySelector(s);
 // How a page starts: the texts are filled in and the language button (#lang) is wired.

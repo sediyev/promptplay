@@ -9,7 +9,7 @@
 <style>
 .page { max-width:560px; } .page > section { margin-top:26px; } h2 { font-size:1.12rem; margin:0 0 .5rem; }
 .head { display:flex; gap:14px; align-items:center; } .head .face { font-size:3.2rem; line-height:1; } .head h1 { margin:0; font-size:1.7rem; line-height:1.15; overflow-wrap:anywhere; } .head p { margin:.15rem 0 0; color:var(--muted); }
-.score { display:flex; align-items:baseline; gap:.5rem; margin:20px 0 10px; } .score b { font-size:3.4rem; line-height:1; letter-spacing:-.03em; } .score span { font-size:1.05rem; color:var(--muted); }
+.score { display:flex; flex-wrap:wrap; align-items:baseline; gap:.5rem; margin:20px 0 10px; } .score b { white-space:nowrap; font-size:3.4rem; line-height:1; letter-spacing:-.03em; } .score span { flex:1; min-width:9rem; font-size:1.05rem; color:var(--muted); }
 .marks { display:flex; flex-wrap:wrap; gap:7px; margin:0; padding:0; list-style:none; } .key { margin:.7rem 0 0; font-size:.88rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px 16px; } .key span { display:inline-flex; align-items:center; gap:.4em; } .key .mk { font-size:.62rem; }
 .note { padding:1rem 1.1rem; border-radius:18px 18px 18px 5px; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow); font-size:1.08rem; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; } .from { margin:.5rem 0 0; color:var(--muted); }
 .weak { display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; list-style:none; } .weak li { padding:.4em .9em; border-radius:999px; background:var(--warn); color:var(--warn-ink); font-weight:600; }
@@ -21,11 +21,11 @@
 import { api, esc, $, gameFrame, creationCard } from '/common.js';
 // The page speaks the language of the note, not of the site: the parent did not choose anything here.
 const T = {
-  az: { page: 'dərsin nəticəsi', right: 'düzgün cavab', marks: 'Tapşırıqlar', q: 'Tapşırıq', m_right: 'düzgün', m_second: 'ikinci cəhddə düzgün', m_wrong: 'səhv', m_none: 'cavab yoxdur', note: 'Müəllimin məktubu', weak: 'Növbəti dəfə məşq edəcəyik', hw: 'Ev tapşırığı', done: 'edilib', all: 'Hamısı edilib, afərin!',
+  az: { page: 'dərsin nəticəsi', right: 'düzgün cavab', rest: 'düzgün cavab, {n} tapşırıq cavabsız qalıb', marks: 'Tapşırıqlar', q: 'Tapşırıq', m_right: 'düzgün', m_second: 'ikinci cəhddə düzgün', m_wrong: 'səhv', m_none: 'cavab yoxdur', note: 'Müəllimin məktubu', weak: 'Növbəti dəfə məşq edəcəyik', hw: 'Ev tapşırığı', done: 'edilib', all: 'Hamısı edilib, afərin!',
     how: 'Tapşırıqlar uşağın dərsə girdiyi linkdədir.', made: 'Dərsdə düzəldib', play: 'Oyna', close: 'Bağla', by: 'PromptPlay ilə hazırlanıb.', tutor: 'Siz də dərs deyirsiniz?', free: 'Pulsuz yoxlayın' },
-  en: { page: 'lesson result', right: 'right answers', marks: 'Exercises', q: 'Exercise', m_right: 'right', m_second: 'right on the second try', m_wrong: 'wrong', m_none: 'no answer', note: 'Note from the teacher', weak: 'What we will practise next', hw: 'Homework', done: 'done', all: 'All done, well done!',
+  en: { page: 'lesson result', right: 'right answers', rest: 'right answers, {n} not answered', marks: 'Exercises', q: 'Exercise', m_right: 'right', m_second: 'right on the second try', m_wrong: 'wrong', m_none: 'no answer', note: 'Note from the teacher', weak: 'What we will practise next', hw: 'Homework', done: 'done', all: 'All done, well done!',
     how: 'The exercises are on the same link your child uses for the lesson.', made: 'Made in the lesson', play: 'Play', close: 'Close', by: 'Made with PromptPlay.', tutor: 'Are you a tutor?', free: 'Try it free' },
-  ru: { page: 'итоги урока', right: 'верных ответов', marks: 'Задания', q: 'Задание', m_right: 'верно', m_second: 'верно со второй попытки', m_wrong: 'неверно', m_none: 'нет ответа', note: 'Сообщение от преподавателя', weak: 'Что повторим дальше', hw: 'Домашнее задание', done: 'сделано', all: 'Всё сделано, молодец!',
+  ru: { page: 'итоги урока', right: 'верных ответов', rest: 'верных ответов, без ответа: {n}', marks: 'Задания', q: 'Задание', m_right: 'верно', m_second: 'верно со второй попытки', m_wrong: 'неверно', m_none: 'нет ответа', note: 'Сообщение от преподавателя', weak: 'Что повторим дальше', hw: 'Домашнее задание', done: 'сделано', all: 'Всё сделано, молодец!',
     how: 'Задания открываются по той же ссылке, что и урок.', made: 'Сделано на уроке', play: 'Играть', close: 'Закрыть', by: 'Сделано в PromptPlay.', tutor: 'Вы тоже преподаёте?', free: 'Попробуйте бесплатно' },
 };
 const root = $('#root');
@@ -39,11 +39,11 @@ if (r) show(r); else {
     <p class="muted">${gone ? 'Müəllimdən yeni link istəyin.<br>This result is no longer here. Please ask the teacher for a new link.<br>Этой страницы больше нет. Попросите у преподавателя новую ссылку.' : 'İnterneti yoxlayıb səhifəni yeniləyin.<br>No connection. Please reload the page.<br>Нет связи. Обновите страницу.'}</p></div>`;
 }
 function show(r) {
-  const lang = T[r.lang] ? r.lang : 'az', L = T[lang], kinds = ['right', 'second', 'wrong', 'none'].filter((k) => r.marks.includes(k)), hw = r.homework;
+  const lang = T[r.lang] ? r.lang : 'az', L = T[lang], kinds = ['right', 'second', 'wrong', 'none'].filter((k) => r.marks.includes(k)), hw = r.homework, none = r.marks.filter((m) => m === 'none').length, some = none && none < r.total; // exercises there was no time for do not count as wrong
   document.documentElement.lang = lang; document.title = `${r.nickname}: ${L.page}`;
   root.innerHTML = `
     <header class="head"><span class="face" aria-hidden="true">${esc(r.avatar)}</span><div><h1>${esc(r.nickname)}</h1><p>${esc(r.title)}, ${esc(day(r.date, lang))}</p></div></header>
-    <p class="score"><b>${r.right} / ${r.total}</b><span>${L.right}</span></p>
+    <p class="score"><b>${r.right} / ${some ? r.total - none : r.total}</b><span>${some ? L.rest.replace('{n}', none) : L.right}</span></p>
     <ol class="marks" aria-label="${L.marks}">${r.marks.map((m, i) => `<li><span class="mk ${esc(m)}" role="img" aria-label="${L.q} ${i + 1}: ${L['m_' + m] || ''}"></span></li>`).join('')}</ol>
     ${kinds.length > 1 ? `<p class="key" aria-hidden="true">${kinds.map((k) => `<span><i class="mk ${k}" style="font-style:normal"></i>${L['m_' + k]}</span>`).join('')}</p>` : ''}
     <section><h2>${L.note}</h2><div class="note">${esc(r.note)}</div><p class="from">${esc(r.teacher)}</p></section>

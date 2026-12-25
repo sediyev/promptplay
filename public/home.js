@@ -1,5 +1,5 @@
 // Public home page: language, the topic box, and the live demo. The page is complete Azerbaijani HTML without this file.
-import { t, getLang, setLang, langHtml, applyI18n, addStrings, esc, api, $ } from '/common.js';
+import { t, getLang, setLang, langHtml, applyI18n, addStrings, contactHref, esc, api, $ } from '/common.js';
 import { HOME } from '/home-i18n.js';
 
 addStrings(HOME);
@@ -92,6 +92,6 @@ root.classList.remove('pend');
 api('/api/site').then(({ contact }) => {
   if (!contact) return;
   const a = $('#contactLink'); a.textContent = contact.replace(/^https?:\/\//, '');
-  a.href = /^https?:\/\//.test(contact) ? contact : contact.includes('@') ? 'mailto:' + contact : 'tel:' + contact.replace(/[^\d+]/g, '');
+  a.href = contactHref(contact);
   $('#contact').hidden = false;
 }).catch(() => {});

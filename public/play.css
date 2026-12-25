@@ -1,7 +1,7 @@
 /* The child's page. One thing at a time, large text, large targets. */
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .page h1:focus, .page h2:focus { outline:none; }
-#me { flex:0 1 auto !important; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+#me { flex:99 1 5em !important; min-width:0; /* a long nickname gives way to the buttons, down to 5em */ overflow:hidden; text-overflow:ellipsis; }
 .top button { min-height:44px; } #back { font-size:1.2rem; padding:.2em .8em; }
 #hand[aria-pressed=true] { background:var(--sun); color:#2a2250; border-color:var(--sun); font-weight:700; }
 .big2 { font-size:1.15rem; margin:.6rem 0; }
@@ -32,7 +32,6 @@
 @media (prefers-color-scheme: dark) { .dot2[aria-current] { outline-color:var(--link); } }
 
 /* the exercise */
-::placeholder { color:var(--muted); opacity:1; }
 .ex { padding:1.4rem 1.2rem; }
 .q { font-size:1.5rem; line-height:1.45; font-weight:700; margin:0 0 1.1rem; white-space:pre-line; overflow-wrap:anywhere; letter-spacing:0; } .q.task { font-size:1.2rem; font-weight:600; }
 .opts { display:grid; gap:10px; } @media (min-width:560px) { .opts.short { grid-template-columns:1fr 1fr; } }
