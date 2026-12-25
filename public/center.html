@@ -49,7 +49,7 @@ function render() {
     <section id="rooms"><div class="card roomcta"><div><h2>${esc(t('c_roomsH'))}</h2><p class="sub" style="margin:0">${esc(t('c_roomsLead'))}</p></div>
       <div class="acts">${staff ? `<a class="btn" href="${viewer.role === 'admin' ? '/library.html' : '/teacher.html'}">${esc(t('c_myRooms'))}</a>`
         : `${viewer.student ? roomBtn(viewer.student) : `<a class="btn" href="/join">${esc(t('c_haveLink'))}</a>`}
-           <a class="btnlink" href="/join#teacher">${esc(t('c_roomsTeacher'))}</a>`}</div></div></section>
+           <a class="btnlink" href="/login">${esc(t('c_roomsTeacher'))}</a>`}</div></div></section>
     <p class="foot">🔒 ${esc(t('c_privacy'))}${hasProgress() ? `<br><button class="ghost" id="reset">${esc(t('c_reset'))}</button>` : ''}</p>`;
   if ($('#reset')) $('#reset').onclick = () => { if (confirm(t('c_resetConfirm'))) { resetProgress(); location.reload(); } };
   let timer;

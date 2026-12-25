@@ -65,40 +65,12 @@ test('pages: / is the public home page, /join and /join/<token> are the join and
   }
 });
 
-test('access code: the teacher side opens with one shared code and no account', async () => {
-  assert.equal((await call('c1', 'GET', '/api/classes')).status, 401, 'closed before the code');
-  for (const code of ['', '2', '11', null]) {
-    const r = await call('c1', 'POST', '/api/access', { code });
-    assert.deepEqual([r.status, r.data.error], [401, 'bad_access']);
-  }
-  assert.deepEqual((await call('c1', 'POST', '/api/access', { code: ' 1 ' })).data, { role: 'teacher' });
-  const me = (await call('c1', 'GET', '/api/me')).data;
-  assert.equal(me.role, 'teacher');
-  assert.equal((await call('c1', 'GET', '/api/classes')).status, 200);
-  assert.equal((await call('c1', 'GET', '/api/library')).status, 200);
-  assert.equal((await call('c1', 'GET', '/api/admin/usage')).status, 401, 'the code does not open the admin page');
-  // a second browser with the code is the same teacher and sees the same rooms
-  await call('c2', 'POST', '/api/access', { code: '1' });
-  assert.equal((await call('c2', 'GET', '/api/me')).data.id, me.id);
-  const room = (await call('c1', 'POST', '/api/library/trial-class/room', { lang: 'en', name: 'Shared', consent: true })).data.id;
-  assert.ok((await call('c2', 'GET', '/api/classes')).data.some((c) => c.id === room));
-  await call('c1', 'POST', '/api/logout');
-  assert.equal((await call('c1', 'GET', '/api/me')).status, 401);
-  // the pages ask for the code in a popup instead of sending people away
-  for (const f of ['teacher.html', 'course.html', 'library.html']) assert.match(fs.readFileSync(path.join(ROOT, 'public', f), 'utf8'), /await teacherGate\(\)/, f);
-  assert.match((await call('x', 'GET', '/join')).data, /id="codeHere"/, 'the teacher tab of the join page asks for the code');
-  // a wrong access code and a wrong class code are two different messages
-  const strings = fs.readFileSync(path.join(ROOT, 'public', 'common.js'), 'utf8');
-  for (const text of ["bad_code: 'Class code not found'", "bad_access: 'That code is not right'", "bad_code: 'Sinif kodu tapılmadı'", "bad_access: 'Kod düz deyil'"]) assert.ok(strings.includes(text), text);
+test('the teacher side needs an account: no shared code, and pages send people to the login page', async () => {
+  for (const [method, url] of [['GET', '/api/classes'], ['GET', '/api/library'], ['GET', '/api/tutor/home'], ['POST', '/api/tutor/groups']]) assert.equal((await call('nobody', method, url, method === 'POST' ? {} : undefined)).status, 401, url);
+  assert.equal((await call('nobody', 'POST', '/api/access', { code: '1' })).status, 404);
+  for (const f of ['tutor.html', 'teacher.html', 'course.html', 'library.html']) assert.match(fs.readFileSync(path.join(ROOT, 'public', f), 'utf8'), /await teacherGate\(\)/, f);
+  assert.match(fs.readFileSync(path.join(ROOT, 'public', 'common.js'), 'utf8'), /location\.replace\('\/login\?next=/);
   assert.equal((await call('x', 'POST', '/api/join', { code: 'ZZZZZ', nickname: 'Ali', pin: '1234' })).data.error, 'bad_code');
-});
-
-test('access code: ACCESS_CODE= (empty) turns it off, another value replaces it', async () => {
-  for (const [value, tries] of [['', [['1', 401], ['', 401]]], ['maple7', [['1', 401], ['maple7', 200]]]]) {
-    const other = await startApp(null, { ACCESS_CODE: value }, 3700);
-    try { for (const [code, status] of tries) assert.equal((await other.call(code, 'POST', '/api/access', { code })).status, status, `ACCESS_CODE=${JSON.stringify(value)}, code ${JSON.stringify(code)}`); }
-    finally { other.stop(); }
-  }
 });
 
 test('courses, rooms, live sessions and levels', async () => {

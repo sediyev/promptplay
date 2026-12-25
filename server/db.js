@@ -29,6 +29,15 @@ CREATE TABLE IF NOT EXISTS progress (student_id INTEGER, level_id INTEGER, statu
   PRIMARY KEY(student_id, level_id));
 CREATE TABLE IF NOT EXISTS library_courses (slug TEXT PRIMARY KEY, data TEXT NOT NULL, created INTEGER);
 CREATE TABLE IF NOT EXISTS library_hidden (slug TEXT PRIMARY KEY);
+-- The tutor side (server/tutor.js). A group is a row in classes with kind 'group'.
+CREATE TABLE IF NOT EXISTS tutor_lessons (id INTEGER PRIMARY KEY, teacher_id INTEGER, title TEXT, passage TEXT DEFAULT '', items TEXT, lang TEXT, source TEXT, share TEXT UNIQUE, created INTEGER, updated INTEGER);
+CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, class_id INTEGER, lesson_id INTEGER, title TEXT, passage TEXT DEFAULT '', items TEXT, lang TEXT,
+  kind TEXT, student_id INTEGER, from_run INTEGER, created INTEGER, closed INTEGER);
+CREATE INDEX IF NOT EXISTS run_class ON runs(class_id, id);
+CREATE TABLE IF NOT EXISTS answers (run_id INTEGER, student_id INTEGER, item_id TEXT, answer TEXT, first TEXT, state TEXT, tries INTEGER DEFAULT 0, feedback TEXT DEFAULT '',
+  output_id INTEGER, by_teacher INTEGER DEFAULT 0, created INTEGER, PRIMARY KEY(run_id, student_id, item_id));
+CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY, run_id INTEGER, student_id INTEGER, token TEXT UNIQUE, note TEXT, weak TEXT, homework TEXT, homework_run INTEGER,
+  lang TEXT, opened INTEGER DEFAULT 0, created INTEGER, UNIQUE(run_id, student_id));
 `);
 
 // ---------- migrations (columns added after the pilot) ----------
@@ -43,9 +52,12 @@ addCol('classes', 'kind', "TEXT DEFAULT 'course'"); // 'course': a room that pla
 // 'live': students are in only while the teacher runs a session; 'self': a self-paced room that stays open until the teacher closes it.
 addCol('classes', 'mode', "TEXT DEFAULT 'live'");
 addCol('classes', 'seen_at', 'INTEGER'); // when the teacher last marked a self-paced room's digest as read
+addCol('classes', 'note', 'TEXT'); // a tutor's group: age and level, in the tutor's words
 addCol('students', 'pin', 'TEXT');
 addCol('students', 'avatar', "TEXT DEFAULT '🙂'");
 addCol('messages', 'level_id', 'INTEGER');
+addCol('messages', 'thread', 'TEXT'); // '<run>:<item>' for a "build" exercise of a tutor's lesson, which has no level
+addCol('usage', 'user_id', 'INTEGER'); // the teacher whose request it was, when no student is involved
 addCol('games', 'level_id', 'INTEGER');
 addCol('games', 'kind', "TEXT DEFAULT 'game'"); // 'game' (html) or 'creation' (text card); content lives in games.html
 // A teacher's course made from the course library remembers where it came from (for "pristine copy" reuse and the "next adventure" hint).
@@ -85,11 +97,21 @@ export function newClassCode() {
   }
 }
 
+export const GROUP_DAYS = 180;
+// Everything stored about one child.
+export function removeStudent(id) {
+  run("DELETE FROM sessions WHERE kind='student' AND ref=?", id);
+  for (const table of ['progress', 'answers', 'reports', 'messages', 'games']) run(`DELETE FROM ${table} WHERE student_id=?`, id);
+  run('DELETE FROM runs WHERE student_id=?', id);
+  run('DELETE FROM students WHERE id=?', id);
+}
 export function purgeOld() {
   const cutoff = now() - +getSetting('retention_days', 30) * DAY;
   run('DELETE FROM messages WHERE created<?', cutoff);
-  run('DELETE FROM games WHERE created<?', cutoff);
-  run('DELETE FROM students WHERE last_seen<?', cutoff);
+  run("DELETE FROM games WHERE created<? AND class_id NOT IN (SELECT id FROM classes WHERE kind='group')", cutoff);
+  run("DELETE FROM students WHERE last_seen<? AND class_id NOT IN (SELECT id FROM classes WHERE kind='group')", cutoff);
+  // A tutor needs to see how a child is doing over a term, so results in a group stay until the child has been away for half a year.
+  for (const { id } of all("SELECT s.id FROM students s JOIN classes c ON c.id=s.class_id WHERE c.kind='group' AND s.last_seen<?", now() - GROUP_DAYS * DAY)) removeStudent(id);
   run("DELETE FROM sessions WHERE kind='student' AND ref NOT IN (SELECT id FROM students)");
   run('DELETE FROM progress WHERE student_id NOT IN (SELECT id FROM students)');
 }

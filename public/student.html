@@ -47,7 +47,7 @@ const urls = viewId ? { me: `/api/students/${viewId}/view`, level: `/api/student
 let stream = null; // the AI reply the teacher watches arrive in student view
 // Back to the room's invite page (not the class code form), so logging in again is one step: just the nickname.
 const ended = (closed = true) => {
-  if (viewId) return (window.top.location = '/join#teacher');
+  if (viewId) return (window.top.location = '/login');
   let inv = null; try { inv = localStorage.getItem('invite'); } catch {}
   location = (inv ? '/join/' + encodeURIComponent(inv) : '/join') + (closed ? '?closed=1' : '');
 };

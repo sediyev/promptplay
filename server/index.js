@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
-import { one, all, run, now, getSetting, setSetting, hashPassword, checkPassword, newToken, newInvite, dayStart, dayRange, newClassCode, purgeOld, migrateLessons } from './db.js';
+import { one, all, run, now, getSetting, setSetting, hashPassword, checkPassword, newToken, newInvite, dayStart, dayRange, newClassCode, purgeOld, migrateLessons, removeStudent } from './db.js';
+import { mountTutor, limiter } from './tutor.js';
 import { moderate, chat, evaluate, systemPrompt, pickLang, costOf } from './ai.js';
 import { buildHistory, cutOpenBlock } from './history.js';
 import { LANGS, OUTPUTS, isList, pick, loadBuiltin, sortCourses, validateCourse, summary, matches, flatten, contentHash, languages } from './library.js';
@@ -19,9 +20,15 @@ const GRACE = +process.env.SESSION_GRACE_MS || 15 * 60000;
 const SUBMIT_COOLDOWN = +process.env.SUBMIT_COOLDOWN_MS || 15000; // between two "check my work" presses
 
 const app = express();
-app.set('trust proxy', 'loopback'); // Caddy on the same host forwards the real protocol
+// Who may tell us the visitor's address and protocol: Caddy on the same host by default; on a hosting platform the number of proxies in front (TRUST_PROXY=1).
+app.set('trust proxy', /^\d+$/.test(process.env.TRUST_PROXY || '') ? +process.env.TRUST_PROXY : process.env.TRUST_PROXY || 'loopback');
+app.disable('x-powered-by');
 app.use(express.json({ limit: '300kb' }));
-app.use(express.static(PUBLIC));
+// The tutor's app, the child's page, the parent's page and a lesson shared between tutors. Links in chats show a preview, which needs a full address.
+const withOrigin = (file) => (req, res) => res.type('html').send(fs.readFileSync(path.join(PUBLIC, file), 'utf8').replaceAll('__ORIGIN__', origin(req)));
+app.get('/', withOrigin('index.html'));
+for (const [url, file] of [['/app', 'tutor.html'], ['/play', 'play.html'], ['/login', 'login.html'], ['/privacy', 'privacy.html'], ['/r/:token', 'report.html'], ['/l/:token', 'shared.html']]) app.get(url, withOrigin(file));
+app.use(express.static(PUBLIC, { index: false }));
 // "/" is the public home page (public/index.html, served by express.static); joining and logging in live at /join.
 const page = (res, file) => res.sendFile(path.join(PUBLIC, file));
 app.get(['/join', '/join/:token'], (_req, res) => page(res, 'join.html'));
@@ -32,6 +39,7 @@ app.get('/center/:level/mission/:mission', (req, res) => (CENTER.find((l) => l.i
   ? page(res, 'center-mission.html') : res.redirect('/center')));
 
 // ---------- helpers ----------
+const origin = (req) => process.env.PUBLIC_URL?.replace(/\/+$/, '') || `${req.protocol}://${req.get('host')}`;
 const fail = (res, status, error) => res.status(status).json({ error });
 
 // Channels: "t:<class>" teacher dashboard, "s:<class>" all students of a room, "u:<student>" one student.
@@ -79,7 +87,7 @@ const COOKIE = { user: 'pp_user', student: 'pp_student' };
 function startSession(res, kind, ref) {
   const token = newToken();
   run('INSERT INTO sessions(token,kind,ref,created) VALUES(?,?,?,?)', token, kind, ref, now());
-  res.append('Set-Cookie', `${COOKIE[kind]}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${30 * 86400}`);
+  res.append('Set-Cookie', `${COOKIE[kind]}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${30 * 86400}${res.req.secure ? '; Secure' : ''}`);
 }
 function auth(req, _res, next) {
   const u = one("SELECT * FROM sessions WHERE token=? AND kind='user'", cookie(req, COOKIE.user) || '');
@@ -108,7 +116,12 @@ const own = (key, sql, who = 'user') => (req, res, next) => {
 const ownClass = own('cls', 'SELECT * FROM classes WHERE id=? AND teacher_id=?');
 const ownCourse = own('course', 'SELECT * FROM courses WHERE id=? AND teacher_id=?');
 const spent = () => one('SELECT COALESCE(SUM(cost),0) c FROM usage').c;
-const overBudget = () => { const cap = +getSetting('spend_cap', 0); return cap > 0 && spent() >= cap; };
+// Two brakes on the AI bill: the admin's total cap, and a daily one that is always on and lets go at midnight (DAILY_SPEND_CAP, in dollars).
+const DAILY_CAP = +(process.env.DAILY_SPEND_CAP ?? 5);
+const overBudget = () => {
+  const cap = +getSetting('spend_cap', 0);
+  return (cap > 0 && spent() >= cap) || one('SELECT COALESCE(SUM(cost),0) c FROM usage WHERE created>=?', dayStart()).c >= DAILY_CAP;
+};
 const logUsage = (cls, stu, u) => u && run('INSERT INTO usage(class_id,student_id,tokens_in,tokens_out,cost,created) VALUES(?,?,?,?,?,?)',
   cls, stu, u.input_tokens, u.output_tokens, costOf(u), now());
 const usedToday = (sid) => one("SELECT COUNT(*) n FROM messages WHERE student_id=? AND role='user' AND created>=?", sid, dayStart()).n;
@@ -243,9 +256,19 @@ function levelMap(stu, courseId) {
     return { ...l, status, stars: p?.stars || 0, feedback: p?.feedback || '' };
   });
 }
-// The newest turns of one level's chat, oldest first; `where` can narrow them further.
-const turns = (sid, levelId, limit, where = '') =>
-  all(`SELECT role,content FROM messages WHERE student_id=? AND level_id=? AND role IN ('user','assistant')${where} ORDER BY id DESC LIMIT ${limit}`, sid, levelId).reverse();
+// A chat belongs to a level (its id) or to a "build" exercise of a tutor's lesson (the thread '<run>:<item>').
+const chatCol = (key) => (typeof key === 'string' ? 'thread' : 'level_id');
+// The newest turns of one chat, oldest first; `where` can narrow them further.
+const turns = (sid, key, limit, where = '') =>
+  all(`SELECT role,content FROM messages WHERE student_id=? AND ${chatCol(key)}=? AND role IN ('user','assistant')${where} ORDER BY id DESC LIMIT ${limit}`, sid, key).reverse();
+// The newest finished game or creation of a chat.
+function newestOutput(sid, key, kind) {
+  for (const m of all(`SELECT content FROM messages WHERE student_id=? AND ${chatCol(key)}=? AND role='assistant' AND instr(content, ?) ORDER BY id DESC LIMIT 5`, sid, key, '```' + (kind === 'game' ? 'html' : 'creation'))) {
+    const out = extractOutput(m.content, kind); if (out) return out;
+  }
+  return null;
+}
+const outputTitle = (output, kind) => (kind === 'game' ? output.match(/<title>([^<]*)<\/title>/i)?.[1].trim() || '' : output.split('\n')[0].replace(/[#*]/g, '').trim()).slice(0, 40);
 const openLevel = (stu, courseId, levelId) => levelMap(stu, courseId).find((l) => l.id === levelId && l.status !== 'locked');
 function setProgress(sid, levelId, status, stars, feedback, outputId) {
   run(`INSERT INTO progress(student_id,level_id,status,stars,feedback,output_id,created) VALUES(?,?,?,?,?,?,?)
@@ -282,21 +305,14 @@ app.get('/api/center/:id', (req, res) => {
 });
 
 // ---------- auth ----------
+const logins = limiter(10, 15 * 60000); // tries per email address, right or wrong
 app.post('/api/login', (req, res) => {
-  const u = one('SELECT * FROM users WHERE email=?', String(req.body.email || '').trim().toLowerCase());
+  const email = String(req.body.email || '').trim().toLowerCase();
+  if (!logins(email)) return fail(res, 429, 'too_many');
+  const u = one('SELECT * FROM users WHERE email=?', email);
   if (!u || !checkPassword(String(req.body.password || ''), u.pass)) return fail(res, 401, 'bad_login');
   startSession(res, 'user', u.id);
   res.json({ role: u.role });
-});
-// While the site is being tried out nobody needs an account: one shared code opens the teacher side.
-// Everyone who enters it works as the same teacher. ACCESS_CODE= (empty) turns this off and leaves only email logins.
-const ACCESS_CODE = String(process.env.ACCESS_CODE ?? '1').trim(), SHARED_EMAIL = 'shared@promptplay.local';
-app.post('/api/access', (req, res) => {
-  if (!ACCESS_CODE || String(req.body.code ?? '').trim() !== ACCESS_CODE) return fail(res, 401, 'bad_access');
-  const u = one('SELECT id FROM users WHERE email=?', SHARED_EMAIL)
-    || { id: run("INSERT INTO users(email,name,pass,role,created) VALUES(?, 'Teacher', ?, 'teacher', ?)", SHARED_EMAIL, hashPassword(newToken()), now()).lastInsertRowid };
-  startSession(res, 'user', u.id);
-  res.json({ role: 'teacher' });
 });
 app.post('/api/logout', (req, res) => {
   run('DELETE FROM sessions WHERE token=?', cookie(req, COOKIE.user) || '');
@@ -333,7 +349,7 @@ app.post('/api/classes', needTeacher, (req, res) => {
 });
 app.get('/api/classes', needTeacher, (req, res) =>
   res.json(all(`SELECT c.id,c.name,c.code,c.paused,c.live,c.kind,c.mode,co.title course,(SELECT COUNT(*) FROM students s WHERE s.class_id=c.id) students
-    FROM classes c LEFT JOIN courses co ON co.id=c.course_id WHERE c.teacher_id=? ORDER BY c.id DESC`, req.user.id)));
+    FROM classes c LEFT JOIN courses co ON co.id=c.course_id WHERE c.teacher_id=? AND c.kind!='group' ORDER BY c.id DESC`, req.user.id)));
 
 app.get('/api/classes/:id', needTeacher, ownClass, (req, res) => {
   const levels = courseLevels(req.cls.course_id), course = one('SELECT id,title FROM courses WHERE id=?', req.cls.course_id);
@@ -380,7 +396,7 @@ app.patch('/api/classes/:id', needTeacher, ownClass, (req, res) => {
   publish(`s:${req.cls.id}`, { type: 'state' });
   res.json({ ok: true });
 });
-const joinUrl = (req, invite) => `${process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`}/join/${invite}`;
+const joinUrl = (req, invite) => `${origin(req)}/join/${invite}`;
 app.get('/api/classes/:id/qr.svg', needTeacher, ownClass, async (req, res) =>
   res.type('image/svg+xml').send(await QRCode.toString(joinUrl(req, req.cls.invite), { type: 'svg', margin: 1 })));
 
@@ -398,9 +414,7 @@ app.patch('/api/students/:id', needTeacher, ownStudent, (req, res) => {
   res.json({ ok: true, pin });
 });
 app.delete('/api/students/:id', needTeacher, ownStudent, (req, res) => {
-  run('DELETE FROM sessions WHERE kind=? AND ref=?', 'student', req.stu.id);
-  run('DELETE FROM progress WHERE student_id=?', req.stu.id);
-  run('DELETE FROM students WHERE id=?', req.stu.id);
+  removeStudent(req.stu.id);
   endStudentCall(req.stu.id);
   publish(`u:${req.stu.id}`, { type: 'closed' }); hangUp(`u:${req.stu.id}`);
   res.json({ ok: true });
@@ -454,8 +468,11 @@ const AVATARS = ['🦊', '🐼', '🐯', '🦁', '🐸', '🐵', '🦄', '🐙',
 const pinFails = new Map(); // student id -> {n, until}: slows down guessing a 4-digit PIN
 const findRoom = (b) => b.invite ? one('SELECT * FROM classes WHERE invite=?', String(b.invite)) : one('SELECT * FROM classes WHERE code=?', String(b.code || '').trim().toUpperCase());
 app.get('/api/invite/:token', (req, res) => {
-  const c = one('SELECT c.name,c.live,c.kind,co.title course FROM classes c LEFT JOIN courses co ON co.id=c.course_id WHERE c.invite=?', req.params.token);
-  c ? res.json({ name: c.name, course: c.course, kind: c.kind, live: !!c.live, avatars: AVATARS }) : fail(res, 404, 'bad_invite');
+  const c = one('SELECT c.id,c.name,c.live,c.kind,co.title course,u.name teacher FROM classes c LEFT JOIN courses co ON co.id=c.course_id LEFT JOIN users u ON u.id=c.teacher_id WHERE c.invite=?', req.params.token);
+  if (!c) return fail(res, 404, 'bad_invite');
+  // `me`: this browser is already signed in to a tutor's group as this child, so there is nothing to fill in again
+  const me = c.kind === 'group' && req.student?.class_id === c.id ? pick(req.student, 'nickname', 'avatar') : null;
+  res.json({ name: c.name, course: c.course, kind: c.kind, live: !!c.live, avatars: AVATARS, teacher: c.kind === 'group' ? c.teacher : undefined, me });
 });
 app.get('/api/avatars', (_req, res) => res.json(AVATARS));
 app.post('/api/join', (req, res) => {
@@ -469,6 +486,10 @@ app.post('/api/join', (req, res) => {
   const byLink = !!req.body.invite;
   if (!byLink && !PIN_RE.test(pin)) return fail(res, 400, 'bad_pin_format');
   let stu = one('SELECT * FROM students WHERE class_id=? AND nickname=?', cls.id, nick);
+  if (!stu && cls.kind === 'group') { // "leo" next week is the same child as "Leo" today
+    const key = (n) => n.toLocaleLowerCase('az').replaceAll('ı', 'i');
+    stu = all('SELECT * FROM students WHERE class_id=?', cls.id).find((x) => key(x.nickname) === key(nick));
+  }
   if (stu && byLink) { // nobody can take over a nickname that is in the lesson right now
     if (studentConns.get(stu.id) && req.student?.id !== stu.id) return fail(res, 409, 'nick_online');
   } else if (stu) { // logging back in to an existing account with the class code
@@ -489,7 +510,7 @@ app.post('/api/join', (req, res) => {
   }
   startSession(res, 'student', stu.id);
   publish(`t:${cls.id}`, { type: 'room' });
-  res.json({ ok: true });
+  res.json({ ok: true, page: cls.kind === 'group' ? '/play' : '/student.html' });
 });
 
 // ---------- student: map and levels ----------
@@ -571,12 +592,13 @@ app.post('/api/chat', needStudent, async (req, res) => {
   if (st.classPaused || st.paused) return fail(res, 403, 'paused');
   if (st.used >= st.limit) return fail(res, 429, 'limit');
   if (st.budget) return fail(res, 503, 'budget');
-  const level = openLevel(stu, room.course_id, +req.body.level_id);
-  if (!level) return fail(res, 403, 'locked');
-  const course = courseOf(room);
+  // In a tutor's group the chat belongs to a "build" exercise, which looks like a level to the AI helper.
+  const spot = room.kind === 'group' ? tutor.buildSpot(req) : { level: openLevel(stu, room.course_id, +req.body.level_id), course: courseOf(room) };
+  if (!spot?.level) return fail(res, 403, 'locked');
+  const { level, course, key = level.id } = spot;
   const tch = `t:${room.id}`;
-  const save = (role, content, flag) => run('INSERT INTO messages(class_id,student_id,level_id,role,content,flag,created) VALUES(?,?,?,?,?,?,?)',
-    room.id, stu.id, level.id, role, content, flag || null, now());
+  const save = (role, content, flag) => run('INSERT INTO messages(class_id,student_id,level_id,thread,role,content,flag,created) VALUES(?,?,?,?,?,?,?,?)',
+    room.id, stu.id, level.id, typeof key === 'string' ? key : null, role, content, flag || null, now());
   const emit = (role, content, flag) => publish(tch, { type: 'message', message: { student_id: stu.id, nickname: stu.nickname, avatar: stu.avatar,
     role, content, flag, created: now(), level_id: level.id, level: level.title } });
 
@@ -591,13 +613,8 @@ app.post('/api/chat', needStudent, async (req, res) => {
 
   // Conversation context: the recent turns of this level, with every game or creation but the newest taken out (history.js).
   // When the newest one is older than those turns, it goes into the system prompt so the tutor can still change it.
-  const { messages: msgs, hasOutput } = buildHistory(turns(stu.id, level.id, 16, " AND flag IS NOT 'refused'"));
-  let current = null;
-  if (!hasOutput && level.output !== 'chat') {
-    const tag = level.output === 'game' ? 'html' : 'creation';
-    for (const m of all("SELECT content FROM messages WHERE student_id=? AND level_id=? AND role='assistant' AND instr(content, ?) ORDER BY id DESC LIMIT 5", stu.id, level.id, '```' + tag))
-      if ((current = extractOutput(m.content, level.output))) break;
-  }
+  const { messages: msgs, hasOutput } = buildHistory(turns(stu.id, key, 16, " AND flag IS NOT 'refused'"));
+  const current = !hasOutput && level.output !== 'chat' ? newestOutput(stu.id, key, level.output) : null;
 
   // The teacher watches the reply arrive live: chunks are batched every 250ms to keep the feed light.
   let pending = '', flushT = null;
@@ -651,8 +668,7 @@ app.post('/api/levels/:id/submit', needStudent, async (req, res) => {
 
   let outputId = null;
   if (output) {
-    const title = level.output === 'game' ? (output.match(/<title>([^<]*)<\/title>/i)?.[1].trim() || level.title) : output.split('\n')[0].replace(/[#*]/g, '').trim();
-    outputId = saveGame(room.id, stu.id, level.id, level.output, title.slice(0, 40) || level.title, output.slice(0, 200000));
+    outputId = saveGame(room.id, stu.id, level.id, level.output, outputTitle(output, level.output) || level.title, output.slice(0, 200000));
   }
   const course = courseOf(room);
   const r = await evaluate(level, transcript, level.output === 'game' ? output?.slice(0, 20000) : output, pickLang(req.body?.lang, course, level));
@@ -845,6 +861,10 @@ app.post('/api/call/state', ownPeer, (req, res) => {
   callChanged(p.classId, false);
   res.json({ ok: true });
 });
+
+// ---------- the tutor side (tutor.js) ----------
+const tutor = mountTutor(app, { fail, needTeacher, needStudent, own, publish, startSession, overBudget, costOf, origin, pick, studentConns, attentionOf, callSummary, studentCall, endCall, hangUp, saveGame, turns,
+  lastOutput(sid, key, kind) { const html = newestOutput(sid, key, kind)?.slice(0, 200000); return html ? { html, title: outputTitle(html, kind) } : null; } });
 
 // ---------- admin ----------
 app.get('/api/admin/teachers', needAdmin, (_req, res) => res.json(all("SELECT id,email,name FROM users WHERE role='teacher' ORDER BY id")));

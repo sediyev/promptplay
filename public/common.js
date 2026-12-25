@@ -3,7 +3,8 @@ const DICT = {
     code: 'Class code', nickname: 'Nickname (not your real name!)', go: '🚀 Go',
     email: 'Email', password: 'Password', login: '🔑 Log in', logout: '🚪 Log out',
     bad_nick: 'Nickname is too short',
-    bad_login: 'Wrong email or password', bad_code: 'Class code not found', bad_access: 'That code is not right', accessTitle: 'Teacher entrance', accessHelp: 'No account needed. Write the access code.', accessCode: 'Access code', enter: 'Enter', toHome: '← Home page', withEmail: 'Log in with email (admin)',
+    bad_login: 'Wrong email or password', bad_code: 'Class code not found',
+    bad_name: 'Please write your name', bad_email: 'That email address does not look right', weak_password: 'The password needs at least 8 characters', exists: 'There is already an account with this email. Log in instead.', too_many: 'Too many tries. Please wait a few minutes.', toHome: '← Home page',
     seen: '👀 Your teacher can see everything you write here, and whether this page is open in front of you.',
     placeholder: 'Type your message…', send: '📨 Send', left: 'messages left today',
     paused: '⏸️ Your teacher paused the class. Take a break and wait for them.',
@@ -34,7 +35,8 @@ const DICT = {
     code: 'Sinif kodu', nickname: 'Ləqəb (real adın yox!)', go: '🚀 Başla',
     email: 'E-poçt', password: 'Parol', login: '🔑 Daxil ol', logout: '🚪 Çıxış',
     bad_nick: 'Ləqəb çox qısadır',
-    bad_login: 'E-poçt və ya parol səhvdir', bad_code: 'Sinif kodu tapılmadı', bad_access: 'Kod düz deyil', accessTitle: 'Müəllim girişi', accessHelp: 'Hesab lazım deyil. Giriş kodunu yazın.', accessCode: 'Giriş kodu', enter: 'Daxil ol', toHome: '← Ana səhifə', withEmail: 'E-poçt ilə daxil ol (admin)',
+    bad_login: 'E-poçt və ya parol səhvdir', bad_code: 'Sinif kodu tapılmadı',
+    bad_name: 'Adını yaz', bad_email: 'E-poçt ünvanı düzgün görünmür', weak_password: 'Parol ən azı 8 simvol olmalıdır', exists: 'Bu e-poçtla artıq hesab var. Daxil ol.', too_many: 'Çox cəhd edildi. Bir neçə dəqiqə gözlə.', toHome: '← Ana səhifə',
     seen: '👀 Müəllimin burada yazdığın hər şeyi və bu səhifənin qarşında açıq olub-olmadığını görə bilir.',
     placeholder: 'Mesajını yaz…', send: '📨 Göndər', left: 'mesaj qalıb (bu gün)',
     paused: '⏸️ Müəllim sinfi dayandırdı. Fasilə ver və gözlə.',
@@ -197,26 +199,11 @@ export const $ = (s, r = document) => r.querySelector(s);
 // How a page starts: the texts are filled in and the language button (#lang) is wired.
 export function initPage() { applyI18n(); $('#lang').innerHTML = langHtml(); $('#lang').onclick = toggleLang; }
 
-// While the site is being tried out nobody needs an account: one shared code opens the teacher side (README "Access code").
-export function codeForm(done = () => location.reload()) {
-  const f = document.createElement('form');
-  f.innerHTML = `<label for="acode">${esc(t('accessCode'))}</label><input id="acode" type="password" inputmode="numeric" autocomplete="off" required>
-    <p class="err" role="alert"></p><button class="big" style="width:100%">${esc(t('enter'))}</button>`;
-  f.onsubmit = async (e) => {
-    e.preventDefault();
-    try { done(await api('/api/access', 'POST', { code: $('input', f).value })); } catch (x) { $('.err', f).textContent = t(x.code); $('input', f).select(); }
-  };
-  return f;
-}
-// Teacher pages start here. Signed in: the user comes back. Otherwise a popup asks for the code, and the page starts again once it is right.
+// Teacher pages start here: the signed-in user comes back, anyone else goes to the login page and returns afterwards.
 export async function teacherGate() {
   try { return await api('/api/me'); } catch {}
-  const d = Object.assign(document.createElement('dialog'), { className: 'modal' });
-  d.innerHTML = `<div class="small"><h2 style="margin:0">🔑 ${esc(t('accessTitle'))}</h2><p class="muted" style="margin:0">${esc(t('accessHelp'))}</p></div>`;
-  d.firstChild.append(codeForm(), Object.assign(document.createElement('a'), { href: '/', textContent: t('toHome') }));
-  d.oncancel = (e) => e.preventDefault(); // Escape would leave an empty page behind
-  document.body.append(d); d.showModal();
-  return new Promise(() => {}); // the rest of the page waits for the reload
+  location.replace('/login?next=' + encodeURIComponent(location.pathname + location.search));
+  return new Promise(() => {}); // the rest of the page never runs
 }
 
 export function onEvents(url, handler) {

@@ -49,7 +49,7 @@ let awayNotify = true;
 try { awayNotify = localStorage.getItem('awayNotify') !== '0'; } catch {}
 import { md } from '/md.js';
 initPage();
-$('#out').onclick = async () => { await api('/api/logout', 'POST'); location = '/join#teacher'; };
+$('#out').onclick = async () => { await api('/api/logout', 'POST'); location = '/login'; };
 $('#mc').onclick = () => $('#modal').close();
 $('#modal').onclose = () => $('#mb').replaceChildren(); // stops a game or the student view that was open
 const root = $('#root');

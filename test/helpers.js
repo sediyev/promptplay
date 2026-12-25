@@ -10,8 +10,8 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The safety filter and the level evaluator get one whole JSON message, the tutor a stream.
 // Each handler returns the text of the reply; `filter` and `evaluate` may return message fields instead (a refusal),
-// `chat` may return { text, stop }. `other(req, res)` answers requests that are not for Anthropic and returns true when it did.
-export function fakeAnthropic({ filter = () => '{"ok":true}', evaluate = () => '{"pass":true,"stars":3,"feedback":"Great"}', chat = () => 'Salam!', usage = { input_tokens: 10, output_tokens: 5 }, other } = {}) {
+// `chat` may return { text, stop }. `tutor(kind, content, body)` answers the tutor side: kind is 'lesson', 'mark' or 'wrap'; it returns an object (sent as JSON) or message fields. `other(req, res)` answers requests that are not for Anthropic and returns true when it did.
+export function fakeAnthropic({ filter = () => '{"ok":true}', evaluate = () => '{"pass":true,"stars":3,"feedback":"Great"}', chat = () => 'Salam!', tutor, usage = { input_tokens: 10, output_tokens: 5 }, other } = {}) {
   return http.createServer((req, res) => {
     if (other?.(req, res)) return;
     let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
@@ -20,6 +20,8 @@ export function fakeAnthropic({ filter = () => '{"ok":true}', evaluate = () => '
       const whole = (r) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(typeof r === 'string' ? { ...base, content: [{ type: 'text', text: r }] } : { ...base, ...r })); };
       if (sys.includes('safety filter')) return whole(filter(body));
       if (sys.includes('level evaluator')) return whole(evaluate(body));
+      const kind = sys.startsWith('You write exercises') ? 'lesson' : sys.startsWith('You mark one short answer') ? 'mark' : sys.startsWith('You help a private tutor') ? 'wrap' : null;
+      if (kind) { const r = tutor(kind, body.messages[0].content, body); return whole(r.stop_reason ? r : JSON.stringify(r)); }
       const r = chat(body, sys), { text, stop = 'end_turn' } = typeof r === 'string' ? { text: r } : r;
       res.writeHead(200, { 'content-type': 'text/event-stream' });
       const ev = (type, data) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
