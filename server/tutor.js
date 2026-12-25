@@ -56,7 +56,7 @@ export function mountTutor(app, x) {
   app.get('/api/site', (_req, res) => res.json({ contact: str(process.env.CONTACT, 200) || null }));
 
   // ---------- AI requests of a tutor ----------
-  const spend = (u, { user = null, cls = null, stu = null }) => u && run('INSERT INTO usage(class_id,student_id,user_id,tokens_in,tokens_out,cost,created) VALUES(?,?,?,?,?,?,?)', cls, stu, user, u.input_tokens, u.output_tokens, costOf(u), now());
+  const spend = (u, { user = null, cls = null, stu = null }) => u?.input_tokens && run('INSERT INTO usage(class_id,student_id,user_id,tokens_in,tokens_out,cost,created) VALUES(?,?,?,?,?,?,?)', cls, stu, user, u.input_tokens, u.output_tokens, costOf(u), now());
   const usedAi = (id) => one('SELECT COUNT(*) n FROM usage WHERE user_id=? AND created>=?', id, dayStart()).n;
   function aiReady(req, res, next) {
     if (overBudget()) return fail(res, 503, 'ai_budget');
@@ -386,7 +386,10 @@ export function mountTutor(app, x) {
         if (overBudget()) return fail(res, 503, 'ai_budget');
         let c;
         try { c = await checkShort({ item: it, passage: r.passage, answer, lang: oneOf(LANGS, req.body.lang) }); }
-        catch (e) { spend(e.usage, { cls: room.id, stu: s.id }); console.error('answer check:', e.message); return fail(res, 502, 'try_again'); }
+        catch (e) {
+          if (!e.refused) { spend(e.usage, { cls: room.id, stu: s.id }); console.error('answer check:', e.message); return fail(res, 502, 'try_again'); }
+          c = { ok: false, feedback: '', alert: 'other', usage: e.usage }; // the model would not even read it: the tutor should
+        }
         spend(c.usage, { cls: room.id, stu: s.id }); ({ ok, feedback } = c);
         if (c.alert !== 'none') { // shown to the tutor as an alert; the child gets the same kind words as in the AI chat
           run("INSERT INTO messages(class_id,student_id,role,content,flag,created) VALUES(?,?,'blocked',?,?,?)", room.id, s.id, answer, c.alert, now());

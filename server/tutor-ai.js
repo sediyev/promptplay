@@ -8,13 +8,21 @@ export const TYPES = ['choice', 'gap', 'short', 'build'], MAX_ITEMS = 30;
 const LANG_NAME = { az: 'Azerbaijani', en: 'English', ru: 'Russian' };
 const langName = (l) => LANG_NAME[l] || LANG_NAME.az;
 
-async function structured(system, content, schema, max_tokens, level = 'low') {
-  const { output_config } = effort(level);
-  const r = await client.messages.create({ model: MODEL, max_tokens, system, messages: [{ role: 'user', content }],
-    output_config: { ...output_config, format: { type: 'json_schema', schema } } });
-  const stopped = (why) => Object.assign(new Error('AI answer not usable: ' + why), { usage: r.usage, refused: why === 'refusal' });
-  if (r.stop_reason !== 'end_turn') throw stopped(r.stop_reason);
-  try { return { data: JSON.parse(r.content.find((b) => b.type === 'text').text), usage: r.usage }; } catch { throw stopped('bad JSON'); }
+// Asks for JSON in a fixed shape. A reply that is cut short or does not fit the shape is asked for once more; a refusal is not.
+// An error says what was spent (usage) and whether the model declined (refused).
+async function structured(system, content, schema, max_tokens, { level = 'low', timeout = 120e3 } = {}) {
+  const { output_config } = effort(level), usage = { input_tokens: 0, output_tokens: 0 };
+  for (let left = 1; ; left--) {
+    let why;
+    try {
+      const r = await client.messages.create({ model: MODEL, max_tokens, system, messages: [{ role: 'user', content }],
+        output_config: { ...output_config, format: { type: 'json_schema', schema } } }, { timeout, maxRetries: 1 });
+      usage.input_tokens += r.usage?.input_tokens || 0; usage.output_tokens += r.usage?.output_tokens || 0;
+      if (r.stop_reason === 'end_turn') try { return { data: JSON.parse(r.content.find((b) => b.type === 'text').text), usage }; } catch { why = 'bad JSON'; }
+      else why = r.stop_reason;
+    } catch (e) { throw Object.assign(e, { usage }); } // no connection, wrong key, too busy: the SDK already tried again
+    if (why === 'refusal' || !left) throw Object.assign(new Error('AI answer not usable: ' + why), { usage, refused: why === 'refusal' });
+  }
 }
 const obj = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 const S = { type: 'string' }, L = { type: 'array', items: S };
@@ -83,7 +91,7 @@ passage: if the exercises are about a text (a story, an article, a dialogue), pu
 ${mistakes ? `These are questions this group got wrong recently. Practise the same skills with new sentences and new situations, never the same questions again:\n<mistakes>\n${mistakes}\n</mistakes>\n` : ''}<request>
 ${request || 'Practise what the group got wrong.'}
 </request>`;
-  const { data, usage } = await structured(WRITER, content, DRAFT, 16000, 'medium');
+  const { data, usage } = await structured(WRITER, content, DRAFT, 16000, { level: 'medium' });
   const items = shuffle(cleanItems(data.items));
   if (!items.length) throw Object.assign(new Error('no usable exercises'), { usage });
   return { title: text(data.title, 80), passage: text(data.passage, 6000), items, usage };
@@ -94,7 +102,7 @@ export async function moreItems({ title, passage, items, wish, lang }) {
 Write 5 more exercises for this lesson, at the same level, that do not repeat the ones it already has.
 <lesson>\n${title}\n${passage}\n${items.map((i) => `${i.type}: ${i.q}`).join('\n')}\n</lesson>
 <request>\n${wish || 'More of the same.'}\n</request>`;
-  const { data, usage } = await structured(WRITER, content, obj({ items: { type: 'array', items: ITEM } }), 10000, 'medium');
+  const { data, usage } = await structured(WRITER, content, obj({ items: { type: 'array', items: ITEM } }), 10000, { level: 'medium' });
   return { items: shuffle(cleanItems(data.items)), usage };
 }
 
@@ -116,7 +124,7 @@ export async function checkShort({ item, passage, answer, lang }) {
 ${passage ? `<passage>\n${passage}\n</passage>\n` : ''}<question>${item.q}</question>
 <model_answer>${item.answers[0]}</model_answer>
 <child_answer>${answer}</child_answer>`;
-  const { data, usage } = await structured(CHECKER, content, obj({ ok: { type: 'boolean' }, feedback: S, alert: { type: 'string', enum: ALERTS } }), 2000);
+  const { data, usage } = await structured(CHECKER, content, obj({ ok: { type: 'boolean' }, feedback: S, alert: { type: 'string', enum: ALERTS } }), 4000, { timeout: 25e3 });
   return { ok: data.ok === true, feedback: text(data.feedback, 300), alert: ALERTS.includes(data.alert) ? data.alert : 'none', usage };
 }
 
@@ -133,6 +141,6 @@ export async function wrapUp({ nickname, title, passage, about, results, right, 
 <child>${nickname}</child>${about ? `\n<group>${about}</group>` : ''}
 <lesson>${title}</lesson>${passage ? `\n<passage>\n${passage}\n</passage>\nHomework questions cannot refer to the passage.` : ''}
 <results>\n${right} of ${total} right in the end.\n${results}\n</results>`;
-  const { data, usage } = await structured(WRAPPER, content, obj({ note: S, weak: L, homework: { type: 'array', items: ITEM } }), 10000, 'low');
+  const { data, usage } = await structured(WRAPPER, content, obj({ note: S, weak: L, homework: { type: 'array', items: ITEM } }), 10000);
   return { note: text(data.note, 1200), weak: (data.weak || []).map((w) => text(w, 60)).filter(Boolean).slice(0, 3), homework: shuffle(cleanItems(data.homework).filter((i) => i.type !== 'build')).slice(0, 8), usage };
 }

@@ -63,6 +63,20 @@ Back up the database file (`/data/promptplay.db`) once a day: it is the only cop
 ## Course rooms
 The original side of the site, for tutors who teach computers and AI. It is linked from "More tools" in the app.
 - `/join` is where students enter with a class code; `/join/<token>` is a room's invite link.
+- **Education centre** (`/center`): the open library of the site. Four levels, each with printable teaching materials for teachers, missions children play on their own, and the AI courses that belong to it (see "Education centre").
+- **Courses** (`/course.html`): the teacher builds a course of levels in the browser, or uploads one as JSON. A starter course of 10 levels ships with the app (`server/starter-course.json`), and the **course library** (below) adds seven ready-made, bilingual courses. Each level has a story intro, a task, hidden guidance for the AI, completion criteria and an output type: `game` (HTML game), `creation` (a text card such as a superhero profile) or `chat` (conversation only).
+- **Course library** (`/library.html`): teachers browse ready-made courses, preview every level and open a room in a minute (see "Course library").
+- **Rooms** (`/teacher.html`): one course can be opened as many rooms as needed. Each room has its own invite link (`/join/<token>`, also as a QR code), a short class code, consent checkbox, daily limit and approval mode. "New link" revokes the old one.
+- **Video meeting rooms**: a teacher who only wants to meet students face to face, like in a video call app, makes a "Video meeting" room on `/teacher.html`: a name and the consent checkbox, with no course to write or pick. It has the same invite link, QR code and class code as any room. "Start meeting" opens the call and takes the teacher straight into it; students open the link, write a nickname and press "Join call". The call fills the page instead of floating over it, and takes up to 8 people (see "Video call").
+- **Sessions**: students can only join while the teacher has started the session. "End session" logs every student out at once; accounts and progress stay for next time. If the teacher's dashboard is closed for 15 minutes (`SESSION_GRACE_MS`), the room closes by itself. A **self-paced room** is the exception: it stays open so children can work on their own (see "Self-paced rooms").
+- **Students** open the invite link, write a nickname and pick an avatar: no code and no PIN. The link is the room's key (share it only with the class; "New link" replaces it), and the same nickname logs back in from any device. Nobody can take a nickname that is in the lesson right now. A student who opens the link before the session starts can press Go and gets in by themselves as soon as the teacher starts; a logged-out student is sent back to the room's link with their nickname filled in.
+- **Class code**: joining with the short code (easy to guess) still needs a nickname and a 4-digit PIN, and the same nickname and PIN log back in from any device. The teacher can set a new PIN for a student ("New PIN").
+- **Level map** (`/student.html`): levels unlock in order. Inside a level the student chats with the AI on the left and sees the game or creation card on the right. "Check my work" saves the output and asks an AI evaluator to judge it against the level's criteria (1 to 3 stars). In "teacher approves" mode the result waits in the teacher's approval queue with the AI's suggestion. Finished levels can be replayed for more stars.
+- **Teacher dashboard**: class map with each student's avatar on their current level, online and typing indicators, live feed with AI replies streamed token by token, safety alerts, approval queue, per-student progress with Pass/Reset overrides, and a gallery of every game and creation (with "show to class").
+- **Student view**: the 👁 button next to a student (or "Open their screen" on their progress card) opens the page that student sees in a large popup over the dashboard, read-only (`/student.html?student=<id>`, also usable on its own): the level they are working on, their chat, their game or creation and their gallery. New messages, AI replies and "typing…" appear live, so the teacher can guide a student over the built-in video call. It also works after the session, to review where a student got stuck.
+- **Away status**: the dashboard shows, as a calm status and never a warning, when a student's PromptPlay page is not in front of them (see "Away status").
+- **Video call**: the teacher can talk face to face with up to 3 students at once (4 people in total) right inside the room, free and without any accounts or outside service (see "Video call").
+
 ## Course JSON
 ```json
 {
@@ -288,8 +302,8 @@ Helps the teacher notice who may not be following along, without getting in the 
 1. Every student message goes through a Haiku classifier first. Unsafe messages are logged, shown to the teacher as an alert (self-harm is highlighted red), and never reach the main AI. Classifier errors fail closed.
 2. Lesson-scoped, child-safe system prompt (no personal info, refuse adult/off-topic).
 3. Games run in `<iframe sandbox="allow-scripts">` (opaque origin) with a CSP of `default-src 'none'`: no network, storage, cookies or access to the platform.
-4. Only a nickname, an avatar and, for students who join with the class code, a hashed PIN are stored. Wrong PINs lock that account for 5 minutes after 5 tries. Messages, games and idle students are deleted after the admin-set retention (default 30 days).
-5. Admin spend cap is checked before every chat; cost is logged per class/teacher.
+4. Only a nickname, an avatar and, for students who join with the class code, a hashed PIN are stored about a child, next to what they write and make. Wrong PINs lock that account for 5 minutes after 5 tries. Messages are deleted after the admin-set retention (default 30 days), and so are games and idle students of course rooms. In a tutor's group results, homework and games stay until the tutor removes the child or the group, or the child has been away for 180 days.
+5. The daily spend cap and the admin's total cap are checked before every AI request; cost is logged per class and teacher.
 6. Video calls happen only inside a live room that the teacher opened, with the teacher always able to mute or remove anyone. Students start with camera and microphone off, and nothing is recorded or stored. Only browsers that hold a place in the call can send it setup messages.
 
 ## Home page
@@ -333,5 +347,7 @@ Helps the teacher notice who may not be following along, without getting in the 
 - The level evaluator is an AI judgement: a student could try to talk it into a pass. The teacher sees every submission and can reset a level, or switch the room to "teacher approves".
 - Education centre: mission progress lives in the browser only (no sync between devices, the teacher does not see it), offline missions are confirmed by the child, and centre levels are files in the repository with no admin editor yet.
 - A self-paced room has no live supervision: alerts are collected for the teacher's next visit, not pushed to them.
-- The access code makes every visitor who knows it the same teacher (see "Access code"); change or switch it off before real classes.
-- No password reset (admin adds teachers; reset by editing the DB or re-adding), no rate limiting on login.
+- No emails are sent: no confirmation of an address at sign-up, and a forgotten password goes through the admin.
+- A safety alert from homework is shown in the tutor's app on their next visit, not pushed to their phone.
+- The login limit (10 tries per address in 15 minutes) and the sign-up limit are kept in memory and start again after a restart.
+- A parent's page is protected only by its long random link: whoever has the link can see that one lesson.

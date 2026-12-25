@@ -19,7 +19,7 @@ const fake = fakeAnthropic({
   chat: () => 'Here!\n```html\n' + GAME + '\n```',
   tutor(kind, content, body) {
     seen.push({ kind, content, body });
-    if (broken) return broken;
+    if (broken) { const b = broken; if (b.once) broken = null; return b; }
     if (kind === 'lesson') return { title: 'Past simple', passage: '', items: ITEMS };
     if (kind === 'mark') { const a = content.match(/<child_answer>([^]*)<\/child_answer>/)[1]; return a.includes('hurt') ? { ok: false, feedback: 'x', alert: 'self_harm' } : { ok: a.includes('played'), feedback: a.includes('played') ? 'Lovely!' : 'Check the verb.', alert: 'none' }; }
     return { note: `${content.match(/<child>(.*)<\/child>/)[1]} did well.`, weak: ['past simple'], homework: ITEMS.slice(0, 2) };
@@ -106,6 +106,8 @@ test('one box makes a lesson, which the tutor can change', async () => {
   assert.equal(ok(await call('t', 'POST', `/api/tutor/lessons/${lesson}/more`, {})).items.length, 8);
   ok(await call('t', 'PUT', `/api/tutor/lessons/${lesson}`, { title: 'Past', items }));
   broken = { stop_reason: 'refusal', content: [] }; refuses(await call('t', 'POST', '/api/tutor/lessons/draft', { text: 'something else' }), 502, 'ai_refused');
+  broken = { stop_reason: 'schema_enforcement_failed', content: [], once: true }; const n = seen.length;
+  ok(await call('t', 'POST', '/api/tutor/lessons/draft', { text: 'something else' })); assert.equal(seen.length, n + 2, 'a reply that does not fit is asked for once more');
   broken = { title: 'x', passage: '', items: [] }; refuses(await call('t', 'POST', '/api/tutor/lessons/draft', { text: 'something else' }), 502, 'ai_failed'); broken = null;
 });
 
@@ -137,6 +139,7 @@ test('live: every answer reaches the tutor, and a child never gets the right ans
   assert.equal(ok(await say('k2', gap, 'went')).state, 'retry');
   assert.deepEqual(ok(await say('k3', short, 'someone hurt me')), { blocked: true, category: 'self_harm' });
   await t.until((e) => e.type === 'alert');
+  broken = { stop_reason: 'refusal', content: [] }; assert.equal(ok(await say('k3', short, 'something the model will not read')).category, 'other', 'a refusal reaches the tutor as an alert'); broken = null;
 
   refuses(await say('k1', build, ''), 400, 'no_output');
   const chat = await call('k1', 'POST', '/api/chat', { run_id: runId, item_id: build.id, text: 'a cat game please', lang: 'en' });
@@ -149,8 +152,8 @@ test('live: every answer reaches the tutor, and a child never gets the right ans
   const d = ok(await call('t', 'GET', `/api/tutor/runs/${runId}`)), row = (n) => d.rows.find((x) => x.nickname === n);
   assert.deepEqual([row('Leo').right, row('Leo').done, row('Mia').hand, row('Leo').online], [3, 4, true, true]);
   assert.equal(ok(await call('t', 'GET', `/api/tutor/outputs/${row('Leo').cells[build.id].output_id}`)).title, 'Cat Jump');
-  assert.equal(ok(await call('t', 'GET', `/api/tutor/groups/${group}`)).alerts[0].flag, 'self_harm');
-  assert.equal(ok(await call('t', 'GET', '/api/tutor/home')).groups[0].alerts, 1);
+  assert.equal(ok(await call('t', 'GET', `/api/tutor/groups/${group}`)).alerts.map((a) => a.flag).join(), 'other,self_harm');
+  assert.equal(ok(await call('t', 'GET', '/api/tutor/home')).groups[0].alerts, 2);
   assert.equal((await call('t2', 'GET', `/api/tutor/runs/${runId}`)).status, 404);
 
   ok(await call('t', 'POST', `/api/tutor/runs/${runId}/mark`, { student_id: row('Leo').id, item_id: short.id, ok: true }));
