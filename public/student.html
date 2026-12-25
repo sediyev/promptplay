@@ -247,6 +247,7 @@ $('#text').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preven
 $('#mc').onclick = () => $('#modal').close();
 
 try { me = await api(urls.me); } catch (x) { ended(x.code === 'room_closed'); await new Promise(() => {}); } // leaving: do not run the rest of the page
+if (!viewId && me.kind === 'group') { location.replace('/play'); await new Promise(() => {}); } // a tutor's group has its own page
 if (viewId) {
   // Read-only: nothing here acts as the student. The teacher lands on the level the student is working on.
   document.title = `${me.avatar} ${me.nickname} · PromptPlay`;

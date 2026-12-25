@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PromptPlay</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/play.css"></head>
+<body>
+<header class="top"><button class="ghost" id="back" data-aria="pl_back" hidden><span aria-hidden="true">←</span></button><b id="me" class="mebadge"></b><span class="grow"></span>
+  <button class="ghost" id="hand" aria-pressed="false" hidden><span aria-hidden="true">✋</span> <span id="handT"></span></button><button class="ghost" id="lang"></button></header>
+<div class="banner" id="offline" role="status" data-t="pl_offBar" hidden></div>
+<div class="banner callban" id="callBanner" hidden></div>
+<main class="page" id="app"></main>
+<div class="sr" id="say" aria-live="polite"></div>
+<script type="module" src="/play.js"></script>
+</body></html>

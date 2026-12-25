@@ -122,6 +122,7 @@ test('live: every answer reaches the tutor, and a child never gets the right ans
   ok(await call('k1', 'POST', '/api/play/at', { run_id: runId, item_id: choice.id }));
   await t.until((e) => e.type === 'at' && e.item_id === choice.id);
   assert.deepEqual(ok(await say('k1', choice, 'go')), { state: 'retry', answer: 'go', first: 'go', feedback: '', hint: 'Look at the verb.', right: '', why: '' });
+  assert.equal(ok(await say('k1', choice, 'go')).state, 'retry', 'the same answer again (a lost reply) does not use up the second try');
   const second = ok(await say('k1', choice, 'went'));
   assert.deepEqual([second.state, second.first, second.right, second.why], ['right', 'go', 'went', 'Because of the past tense.']);
   assert.equal(ok(await say('k1', choice, 'go')).state, 'right', 'a finished exercise stays as it is');

@@ -1,0 +1,207 @@
+{
+ "slug": "yellow-kite",
+ "order": 4,
+ "emoji": "🪁",
+ "subject": "english",
+ "level": {
+  "az": "A2, 9-12 yaş",
+  "en": "A2, 9 to 12 years"
+ },
+ "title": {
+  "az": "Oxu: The yellow kite",
+  "en": "Reading: The yellow kite"
+ },
+ "passage": "Emil had a yellow kite. His grandfather made it for him from paper and thin wood.\n\nOn Saturday Emil and his friend Sofia went to the hill near their village. The wind was strong and the kite flew very high. Suddenly the string broke. The kite flew over the trees and disappeared.\n\nEmil was sad, but Sofia had an idea. \"Let's ask people,\" she said. They asked a farmer, a bus driver and an old woman with a dog. Nobody knew where the kite was.\n\nThen the dog ran to a tall apple tree and started to bark. The yellow kite was at the top! The woman's son brought a ladder and took it down. One corner of the kite was broken, but Emil smiled.\n\n\"Grandfather can teach me how to fix it,\" he said. \"And next time we will use a stronger string.\"",
+ "items": [
+  {
+   "type": "choice",
+   "q": "Who made the kite?",
+   "options": [
+    "Emil's friend",
+    "Emil's grandfather",
+    "a farmer"
+   ],
+   "answers": [
+    "Emil's grandfather"
+   ],
+   "hint": {
+    "az": "İlk iki cümləni yenidən oxu.",
+    "en": "Read the first two sentences again."
+   },
+   "why": {
+    "az": "Mətndə deyilir: His grandfather made it for him.",
+    "en": "The story says: His grandfather made it for him."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "Why did the kite fly away?",
+   "options": [
+    "Sofia let it go.",
+    "The dog took it.",
+    "The string broke."
+   ],
+   "answers": [
+    "The string broke."
+   ],
+   "hint": {
+    "az": "\"Suddenly\" sözü olan cümləni tap.",
+    "en": "Find the sentence with \"Suddenly\"."
+   },
+   "why": {
+    "az": "Mətndə deyilir: Suddenly the string broke.",
+    "en": "The story says: Suddenly the string broke."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "In the story, \"disappeared\" means that the kite ___",
+   "options": [
+    "could not be seen any more",
+    "became bigger",
+    "came back to Emil"
+   ],
+   "answers": [
+    "could not be seen any more"
+   ],
+   "hint": {
+    "az": "Bundan sonra uşaqlar çərpələngi axtarır.",
+    "en": "After this, the children look for the kite."
+   },
+   "why": {
+    "az": "Nəsə disappear edirsə, onu daha görmürük, yəni gözdən itir.",
+    "en": "When something disappears, we cannot see it any more."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "The children ___ (ask) three people about the kite.",
+   "answers": [
+    "asked"
+   ],
+   "hint": {
+    "az": "Hekayə keçmiş zamandadır.",
+    "en": "The story is in the past."
+   },
+   "why": {
+    "az": "Ask qaydalı feldir: ask, asked.",
+    "en": "Ask is a regular verb: ask, asked."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "Who showed them where the kite was?",
+   "options": [
+    "the bus driver",
+    "the farmer",
+    "the dog"
+   ],
+   "answers": [
+    "the dog"
+   ],
+   "hint": {
+    "az": "Kim hürməyə başladı?",
+    "en": "Who started to bark?"
+   },
+   "why": {
+    "az": "İt ağaca tərəf qaçdı və hürməyə başladı.",
+    "en": "The dog ran to the tree and started to bark."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "The kite was at the top of an ___ tree.",
+   "answers": [
+    "apple"
+   ],
+   "hint": {
+    "az": "Bu, bir meyvənin adıdır.",
+    "en": "It is the name of a fruit."
+   },
+   "why": {
+    "az": "Mətndə deyilir: a tall apple tree.",
+    "en": "The story says: a tall apple tree."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "How did they get the kite down?",
+   "options": [
+    "They used a ladder.",
+    "They cut the tree.",
+    "The wind blew it down."
+   ],
+   "answers": [
+    "They used a ladder."
+   ],
+   "hint": {
+    "az": "Qadının oğlu nə gətirdi?",
+    "en": "What did the woman's son bring?"
+   },
+   "why": {
+    "az": "Qadının oğlu nərdivan gətirdi və çərpələngi düşürdü.",
+    "en": "The woman's son brought a ladder and took the kite down."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "Emil ___ (feel) sad when he lost the kite.",
+   "answers": [
+    "felt"
+   ],
+   "hint": {
+    "az": "Bu fel qaydasızdır.",
+    "en": "This verb is irregular."
+   },
+   "why": {
+    "az": "Feel qaydasız feldir: feel, felt.",
+    "en": "Feel is irregular: feel, felt."
+   }
+  },
+  {
+   "type": "short",
+   "q": "What was Sofia's idea?",
+   "answers": [
+    "Her idea was to ask people about the kite."
+   ],
+   "hint": {
+    "az": "Sofia nə dediyinə bax.",
+    "en": "Look at what Sofia said."
+   },
+   "why": {
+    "az": "Sofia dedi: Let's ask people.",
+    "en": "Sofia said: Let's ask people."
+   }
+  },
+  {
+   "type": "short",
+   "q": "Why did Emil smile at the end? Write one sentence.",
+   "answers": [
+    "He smiled because he got his kite back and his grandfather can teach him how to fix it."
+   ],
+   "hint": {
+    "az": "Çərpələng hələ də itib? Ona kömək edən var?",
+    "en": "Is the kite lost now? Can somebody help him?"
+   },
+   "why": {
+    "az": "Çərpələng yenə ondadır və onu babası ilə təmir etməyi öyrənə bilər.",
+    "en": "He has his kite again, and he can learn to fix it with his grandfather."
+   }
+  },
+  {
+   "type": "short",
+   "q": "What happens next Saturday? Write two sentences to finish the story.",
+   "answers": [
+    "Next Saturday Emil and Sofia go back to the hill. The kite flies high and the new string does not break."
+   ],
+   "hint": {
+    "az": "Təpəni, küləyi və yeni ipi düşün.",
+    "en": "Think of the hill, the wind and the new string."
+   },
+   "why": {
+    "az": "Hekayəyə uyğun gələn hər sonluq yaxşıdır.",
+    "en": "Any ending is good if it fits the story."
+   }
+  }
+ ]
+}

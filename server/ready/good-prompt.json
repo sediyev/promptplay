@@ -1,0 +1,356 @@
+{
+ "slug": "good-prompt",
+ "order": 11,
+ "emoji": "✍️",
+ "subject": "computers",
+ "level": {
+  "az": "10-15 yaş",
+  "en": "10 to 15 years"
+ },
+ "title": {
+  "az": "Yaxşı prompt necə yazılır",
+  "en": "How to write a good prompt"
+ },
+ "items": [
+  {
+   "type": "choice",
+   "q": {
+    "az": "Prompt nədir?",
+    "en": "What is a prompt?"
+   },
+   "options": {
+    "az": [
+     "süni intellektin cavabı",
+     "süni intellekt üçün parol",
+     "süni intellektə yazdığın mesaj"
+    ],
+    "en": [
+     "the answer of an AI",
+     "a password for an AI",
+     "the message you write to an AI"
+    ]
+   },
+   "answers": {
+    "az": [
+     "süni intellektə yazdığın mesaj"
+    ],
+    "en": [
+     "the message you write to an AI"
+    ]
+   },
+   "hint": {
+    "az": "Onu kim yazır, sən, yoxsa süni intellekt?",
+    "en": "Who writes it, you or the AI?"
+   },
+   "why": {
+    "az": "Prompt süni intellektə verdiyin sual və ya tapşırıqdır.",
+    "en": "A prompt is your question or task for the AI."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Hansı promptla ən faydalı cavabı alarsan?",
+    "en": "Which prompt will give the most useful answer?"
+   },
+   "options": {
+    "az": [
+     "Delfinlərin necə yatdığını on yaşlı uşaq üçün beş qısa cümlə ilə izah et.",
+     "Heyvanlar haqqında danış.",
+     "Heyvanlar, zəhmət olmasa!!!"
+    ],
+    "en": [
+     "Explain in five short sentences, for a ten-year-old, how dolphins sleep.",
+     "Tell me about animals.",
+     "Animals please!!!"
+    ]
+   },
+   "answers": {
+    "az": [
+     "Delfinlərin necə yatdığını on yaşlı uşaq üçün beş qısa cümlə ilə izah et."
+    ],
+    "en": [
+     "Explain in five short sentences, for a ten-year-old, how dolphins sleep."
+    ]
+   },
+   "hint": {
+    "az": "Hansı nə istədiyini dəqiq deyir?",
+    "en": "Which one says exactly what you want?"
+   },
+   "why": {
+    "az": "Orada mövzu, oxucu və uzunluq göstərilib.",
+    "en": "It names the topic, the reader and the length."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "\"Sən mehriban təbiət müəllimisən. Səmanın niyə mavi olduğunu üç cümlə ilə izah et.\" Süni intellektə rolu hansı hissə verir?",
+    "en": "\"You are a friendly science teacher. Explain why the sky is blue in three sentences.\" Which part gives the AI a role?"
+   },
+   "options": {
+    "az": [
+     "Səmanın niyə mavi olduğunu izah et",
+     "Sən mehriban təbiət müəllimisən",
+     "üç cümlə ilə"
+    ],
+    "en": [
+     "Explain why the sky is blue",
+     "You are a friendly science teacher",
+     "in three sentences"
+    ]
+   },
+   "answers": {
+    "az": [
+     "Sən mehriban təbiət müəllimisən"
+    ],
+    "en": [
+     "You are a friendly science teacher"
+    ]
+   },
+   "hint": {
+    "az": "Rol süni intellektin kim olmalı olduğunu göstərir.",
+    "en": "A role says who the AI should be."
+   },
+   "why": {
+    "az": "Rol \"mehriban təbiət müəllimi\"dir. Qalan hissələr tapşırıq və uzunluqdur.",
+    "en": "The role is \"a friendly science teacher\". The other parts are the task and the length."
+   }
+  },
+  {
+   "type": "gap",
+   "q": {
+    "az": "\"Cəsur pişik haqqında 100 sözlük hekayə yaz\" promptunda hekayənin uzunluğu ___ sözdür.",
+    "en": "In the prompt \"Write a story about a brave cat in 100 words\" the length of the story is ___ words."
+   },
+   "answers": {
+    "az": [
+     "100",
+     "yüz"
+    ],
+    "en": [
+     "100",
+     "a hundred",
+     "one hundred",
+     "hundred"
+    ]
+   },
+   "hint": {
+    "az": "Rəqəmi tap.",
+    "en": "Look for the number."
+   },
+   "why": {
+    "az": "Uzunluğu yazanda cavab nə çox uzun, nə də çox qısa olur.",
+    "en": "When you give the length, the answer is not too long and not too short."
+   }
+  },
+  {
+   "type": "gap",
+   "q": {
+    "az": "Süni intellektə kim olduğunu deyəndə, məsələn \"Sən aşpazsan\", ona ___ verirsən.",
+    "en": "When you tell the AI who to be, for example \"You are a chef\", you give it a ___."
+   },
+   "answers": {
+    "az": [
+     "rol",
+     "rolu",
+     "obraz",
+     "peşə"
+    ],
+    "en": [
+     "role",
+     "character",
+     "persona",
+     "job"
+    ]
+   },
+   "hint": {
+    "az": "Filmdə aktyorun da olur.",
+    "en": "An actor in a film has one too."
+   },
+   "why": {
+    "az": "Rol süni intellektə uyğun söz və ton seçməyə kömək edir.",
+    "en": "A role helps the AI choose the right words and tone."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Tapmacaların məhz sənin üslubunda olmasını istəyirsən. Süni intellektə ən çox nə kömək edər?",
+    "en": "You want riddles in exactly your style. What helps the AI most?"
+   },
+   "options": {
+    "az": [
+     "hər şeyi böyük hərflərlə yazmaq",
+     "eyni promptu on dəfə göndərmək",
+     "nümunə kimi öz tapmacanı göstərmək"
+    ],
+    "en": [
+     "to write everything in capital letters",
+     "to send the same prompt ten times",
+     "to show one riddle of your own as an example"
+    ]
+   },
+   "answers": {
+    "az": [
+     "nümunə kimi öz tapmacanı göstərmək"
+    ],
+    "en": [
+     "to show one riddle of your own as an example"
+    ]
+   },
+   "hint": {
+    "az": "Göstərmək izah etməkdən asandır.",
+    "en": "Showing is easier than explaining."
+   },
+   "why": {
+    "az": "Nümunədən süni intellekt üslubu, uzunluğu və formanı bir anda görür.",
+    "en": "From an example the AI sees the style, the length and the form at once."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "\"Şənbə günü evimizdə keçiriləcək ad günümə dəvətnamə yaz.\" Hansı vacib məlumat çatmır?",
+    "en": "\"Write an invitation to my birthday party on Saturday at my house.\" Which important detail is missing?"
+   },
+   "options": {
+    "az": [
+     "başlama saatı",
+     "gün",
+     "yer"
+    ],
+    "en": [
+     "the start time",
+     "the day",
+     "the place"
+    ]
+   },
+   "answers": {
+    "az": [
+     "başlama saatı"
+    ],
+    "en": [
+     "the start time"
+    ]
+   },
+   "hint": {
+    "az": "Qonaqlar səndən nə soruşardı?",
+    "en": "What would your guests ask you?"
+   },
+   "why": {
+    "az": "Gün və yer var, amma qonaqlar saat neçədə gələcəyini bilmir.",
+    "en": "The day and the place are there, but the guests do not know when to come."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Cavab yaxşıdır, amma çox uzundur. Növbəti mesaj hansı olsa, daha yaxşıdır?",
+    "en": "The answer is good but too long. What is the best next message?"
+   },
+   "options": {
+    "az": [
+     "Pis cavabdır.",
+     "Onu iki dəfə qısalt, əsas fikri saxla.",
+     "Başqa bir şey yaz."
+    ],
+    "en": [
+     "Bad answer.",
+     "Make it half as long and keep the main idea.",
+     "Write something else."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Onu iki dəfə qısalt, əsas fikri saxla."
+    ],
+    "en": [
+     "Make it half as long and keep the main idea."
+    ]
+   },
+   "hint": {
+    "az": "Nəyi dəyişməli, nəyi saxlamalı olduğunu de.",
+    "en": "Say what to change and what to keep."
+   },
+   "why": {
+    "az": "Yaxşı davam mesajı nəyi dəyişməyi dəqiq deyir. Heç kim ilk dəfədən mükəmməl nəticə almır.",
+    "en": "A good follow-up says exactly what to change. Nobody gets it perfect the first time."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Promptda heç vaxt nə olmamalıdır?",
+    "en": "What should never be in a prompt?"
+   },
+   "options": {
+    "az": [
+     "öyrənmək istədiyin mövzu",
+     "cavabın uzunluğu",
+     "parolun və ya ev ünvanın"
+    ],
+    "en": [
+     "the topic you want to learn about",
+     "the length of the answer",
+     "your password or home address"
+    ]
+   },
+   "answers": {
+    "az": [
+     "parolun və ya ev ünvanın"
+    ],
+    "en": [
+     "your password or home address"
+    ]
+   },
+   "hint": {
+    "az": "Hansı şəxsi məlumatdır?",
+    "en": "Which one is private?"
+   },
+   "why": {
+    "az": "Süni intellektlə danışanda da şəxsi məlumatın özündə qalmalıdır.",
+    "en": "Private information stays with you, also when you talk to an AI."
+   }
+  },
+  {
+   "type": "short",
+   "q": {
+    "az": "Bu promptu yaxşılaşdır: \"Futbol haqqında nəsə yaz.\" Kimin üçün olduğunu, uzunluğunu və daha bir təfərrüat əlavə et.",
+    "en": "Make this prompt better: \"Write something about football.\" Say who it is for, how long it should be, and add one more detail."
+   },
+   "answers": {
+    "az": [
+     "Doqquz yaşlı uşaqlar üçün futbolun tarixi haqqında beş qısa fakt yaz. Sadə sözlər işlət və bir gözlənilməz fakt əlavə et."
+    ],
+    "en": [
+     "Write five short facts about the history of football for nine-year-old children. Use simple words and add one surprising fact."
+    ]
+   },
+   "hint": {
+    "az": "Üç suala cavab ver: kimin üçün, nə qədər, dəqiq nə haqqında?",
+    "en": "Answer three questions: for whom, how long, what exactly?"
+   },
+   "why": {
+    "az": "Nə qədər dəqiq istəsən, cavab fikrinə o qədər yaxın olur.",
+    "en": "The more exactly you ask, the closer the answer is to your idea."
+   }
+  },
+  {
+   "type": "build",
+   "q": {
+    "az": "Ən yaxşı promptunu sına: öz qəhrəmanın üçün personaj kartı hazırla. Bir mesajda AI köməkçiyə qəhrəmanın rolunu, üç gücünü, bir zəif cəhətini və mətnin uzunluğunu yaz. Sonra bir dəyişiklik istə.",
+    "en": "Try out your best prompt: make a character card for a hero of your own. In one message tell the AI helper the hero's role, three powers, one weakness and how long the text should be. Then ask for one change."
+   },
+   "make": "creation",
+   "hint": {
+    "az": "Fikrini AI köməkçiyə öz sözlərinlə yaz, sonra dəyişiklik istə.",
+    "en": "Tell the AI helper your idea in your own words, then ask for changes."
+   },
+   "why": {
+    "az": "Bir ətraflı prompt və bir dəyişikliklə hazırlanmış personaj kartı.",
+    "en": "A character card made with one detailed prompt and one change."
+   }
+  }
+ ]
+}

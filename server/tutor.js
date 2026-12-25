@@ -230,7 +230,7 @@ export function mountTutor(app, x) {
     const sid = +req.body?.student_id, item = json(req.run.items, []).find((i) => i.id === req.body?.item_id), state = req.body?.ok === true ? 'right' : 'wrong';
     if (!item || !one('SELECT 1 FROM students WHERE id=? AND class_id=?', sid, req.run.class_id)) return fail(res, 404, 'not_found');
     run(`INSERT INTO answers(run_id,student_id,item_id,answer,state,tries,by_teacher,created) VALUES(?,?,?,'',?,1,1,?)
-      ON CONFLICT(run_id,student_id,item_id) DO UPDATE SET first=CASE excluded.state WHEN 'right' THEN NULL ELSE COALESCE(first,NULLIF(answer,'')) END,state=excluded.state,by_teacher=1`, req.run.id, sid, item.id, state, now());
+      ON CONFLICT(run_id,student_id,item_id) DO UPDATE SET first=CASE excluded.state WHEN 'right' THEN NULL ELSE COALESCE(first,NULLIF(answer,'')) END,state=excluded.state,feedback=CASE excluded.state WHEN 'right' THEN '' ELSE feedback END,by_teacher=1`, req.run.id, sid, item.id, state, now());
     const a = one('SELECT * FROM answers WHERE run_id=? AND student_id=? AND item_id=?', req.run.id, sid, item.id);
     publish(`t:${req.run.class_id}`, { type: 'answer', run_id: req.run.id, student_id: sid, item_id: item.id, cell: cell(a) });
     publish(`u:${sid}`, { type: 'mark', run_id: req.run.id, item_id: item.id, result: resultFor(item, a) });
@@ -369,6 +369,7 @@ export function mountTutor(app, x) {
     if (r.closed) return fail(res, 403, 'run_closed');
     const old = one('SELECT * FROM answers WHERE run_id=? AND student_id=? AND item_id=?', r.id, s.id, it.id);
     if (old && old.state !== 'retry') return res.json(resultFor(it, old)); // already over: answer again with the same result
+    if (old && it.type !== 'build' && old.answer === answer) return res.json(resultFor(it, old)); // sent again because the reply got lost: not a second try
     if (it.type !== 'build' && !answer) return fail(res, 400, 'empty');
     if (checking.has(s.id)) return fail(res, 409, 'busy');
     checking.add(s.id);

@@ -921,10 +921,11 @@ if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
   if (one('SELECT 1 FROM users WHERE email=?', email)) run('UPDATE users SET pass=?, role=? WHERE email=?', hashPassword(process.env.ADMIN_PASSWORD), 'admin', email);
   else run("INSERT INTO users(email,name,pass,role,created) VALUES(?, 'Admin', ?, 'admin', ?)", email, hashPassword(process.env.ADMIN_PASSWORD), now());
 } else if (!one("SELECT 1 FROM users WHERE role='admin'")) console.warn('No admin yet: set ADMIN_EMAIL and ADMIN_PASSWORD.');
-if (!process.env.ANTHROPIC_API_KEY) console.warn('ANTHROPIC_API_KEY is not set; chat will fail.');
+if (!process.env.ANTHROPIC_API_KEY) console.warn('ANTHROPIC_API_KEY is not set: ready-made and own lessons work, everything the AI writes or checks does not.');
 migrateLessons();
 for (const c of all('SELECT id,kind FROM classes WHERE live=1')) { armGrace(c.id); if (isMeeting(c)) openCall(c.id); } // after a restart, give teachers time to reconnect
 purgeOld();
 setInterval(purgeOld, 3600000).unref();
 const port = +process.env.PORT || 3000;
 app.listen(port, () => console.log(`PromptPlay on http://localhost:${port}`));
+process.on('SIGTERM', () => process.exit(0)); // a hosting platform stopping the app: open live streams would hold it back

@@ -1,0 +1,366 @@
+{
+ "slug": "think-in-steps",
+ "order": 9,
+ "emoji": "🧩",
+ "subject": "computers",
+ "level": {
+  "az": "9-13 yaş",
+  "en": "9 to 13 years"
+ },
+ "title": {
+  "az": "Alqoritmlər və səhvlər",
+  "en": "Algorithms and bugs"
+ },
+ "items": [
+  {
+   "type": "choice",
+   "q": {
+    "az": "Alqoritm nədir?",
+    "en": "What is an algorithm?"
+   },
+   "options": {
+    "az": [
+     "çox sürətli kompüter",
+     "tapşırığı həll edən aydın və ardıcıl addımlar",
+     "kompüter virusu"
+    ],
+    "en": [
+     "a very fast computer",
+     "clear steps in the right order that solve a task",
+     "a computer virus"
+    ]
+   },
+   "answers": {
+    "az": [
+     "tapşırığı həll edən aydın və ardıcıl addımlar"
+    ],
+    "en": [
+     "clear steps in the right order that solve a task"
+    ]
+   },
+   "hint": {
+    "az": "Tort resepti də belədir.",
+    "en": "A recipe for a cake is one too."
+   },
+   "why": {
+    "az": "Resept, rəqs və proqram: hamısı düzgün ardıcıllıqla addımlardır.",
+    "en": "A recipe, a dance and a program are all steps in the right order."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Çay dəmləyirsən. Bu addımlardan hansı birincidir?",
+    "en": "You make tea. Which of these steps comes first?"
+   },
+   "options": {
+    "az": [
+     "Suyu qaynat.",
+     "Çayı iç.",
+     "Çayı stəkana süz."
+    ],
+    "en": [
+     "Boil the water.",
+     "Drink the tea.",
+     "Pour the tea into the cup."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Suyu qaynat."
+    ],
+    "en": [
+     "Boil the water."
+    ]
+   },
+   "hint": {
+    "az": "Hər şeydən əvvəl nə hazır olmalıdır?",
+    "en": "What must be ready before everything else?"
+   },
+   "why": {
+    "az": "Qaynar su olmasa, o biri addımlar alınmaz. Ardıcıllıq vacibdir.",
+    "en": "Without hot water the other steps do not work. Order matters."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Proqramçılar proqramdakı səhvi necə adlandırır?",
+    "en": "What do programmers call a mistake in a program?"
+   },
+   "options": [
+    "bag",
+    "byte",
+    "bug"
+   ],
+   "answers": [
+    "bug"
+   ],
+   "hint": {
+    "az": "Bu söz ingiliscə həm də kiçik həşərat deməkdir.",
+    "en": "It is also the English word for a small insect."
+   },
+   "why": {
+    "az": "Proqramdakı səhvə bug deyilir. Onu tapıb düzəltmək isə debugging adlanır.",
+    "en": "A mistake in a program is a bug. Finding and fixing it is called debugging."
+   }
+  },
+  {
+   "type": "gap",
+   "q": {
+    "az": "Robot 1 nömrəli xanadadır. O, 2 xana irəli, 1 xana geri, sonra 3 xana irəli gedir. İndi robotun durduğu xananın nömrəsi: ___",
+    "en": "A robot stands on square 1. It goes forward 2 squares, back 1 square, then forward 3 squares. Now it is on square number ___."
+   },
+   "answers": {
+    "az": [
+     "5",
+     "beş",
+     "5-ci",
+     "beşinci"
+    ],
+    "en": [
+     "5",
+     "five"
+    ]
+   },
+   "hint": {
+    "az": "Hər addımdan sonra nömrəni yaz.",
+    "en": "Write down the number after every step."
+   },
+   "why": {
+    "az": "Əvvəl 1, sonra 3, sonra 2, sonra 5.",
+    "en": "1, then 3, then 2, then 5."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Robot bunu 4 dəfə təkrarlayır: 1 metr irəli get, sağa 90 dərəcə dön. O, hansı fiquru cızır?",
+    "en": "A robot repeats this 4 times: go forward 1 metre, turn right 90 degrees. What shape does its path make?"
+   },
+   "options": {
+    "az": [
+     "üçbucaq",
+     "kvadrat",
+     "çevrə"
+    ],
+    "en": [
+     "a triangle",
+     "a square",
+     "a circle"
+    ]
+   },
+   "answers": {
+    "az": [
+     "kvadrat"
+    ],
+    "en": [
+     "a square"
+    ]
+   },
+   "hint": {
+    "az": "Barmağınla masanın üstündə yoxla.",
+    "en": "Try it with your finger on the table."
+   },
+   "why": {
+    "az": "Dörd bərabər tərəf və dörd düz bucaq kvadrat verir.",
+    "en": "Four equal sides and four turns of 90 degrees make a square."
+   }
+  },
+  {
+   "type": "gap",
+   "q": {
+    "az": "Proqramda dəfələrlə təkrarlanan addımlara ___ deyilir (dörd hərf, d ilə başlayır).",
+    "en": "Steps that repeat again and again in a program are called a ___ (four letters, it starts with l)."
+   },
+   "answers": {
+    "az": [
+     "dövr",
+     "dövrə",
+     "loop",
+     "tsikl"
+    ],
+    "en": [
+     "loop"
+    ]
+   },
+   "hint": {
+    "az": "Addımlarını 4 dəfə təkrarlayan robot ondan istifadə etdi.",
+    "en": "The robot that repeated its steps 4 times used one."
+   },
+   "why": {
+    "az": "Dövr yazını qısaldır: nəyi neçə dəfə təkrarlamağı bir dəfə deyirsən.",
+    "en": "A loop saves writing: you say once what to repeat and how many times."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Qayda belədir: ƏGƏR yağış yağırsa, çətir götür. ƏKS HALDA papaq götür. Bu gün yağış yağmır. Nə götürürsən?",
+    "en": "The rule is: IF it is raining, take an umbrella. ELSE, take a hat. Today it is not raining. What do you take?"
+   },
+   "options": {
+    "az": [
+     "çətir",
+     "hər ikisini",
+     "papaq"
+    ],
+    "en": [
+     "an umbrella",
+     "both",
+     "a hat"
+    ]
+   },
+   "answers": {
+    "az": [
+     "papaq"
+    ],
+    "en": [
+     "a hat"
+    ]
+   },
+   "hint": {
+    "az": "ƏGƏR sözündən sonrakı hissə bu gün doğrudur?",
+    "en": "Is the part after IF true today?"
+   },
+   "why": {
+    "az": "Şərt doğru deyil, ona görə proqram ƏKS HALDA hissəsinə keçir.",
+    "en": "The condition is false, so the program goes to the ELSE part."
+   }
+  },
+  {
+   "type": "gap",
+   "q": {
+    "az": "Oyun xalları sayır. Əvvəl: xal = 4. Sonra: xal = xal + 3. İndi xalın qiyməti: ___",
+    "en": "A game keeps the score. First: score = 4. Then: score = score + 3. Now the score is ___."
+   },
+   "answers": {
+    "az": [
+     "7",
+     "yeddi"
+    ],
+    "en": [
+     "7",
+     "seven"
+    ]
+   },
+   "hint": {
+    "az": "Köhnə xalı götür və üstünə 3 gəl.",
+    "en": "Take the old score and add 3."
+   },
+   "why": {
+    "az": "Kompüter köhnə qiyməti, yəni 4 götürür, 3 əlavə edir və 7 yadda saxlayır.",
+    "en": "The computer takes the old value 4, adds 3 and remembers 7."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Sendviç resepti: 1. İki dilim çörək götür. 2. Sendviçi ye. 3. Dilimlərin arasına pendir qoy. Burada səhv nədir?",
+    "en": "A sandwich recipe: 1. Take two slices of bread. 2. Eat the sandwich. 3. Put cheese between the slices. What is the bug?"
+   },
+   "options": {
+    "az": [
+     "2-ci və 3-cü addımların yeri səhvdir.",
+     "Addımlar çoxdur.",
+     "Reseptdə çörək yoxdur."
+    ],
+    "en": [
+     "Steps 2 and 3 are in the wrong order.",
+     "There are too many steps.",
+     "There is no bread in the recipe."
+    ]
+   },
+   "answers": {
+    "az": [
+     "2-ci və 3-cü addımların yeri səhvdir."
+    ],
+    "en": [
+     "Steps 2 and 3 are in the wrong order."
+    ]
+   },
+   "hint": {
+    "az": "Deyiləni eynilə yerinə yetir. Nə baş verir?",
+    "en": "Do exactly what it says. What happens?"
+   },
+   "why": {
+    "az": "Kompüter ardıcıllığa eynilə əməl edir, ona görə pendir qoyulmamış sendviçi yeyərdi.",
+    "en": "A computer follows the order exactly, so it would eat before the cheese is there."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Proqramın səhv işləyir. İlk olaraq nə etmək daha yaxşıdır?",
+    "en": "Your program does the wrong thing. What is the best first step?"
+   },
+   "options": {
+    "az": [
+     "Hər şeyi silib yenidən başlamaq.",
+     "Addım-addım yoxlayıb səhvin harada olduğunu tapmaq.",
+     "Daha sürətli kompüter almaq."
+    ],
+    "en": [
+     "Delete everything and start again.",
+     "Go through it step by step and find where it goes wrong.",
+     "Buy a faster computer."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Addım-addım yoxlayıb səhvin harada olduğunu tapmaq."
+    ],
+    "en": [
+     "Go through it step by step and find where it goes wrong."
+    ]
+   },
+   "hint": {
+    "az": "Detektiv kimi düşün.",
+    "en": "Think like a detective."
+   },
+   "why": {
+    "az": "Dəqiq addımı bilsən, səhv adətən kiçik olur və asan düzəlir.",
+    "en": "When you know the exact step, the mistake is usually small and easy to fix."
+   }
+  },
+  {
+   "type": "short",
+   "q": {
+    "az": "Diş fırçalamaq üçün alqoritm yaz. Dörd addım olsun.",
+    "en": "Write an algorithm for brushing your teeth. Use four steps."
+   },
+   "answers": {
+    "az": [
+     "1. Fırçaya diş məcunu qoy. 2. Dişlərini iki dəqiqə fırçala. 3. Ağzını su ilə yaxala. 4. Fırçanı yu və yerinə qoy."
+    ],
+    "en": [
+     "1. Put toothpaste on the brush. 2. Brush your teeth for two minutes. 3. Rinse your mouth with water. 4. Wash the brush and put it away."
+    ]
+   },
+   "hint": {
+    "az": "Heç nə bilməyən bir robot təsəvvür et. O, əvvəlcə nə etməlidir?",
+    "en": "Imagine a robot that knows nothing. What must it do first?"
+   },
+   "why": {
+    "az": "Yaxşı addımlar qısa, aydın və düzgün ardıcıllıqla olur.",
+    "en": "Good steps are short, clear and in the right order."
+   }
+  },
+  {
+   "type": "build",
+   "q": {
+    "az": "Robot oyunu düzəlt. Robot kiçik xanalı meydanda ox düymələri ilə hərəkət edir və ulduza çatmalıdır. Meydanın ölçüsünü, divarların yerini və robot qalib gələndə nə baş verdiyini AI köməkçiyə yaz.",
+    "en": "Make a robot game. The robot moves on a small grid with arrow buttons and has to reach a star. Tell the AI helper how big the grid is, where the walls are, and what happens when the robot wins."
+   },
+   "make": "game",
+   "hint": {
+    "az": "Fikrini AI köməkçiyə öz sözlərinlə yaz, sonra dəyişiklik istə.",
+    "en": "Tell the AI helper your idea in your own words, then ask for changes."
+   },
+   "why": {
+    "az": "Oyunçunun robotu ulduza çatdırdığı xanalı oyun.",
+    "en": "A grid game where the player leads a robot to a star."
+   }
+  }
+ ]
+}

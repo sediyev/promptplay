@@ -1,0 +1,26 @@
+# Render blueprint: New > Blueprint > choose this repository, fill in the values it asks for, done.
+# The disk keeps accounts, lessons and results; it needs a paid instance.
+services:
+  - type: web
+    name: promptplay
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    healthCheckPath: /api/site
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CONTACT
+        sync: false
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DAILY_SPEND_CAP
+        value: "5"

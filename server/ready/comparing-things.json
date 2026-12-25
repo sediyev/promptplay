@@ -1,0 +1,206 @@
+{
+ "slug": "comparing-things",
+ "order": 5,
+ "emoji": "🐘",
+ "subject": "english",
+ "level": {
+  "az": "A2-B1, 11-14 yaş",
+  "en": "A2 to B1, 11 to 14 years"
+ },
+ "title": {
+  "az": "Müqayisə: bigger, the biggest",
+  "en": "Comparing: bigger, the biggest"
+ },
+ "items": [
+  {
+   "type": "choice",
+   "q": "An elephant is ___ than a horse.",
+   "options": [
+    "big",
+    "bigger",
+    "the biggest"
+   ],
+   "answers": [
+    "bigger"
+   ],
+   "hint": {
+    "az": "İki heyvan müqayisə olunur və sonrakı söz than sözüdür.",
+    "en": "Two animals are compared, and the next word is than."
+   },
+   "why": {
+    "az": "İki şeyi müqayisə edəndə er əlavə edirik və than işlədirik.",
+    "en": "To compare two things we add er and use than."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "Kamran is the ___ (tall) boy in our class.",
+   "answers": [
+    "tallest"
+   ],
+   "hint": {
+    "az": "O, bütün sinifdə birincidir.",
+    "en": "He is number one in the whole class."
+   },
+   "why": {
+    "az": "Birini bütün qrupla müqayisə edəndə the və est işlədirik: the tallest.",
+    "en": "To compare one with a whole group we use the and est: the tallest."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "Today is ___ (hot) than yesterday.",
+   "answers": [
+    "hotter"
+   ],
+   "hint": {
+    "az": "Bir hərf qoşalaşır.",
+    "en": "One letter doubles."
+   },
+   "why": {
+    "az": "Hot kimi qısa sözlərdə son hərf qoşalaşır: hotter.",
+    "en": "Short words like hot double the last letter: hotter."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "My bag is ___ (heavy) than your bag.",
+   "answers": [
+    "heavier"
+   ],
+   "hint": {
+    "az": "Y hərfinə nə olur?",
+    "en": "What happens to the letter y?"
+   },
+   "why": {
+    "az": "Er əlavə olunanda y hərfi i olur: heavier.",
+    "en": "The y changes to i before er: heavier."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "This book is ___ than the film.",
+   "options": [
+    "interestinger",
+    "most interesting",
+    "more interesting"
+   ],
+   "answers": [
+    "more interesting"
+   ],
+   "hint": {
+    "az": "Interesting uzun sözdür, ona görə er qəbul etmir.",
+    "en": "Interesting is a long word, so it does not take er."
+   },
+   "why": {
+    "az": "Uzun sifətlərlə more işlədirik: more interesting.",
+    "en": "With long adjectives we use more: more interesting."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "My English is ___ than last year.",
+   "options": [
+    "better",
+    "gooder",
+    "more good"
+   ],
+   "answers": [
+    "better"
+   ],
+   "hint": {
+    "az": "Good sözünün xüsusi forması var.",
+    "en": "Good has a special form."
+   },
+   "why": {
+    "az": "Good qaydasızdır: good, better, the best.",
+    "en": "Good is irregular: good, better, the best."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "I don't like this film at all. It is the ___ (bad) film in the world!",
+   "answers": [
+    "worst"
+   ],
+   "hint": {
+    "az": "Good kimi bad sözünün də xüsusi forması var.",
+    "en": "Bad has a special form, like good."
+   },
+   "why": {
+    "az": "Bad qaydasızdır: bad, worse, the worst.",
+    "en": "Bad is irregular: bad, worse, the worst."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "Which sentence is right?",
+   "options": [
+    "Winter is colder then autumn.",
+    "Winter is more colder than autumn.",
+    "Winter is colder than autumn."
+   ],
+   "answers": [
+    "Winter is colder than autumn."
+   ],
+   "hint": {
+    "az": "Müqayisəni yalnız bir dəfə göstər və than sözünün yazılışına bax.",
+    "en": "Use only one sign of comparison, and look at the spelling of than."
+   },
+   "why": {
+    "az": "Er və more birlikdə işlənmir, söz isə then yox, than yazılır.",
+    "en": "We say colder or more, never both, and the word is than, not then."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "No other phone in the shop costs so much. This is the ___ (expensive) phone.",
+   "answers": [
+    "most expensive"
+   ],
+   "hint": {
+    "az": "Expensive uzun sözdür. Burada iki söz lazımdır.",
+    "en": "Expensive is a long word. You need two words here."
+   },
+   "why": {
+    "az": "Uzun sifətlərlə the most işlədirik: the most expensive.",
+    "en": "With long adjectives we use the most: the most expensive."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "My little brother is not as tall ___ me.",
+   "options": [
+    "than",
+    "as",
+    "like"
+   ],
+   "answers": [
+    "as"
+   ],
+   "hint": {
+    "az": "Eyni qısa söz iki dəfə işlənir.",
+    "en": "The same short word comes twice."
+   },
+   "why": {
+    "az": "Qəlib belədir: as ... as. Not as tall as me.",
+    "en": "The pattern is as ... as: not as tall as me."
+   }
+  },
+  {
+   "type": "short",
+   "q": "Compare two animals. Write two sentences in English.",
+   "answers": [
+    "A cheetah is faster than a lion. It is the fastest animal on land."
+   ],
+   "hint": {
+    "az": "Bir cümlədə er və than, o birində the və est işlət.",
+    "en": "Use a word with er and than in one sentence, and the ... est in the other."
+   },
+   "why": {
+    "az": "İki şey üçün er və than, bütün qrup üçün the və est işlədirik.",
+    "en": "Use er and than for two things, and the with est for the whole group."
+   }
+  }
+ ]
+}

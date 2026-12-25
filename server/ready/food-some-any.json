@@ -1,0 +1,230 @@
+{
+ "slug": "food-some-any",
+ "order": 2,
+ "emoji": "🍎",
+ "subject": "english",
+ "level": {
+  "az": "A1-A2, 8-11 yaş",
+  "en": "A1 to A2, 8 to 11 years"
+ },
+ "title": {
+  "az": "Food: some və any",
+  "en": "Food: some and any"
+ },
+ "items": [
+  {
+   "type": "choice",
+   "q": "Which one is a fruit?",
+   "options": [
+    "a pear",
+    "an onion",
+    "bread"
+   ],
+   "answers": [
+    "a pear"
+   ],
+   "hint": {
+    "az": "O, şirindir və ağacda bitir.",
+    "en": "It is sweet and it grows on a tree."
+   },
+   "why": {
+    "az": "A pear armuddur, yəni meyvədir. An onion soğandır, tərəvəzdir.",
+    "en": "A pear is a fruit. An onion is a vegetable."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "It is white, it comes from a cow and you drink it. What is it?",
+   "options": [
+    "juice",
+    "cheese",
+    "milk"
+   ],
+   "answers": [
+    "milk"
+   ],
+   "hint": {
+    "az": "Pendir də ondan hazırlanır.",
+    "en": "Cheese is made from it too."
+   },
+   "why": {
+    "az": "Milk süddür, onu içirik. Pendir də süddən hazırlanır, amma onu yeyirik.",
+    "en": "We drink milk. Cheese also comes from milk, but we eat it."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "Which food can we count?",
+   "options": [
+    "rice",
+    "butter",
+    "tomatoes"
+   ],
+   "answers": [
+    "tomatoes"
+   ],
+   "hint": {
+    "az": "Rəqəmlərlə yoxla: one, two, three.",
+    "en": "Try it with numbers: one, two, three."
+   },
+   "why": {
+    "az": "Two tomatoes deyirik, amma two rices və ya two butters demirik.",
+    "en": "We say two tomatoes, but we do not say two rices or two butters."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "We need ___ eggs for the cake.",
+   "options": [
+    "a",
+    "some",
+    "any"
+   ],
+   "answers": [
+    "some"
+   ],
+   "hint": {
+    "az": "Cümlə təsdiqdədir və yumurta birdən çoxdur.",
+    "en": "The sentence is positive and there is more than one egg."
+   },
+   "why": {
+    "az": "Təsdiq cümlələrində some işlədirik.",
+    "en": "In positive sentences we use some."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "There isn't ___ bread on the table.",
+   "options": [
+    "any",
+    "some",
+    "a"
+   ],
+   "answers": [
+    "any"
+   ],
+   "hint": {
+    "az": "Isn't sözünə bax.",
+    "en": "Look at the word isn't."
+   },
+   "why": {
+    "az": "İnkar cümlələrində any işlədirik.",
+    "en": "In negative sentences we use any."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "There are ___ (some or any) oranges in the bowl.",
+   "answers": [
+    "some"
+   ],
+   "hint": {
+    "az": "Cümlə təsdiqdədir, yoxsa inkarda?",
+    "en": "Is the sentence positive or negative?"
+   },
+   "why": {
+    "az": "Cümlə təsdiqdədir, ona görə some işlədirik.",
+    "en": "The sentence is positive, so we use some."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "We don't have ___ (some or any) milk in the fridge.",
+   "answers": [
+    "any"
+   ],
+   "hint": {
+    "az": "Don't sözünə bax.",
+    "en": "Look at the word don't."
+   },
+   "why": {
+    "az": "Don't have ifadəsindən sonra any işlədirik.",
+    "en": "After don't have we use any."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "___ there any apples in the bag?",
+   "options": [
+    "Is",
+    "Are",
+    "Do"
+   ],
+   "answers": [
+    "Are"
+   ],
+   "hint": {
+    "az": "Apples birdən çoxdur.",
+    "en": "Apples is more than one."
+   },
+   "why": {
+    "az": "Birdən çox əşya haqqında belə soruşuruq: Are there?",
+    "en": "With more than one thing we ask: Are there?"
+   }
+  },
+  {
+   "type": "gap",
+   "q": "How ___ (much or many) tomatoes do we need?",
+   "answers": [
+    "many"
+   ],
+   "hint": {
+    "az": "Pomidorları saymaq olur?",
+    "en": "Can you count tomatoes?"
+   },
+   "why": {
+    "az": "Sayıla bilən şeylərlə many işlədirik.",
+    "en": "We use many with things we can count."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "How ___ (much or many) water do you drink every day?",
+   "answers": [
+    "much"
+   ],
+   "hint": {
+    "az": "Burada one water, two waters demək olur?",
+    "en": "Can you say one water, two waters here?"
+   },
+   "why": {
+    "az": "Su kimi saymadığımız şeylərlə much işlədirik.",
+    "en": "We use much with things we do not count, like water."
+   }
+  },
+  {
+   "type": "short",
+   "q": {
+    "az": "Dostun sizə qonaq gəlib və acıb. Ona yemək və ya içki təklif et. İngiliscə bir sual yaz.",
+    "en": "Your friend is at your house and is hungry. Offer something to eat or drink. Write one question in English."
+   },
+   "answers": [
+    "Would you like some soup?"
+   ],
+   "hint": {
+    "az": "\"Would you like\" ilə başlaya bilərsən.",
+    "en": "You can start with \"Would you like\"."
+   },
+   "why": {
+    "az": "Nəsə təklif edəndə sualda da some işlədirik.",
+    "en": "When we offer something, we use some even in a question."
+   }
+  },
+  {
+   "type": "build",
+   "q": {
+    "az": "Öz kafen üçün ingiliscə menyu kartı hazırla. Kafeyə ad ver, dörd yemək və iki içki yaz, qiymətlərini də əlavə et. AI köməkçi yazılışı yoxlaya bilər.",
+    "en": "Make a menu card for your own café in English. Give the café a name, and write four foods and two drinks with prices. The AI helper can check your spelling."
+   },
+   "make": "creation",
+   "hint": {
+    "az": "Fikrini AI köməkçiyə öz sözlərinlə yaz, sonra dəyişiklik istə.",
+    "en": "Tell the AI helper your idea in your own words, then ask for changes."
+   },
+   "why": {
+    "az": "Kafenin adı, dörd yemək və iki içki olan ingiliscə menyu.",
+    "en": "A menu in English with a café name, four foods and two drinks."
+   }
+  }
+ ]
+}
