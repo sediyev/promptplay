@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PromptPlay</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
+<meta name="robots" content="noindex"><meta name="referrer" content="same-origin">
+<meta property="og:site_name" content="PromptPlay"><meta property="og:title" content="Hazır dərs · Ready lesson"><meta property="og:description" content="Baxın və öz şagirdlərinizlə istifadə edin. Have a look and use it with your own students.">
+<meta property="og:image" content="__ORIGIN__/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/app.css">
+<style>
+.page { max-width:680px; padding-bottom:110px; } h1 { margin:.2em 0 .1em; font-size:clamp(1.6rem,1.3rem + 1.5vw,2.2rem); line-height:1.15; overflow-wrap:anywhere; }
+.items { margin:1.2rem 0 0; padding:0; list-style:none; counter-reset:n; } .items li { counter-increment:n; position:relative; padding:.9rem 0 .9rem 2.6rem; border-top:1px solid var(--line); overflow-wrap:anywhere; } .items li::before { content:counter(n); position:absolute; left:0; top:.8rem; width:1.8em; height:1.8em; display:grid; place-items:center; border-radius:50%; background:var(--brand-soft); color:var(--link); font-weight:700; font-size:.92rem; }
+.items .kind { display:block; font-size:.85rem; color:var(--muted); } .items .q { white-space:pre-wrap; } .opts { display:flex; flex-wrap:wrap; gap:6px; margin:.5rem 0 0; padding:0; list-style:none; } .items .opts li { padding:.25em .75em; border:1px solid var(--line); border-radius:10px; background:var(--card); font-size:.95rem; counter-increment:none; } .items .opts li::before { content:none; }
+.dock { position:fixed; inset:auto 0 0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:color-mix(in srgb,var(--bg) 88%,transparent); backdrop-filter:blur(10px); border-top:1px solid var(--line); } .dock > div { max-width:648px; margin:auto; } .dock .err { margin:0 0 .3rem; min-height:0; text-align:center; }
+.gone { text-align:center; padding-top:10vh; } .gone img { width:150px; height:auto; }
+</style></head>
+<body>
+<div class="top"><a class="logo" href="/">🎮 PromptPlay</a><span class="grow"></span><button class="ghost" id="lang"></button></div>
+<main class="page" id="root"></main>
+<div class="dock" id="dock" hidden><div><p class="err" id="err" role="alert"></p><button class="xl" id="use" data-t="sh_use"></button></div></div>
+<script type="module">
+import { api, t, addStrings, initPage, esc, $ } from '/common.js';
+addStrings({
+  az: { sh_by: 'Müəllim:', sh_n: 'tapşırıq', sh_no: 'Düzgün cavablar burada göstərilmir. Dərsi götürəndə cavablar da gəlir.', sh_use: 'Bu dərsi istifadə et', sh_wait: 'Dərs sizə köçürülür…', sh_text: 'Oxu mətni',
+    choice: 'Seçim', gap: 'Boşluq', short: 'Qısa cavab', build: 'Süni intellektlə düzəltmək', sh_gone: 'Bu dərs artıq paylaşılmır', sh_gone2: 'Linki göndərən müəllimdən soruşun və ya öz dərsinizi hazırlayın.', sh_own: 'Öz dərsinizi hazırlayın', sh_err: 'Alınmadı. Yenidən cəhd edin.' },
+  en: { sh_by: 'Teacher:', sh_n: 'exercises', sh_no: 'The right answers are not shown here. You get them together with the lesson.', sh_use: 'Use this lesson', sh_wait: 'Copying the lesson for you…', sh_text: 'Reading text',
+    choice: 'Choice', gap: 'Gap', short: 'Short answer', build: 'Build with AI', sh_gone: 'This lesson is no longer shared', sh_gone2: 'Ask the teacher who sent the link, or prepare your own lesson.', sh_own: 'Prepare my own lesson', sh_err: 'That did not work. Please try again.' },
+});
+initPage();
+const token = encodeURIComponent(location.pathname.split('/')[2] || ''), back = new URLSearchParams(location.search).has('copy');
+if (back) history.replaceState(null, '', '/l/' + token); // back from the login page: finish the copy once, and not again on a reload
+let l = null, gone = false;
+try { l = await api('/api/shared/' + token); } catch (x) { gone = x.status === 404; }
+if (!l) $('#root').innerHTML = `<div class="gone"><img src="/mascot/think.svg" alt="" width="250" height="262"><h1>${t(gone ? 'sh_gone' : 'sh_err')}</h1>${gone ? `<p class="muted">${t('sh_gone2')}</p><p><a class="btn" href="/">${t('sh_own')}</a></p>` : ''}</div>`;
+else {
+  document.title = `${l.title} · PromptPlay`;
+  const q = (it) => esc(it.q).replaceAll('___', '<span class="blank">&nbsp;</span>');
+  $('#root').innerHTML = `<h1>${esc(l.title)}</h1><p class="lead" style="margin-bottom:.4rem">${t('sh_by')} ${esc(l.teacher)}, ${l.items.length} ${t('sh_n')}</p><p class="muted" style="margin:0">${t('sh_no')}</p>
+    ${l.passage ? `<h2 style="margin:1.3rem 0 .5rem;font-size:1.05rem">${t('sh_text')}</h2><div class="passage">${esc(l.passage)}</div>` : ''}
+    <ol class="items">${l.items.map((it) => `<li><span class="kind">${t(it.type)}</span><span class="q">${q(it)}</span>${it.options ? `<ul class="opts">${it.options.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ol>`;
+  $('#dock').hidden = false; $('#use').onclick = () => copy(true);
+  if (back) copy(false);
+}
+async function copy(askLogin) {
+  $('#use').disabled = true; $('#use').textContent = t('sh_wait'); $('#err').textContent = '';
+  try { const { id } = await api(`/api/shared/${token}/copy`, 'POST'); location.replace('/app#lesson=' + id); }
+  catch (x) {
+    $('#use').disabled = false; $('#use').textContent = t('sh_use');
+    if (x.status === 401) { if (askLogin) location = '/login?next=' + encodeURIComponent(`/l/${token}?copy=1`); } else $('#err').textContent = t('sh_err');
+  }
+}
+</script></body></html>

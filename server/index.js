@@ -31,7 +31,7 @@ for (const [url, file] of [['/app', 'tutor.html'], ['/play', 'play.html'], ['/lo
 app.use(express.static(PUBLIC, { index: false }));
 // "/" is the public home page (public/index.html, served by express.static); joining and logging in live at /join.
 const page = (res, file) => res.sendFile(path.join(PUBLIC, file));
-app.get(['/join', '/join/:token'], (_req, res) => page(res, 'join.html'));
+app.get(['/join', '/join/:token'], withOrigin('join.html'));
 // The education centre: /center is the hub, /center/<level> one level (missions, materials, AI courses), /center/<level>/mission/<id> the mission player.
 app.get('/center', (_req, res) => page(res, 'center.html'));
 app.get('/center/:level', (req, res) => (CENTER.some((l) => l.id === req.params.level) ? page(res, 'center-level.html') : res.redirect('/center')));

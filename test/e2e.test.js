@@ -43,22 +43,24 @@ before(async () => {
 });
 after(() => app.stop());
 
-test('pages: / is the public home page, /join and /join/<token> are the join and login page', async () => {
+test('pages: / is the public home page, /join and /join/<token> are for children, /login for teachers', async () => {
   const home = await call('x', 'GET', '/');
   assert.equal(home.status, 200);
-  assert.match(home.data, /<h1 id="h1"/, '/ serves the home page');
-  assert.match(home.data, /href="\/home\.css"/);
-  assert.doesNotMatch(home.data, /id="join"|id="login"/, 'the home page has no join or login form');
-  assert.match(home.data, /href="\/join"/, '"Enter class" goes to /join');
-  assert.match(home.data, /href="\/join#teacher"/, '"Teacher login" goes to /join#teacher');
+  assert.match(home.data, /<textarea id="topic"/, 'the home page opens with the topic box');
+  assert.match(home.data, /<link rel="canonical" href="http:\/\/localhost:\d+\/">/, 'full addresses for link previews'); assert.ok(!home.data.includes('__ORIGIN__'));
+  assert.doesNotMatch(home.data, /id="join"|id="form"/, 'the home page has no join or login form');
+  assert.match(home.data, /href="\/join"/); assert.match(home.data, /href="\/login#login"/);
   for (const url of ['/join', '/join/', '/join/some-invite-token', '/join.html']) {
     const r = await call('x', 'GET', url);
     assert.equal(r.status, 200, url);
     assert.match(r.data, /id="join"/, url + ' serves the join page');
-    assert.match(r.data, /id="login"/, url + ' has the teacher login form');
+    assert.match(r.data, /href="\/login"/, url + ' shows teachers the way to their login');
   }
-  // the home page loads from same-origin files only, served with usable content types
-  for (const [url, type] of [['/home.css', /text\/css/], ['/home.js', /javascript/], ['/home-i18n.js', /javascript/], ['/home-story.js', /javascript/], ['/home-mini.js', /javascript/], ['/home-fx.js', /javascript/], ['/home-motion.js', /javascript/], ['/mascot/hero.svg', /image\/svg\+xml/]]) {
+  for (const [url, has] of [['/login', /id="tabNew"/], ['/privacy', /<article lang="az">/], ['/r/any-token', /\/api\/report\//], ['/l/any-token', /\/api\/shared\//]]) {
+    const r = await call('x', 'GET', url); assert.equal(r.status, 200, url); assert.match(r.data, has, url); assert.ok(!r.data.includes('__ORIGIN__'), url);
+  }
+  // these pages load from same-origin files only, served with usable content types
+  for (const [url, type] of [['/home.css', /text\/css/], ['/app.css', /text\/css/], ['/home.js', /javascript/], ['/home-i18n.js', /javascript/], ['/mascot/peek.svg', /image\/svg/], ['/og.jpg', /image\/jpeg/], ['/robots.txt', /text\/plain/]]) {
     const r = await fetch(base + url);
     assert.equal(r.status, 200, url);
     assert.match(r.headers.get('content-type'), type, url);
@@ -68,7 +70,7 @@ test('pages: / is the public home page, /join and /join/<token> are the join and
 test('the teacher side needs an account: no shared code, and pages send people to the login page', async () => {
   for (const [method, url] of [['GET', '/api/classes'], ['GET', '/api/library'], ['GET', '/api/tutor/home'], ['POST', '/api/tutor/groups']]) assert.equal((await call('nobody', method, url, method === 'POST' ? {} : undefined)).status, 401, url);
   assert.equal((await call('nobody', 'POST', '/api/access', { code: '1' })).status, 404);
-  for (const f of ['tutor.html', 'teacher.html', 'course.html', 'library.html']) assert.match(fs.readFileSync(path.join(ROOT, 'public', f), 'utf8'), /await teacherGate\(\)/, f);
+  for (const f of ['tutor.js', 'teacher.html', 'course.html', 'library.html']) assert.match(fs.readFileSync(path.join(ROOT, 'public', f), 'utf8'), /await teacherGate\(\)/, f);
   assert.match(fs.readFileSync(path.join(ROOT, 'public', 'common.js'), 'utf8'), /location\.replace\('\/login\?next=/);
   assert.equal((await call('x', 'POST', '/api/join', { code: 'ZZZZZ', nickname: 'Ali', pin: '1234' })).data.error, 'bad_code');
 });

@@ -3,301 +3,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title data-t="m_title">PromptPlay: uşaqlar oynayaraq süni intellektlə öz ideyalarını gerçəkləşdirməyi öyrənir</title>
-<meta name="description" content="8 ilə 17 yaş arası uşaqlar üçün sinif macərası. Uşaqlar qəhrəman icad edir, oyun qurur və süni intellektə yön verməyi öyrənir. Hər sinfi müəllim aparır və hər şeyi görür." data-meta="m_desc">
+<title data-t="m_title">PromptPlay: mövzunu yazın, dərsiniz hazırdır</title>
+<meta name="description" data-meta="m_desc" content="Fərdi və qrup dərsi keçən repetitorlar üçün. Tapşırıqlar hazırlanır, uşaqlar telefonda cavab verir, siz canlı görürsünüz. Sonra valideynə məktub, uşağa ev tapşırığı.">
 <meta name="theme-color" content="#0d0b26">
+<link rel="canonical" href="__ORIGIN__/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PromptPlay">
-<meta property="og:title" content="PromptPlay: uşaqlar oynayaraq süni intellektlə öz ideyalarını gerçəkləşdirməyi öyrənir" data-meta="m_title">
-<meta property="og:description" content="8 ilə 17 yaş arası uşaqlar üçün sinif macərası. Uşaqlar qəhrəman icad edir, oyun qurur və süni intellektə yön verməyi öyrənir. Hər sinfi müəllim aparır və hər şeyi görür." data-meta="m_desc">
-<meta property="og:image" content="[OG IMAGE]">
+<meta property="og:url" content="__ORIGIN__/">
+<meta property="og:title" data-meta="m_title" content="PromptPlay: mövzunu yazın, dərsiniz hazırdır">
+<meta property="og:description" data-meta="m_desc" content="Fərdi və qrup dərsi keçən repetitorlar üçün. Tapşırıqlar hazırlanır, uşaqlar telefonda cavab verir, siz canlı görürsünüz. Sonra valideynə məktub, uşağa ev tapşırığı.">
+<meta property="og:image" content="__ORIGIN__/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:locale" content="az_AZ">
-<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PromptPlay: uşaqlar oynayaraq süni intellektlə öz ideyalarını gerçəkləşdirməyi öyrənir" data-meta="m_title">
-<meta name="twitter:description" content="8 ilə 17 yaş arası uşaqlar üçün sinif macərası. Uşaqlar qəhrəman icad edir, oyun qurur və süni intellektə yön verməyi öyrənir. Hər sinfi müəllim aparır və hər şeyi görür." data-meta="m_desc">
-<meta name="twitter:image" content="[OG IMAGE]">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
-<!-- "js" turns on the scroll story layout. Returning English visitors: keep the page invisible until home.js has swapped the text, so nothing flashes or shifts. -->
-<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('lang')==='en'){var h=document.documentElement;h.lang='en';h.classList.add('pend')}}catch(e){}</script>
+<!-- Returning English visitors: keep the page invisible until home.js has swapped the text, so nothing flashes -->
+<script>try{if(localStorage.getItem('lang')==='en'){var h=document.documentElement;h.lang='en';h.classList.add('pend')}}catch(e){}</script>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/app.css">
 <link rel="stylesheet" href="/home.css">
 <link rel="modulepreload" href="/common.js">
 <link rel="modulepreload" href="/home-i18n.js">
 <script type="module" src="/home.js"></script>
 </head>
 <body>
-<div id="topmark" aria-hidden="true"></div>
 <a class="skip" href="#main" data-t="n_skip">Məzmuna keç</a>
-
-<header class="bar" id="bar">
-  <div class="bar-in">
-    <a class="brand" href="/"><span aria-hidden="true">🎮</span><span class="brand-t">PromptPlay</span></a>
-    <nav class="bar-act" data-aria="n_nav" aria-label="Əsas menyu">
-      <button class="lang" type="button" data-lang data-aria="n_lang" aria-label="AZ EN, İngilis dilinə keç"><b lang="az">AZ</b><b lang="en">EN</b></button>
-      <a class="link wide" href="/center" data-t="n_center">Təhsil Mərkəzi</a>
-      <a class="link wide" href="/join" data-t="n_enter">Sinfə qoşul</a>
-      <a class="btn sm" href="[CTA LINK]" data-cta data-t="cta">Pulsuz sınaq dərsinə yazıl</a>
+<div class="night">
+  <header class="bar wrap">
+    <a class="brand" href="/"><span aria-hidden="true">🎮</span>PromptPlay</a>
+    <nav data-aria="n_nav" aria-label="Menyu">
+      <button type="button" id="lang" data-aria="n_lang" aria-label="İngilis dilinə keç"><span class="flag flag-en" aria-hidden="true"></span> EN</button>
+      <a href="/login#login" id="enter" data-t="n_login">Daxil ol</a>
     </nav>
-  </div>
-</header>
-
-<main id="main">
-
-<!-- 1. WELCOME: one message, one button, lots of room, under a night sky that answers the pointer. The mascot waves hello. -->
-<section class="hero" id="hero" aria-labelledby="h1">
-  <div class="hero-bg" aria-hidden="true">
-    <i class="sky s1"></i><i class="sky s2"></i><i class="sky s3"></i>
-    <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
-    <i class="beam"></i><i class="spot"></i><i class="planet"></i>
-  </div>
-  <div class="hero-in">
-    <p class="hello"><span class="wave" aria-hidden="true">👋</span> <span data-t="hr_hi">PromptPlay-ə xoş gəlmisiniz</span></p>
-    <h1 id="h1"><span data-t="hr_h1a">Övladınız süni intellektlə böyüyəcək.</span> <span class="grad" data-t="hr_h1b">Qoy ona yön verməyi öyrənsin.</span></h1>
-    <p class="sub" data-t="hr_sub">PromptPlay uşaqların oynayaraq süni intellektlə öz ideyalarını gerçəkləşdirməyi öyrəndiyi sinif macərasıdır. Hər sinfi müəllim aparır.</p>
-    <a class="btn lg" href="[CTA LINK]" data-cta data-magnet data-t="cta">Pulsuz sınaq dərsinə yazıl</a>
-    <ul class="facts"><li data-t="hr_t2">8 ilə 17 yaş arası</li><li data-t="hr_t3">Azərbaycan və ingilis dilləri</li><li data-t="hr_t4">Quraşdırma lazım deyil</li></ul>
-  </div>
-  <div class="hero-pal" aria-hidden="true">
-    <p class="say" data-t="ms_hi">Salam! Birlikdə oyun quraq?</p>
-    <div class="mascot m-hero"><img src="/mascot/hero.svg" alt="" width="250" height="262" fetchpriority="high" draggable="false"></div>
-  </div>
-  <a class="cue" href="#story"><span data-t="hr_how">Hekayəni izləyin</span><i aria-hidden="true"></i></a>
-</section>
-
-<!-- IDEAS: two rows of ideas drift by in opposite directions (the second copy of each row is only there to close the loop) -->
-<section class="ideas" aria-labelledby="id-h">
-  <h2 class="ideas-h" id="id-h" data-t="id_h">İstənilən ideya oyuna çevrilə bilər</h2>
-  <div class="mq">
-    <ul class="mq-row"><li><span aria-hidden="true">⭐</span> <span data-t="mq1">düşən ulduzları tutduğum oyun düzəlt</span></li><li><span aria-hidden="true">🐉</span> <span data-t="id1">tort bişirən əjdaha</span></li><li><span aria-hidden="true">🦸</span> <span data-t="mq2">qaranlıqdan qorxan super qəhrəman icad et</span></li><li><span aria-hidden="true">🍕</span> <span data-t="id2">nəhəng pizzanın içində labirint</span></li><li><span aria-hidden="true">🤖</span> <span data-t="id3">yeni fəndlər öyrənən robot ev heyvanı</span></li></ul>
-    <ul class="mq-row" aria-hidden="true"><li><span>⭐</span> <span data-t="mq1">düşən ulduzları tutduğum oyun düzəlt</span></li><li><span>🐉</span> <span data-t="id1">tort bişirən əjdaha</span></li><li><span>🦸</span> <span data-t="mq2">qaranlıqdan qorxan super qəhrəman icad et</span></li><li><span>🍕</span> <span data-t="id2">nəhəng pizzanın içində labirint</span></li><li><span>🤖</span> <span data-t="id3">yeni fəndlər öyrənən robot ev heyvanı</span></li></ul>
-  </div>
-  <div class="mq rev">
-    <ul class="mq-row"><li><span aria-hidden="true">🌋</span> <span data-t="mq3">vulkanın içində yaşayan məxluq dizayn et</span></li><li><span aria-hidden="true">🪐</span> <span data-t="id4">planetlər haqqında viktorina</span></li><li><span aria-hidden="true">🐢</span> <span data-t="id5">uçan tısbağaların yarışı</span></li><li><span aria-hidden="true">🌧️</span> <span data-t="mq4">yağışın yuxarı yağdığı dünya qur</span></li><li><span aria-hidden="true">🌙</span> <span data-t="id6">Ayın tətilə getdiyi hekayə</span></li></ul>
-    <ul class="mq-row" aria-hidden="true"><li><span>🌋</span> <span data-t="mq3">vulkanın içində yaşayan məxluq dizayn et</span></li><li><span>🪐</span> <span data-t="id4">planetlər haqqında viktorina</span></li><li><span>🐢</span> <span data-t="id5">uçan tısbağaların yarışı</span></li><li><span>🌧️</span> <span data-t="mq4">yağışın yuxarı yağdığı dünya qur</span></li><li><span>🌙</span> <span data-t="id6">Ayın tətilə getdiyi hekayə</span></li></ul>
-  </div>
-</section>
-
-<!-- 2. THE STORY: five chapters on the left, one stage on the right that plays each chapter as it scrolls into view -->
-<section class="story" id="story" aria-labelledby="sy-h">
-  <header class="story-h">
-    <p class="kick" data-t="sy_k">Necə işləyir</p>
-    <h2 id="sy-h" data-t="sy_h">Bir uşağın dərsini birlikdə izləyək</h2>
   </header>
 
-  <div class="story-grid">
-    <div class="stage" aria-hidden="true">
-      <img class="peek mascot" src="/mascot/peek.svg" alt="" width="250" height="150" loading="lazy" draggable="false">
-      <div class="stage-card glow">
-
-        <div class="scene sc-idea on">
-          <p class="think"><span class="think-e">🦸</span> <span class="think-t" data-t="mq2">qaranlıqdan qorxan super qəhrəman icad et</span></p>
-          <b class="kid" data-avatar>🦊</b>
-          <i class="spark k1">✨</i><i class="spark k2">⭐</i><i class="spark k3">💡</i>
-        </div>
-
-        <div class="scene sc-prompt">
-          <p class="lab" data-t="pu_say">Süni intellektə deyirsən</p>
-          <p class="prompt"><span class="prompt-t" data-t="pu_p3">düşən ulduzları 20 saniyə ərzində tutduğum kosmos oyunu düzəlt. Qızıl ulduzlar 5 xal versin, oyun isə getdikcə sürətlənsin.</span></p>
-          <ol class="tiers"><li data-t="pu_s1">Sadə</li><li data-t="pu_s2">Daha yaxşı</li><li class="on" data-t="pu_s3">Super</li></ol>
-          <div class="mini tmr" id="miniPrompt" data-theme="space">
-            <i class="mn-it" style="--x:.18;--y:.16">⭐</i><i class="mn-it g" style="--x:.72;--y:.32">⭐</i><i class="mn-it" style="--x:.44;--y:.54">⭐</i>
-            <b class="mn-pl" data-avatar>🦊</b><span class="mn-hud"><b class="mn-sc">★ 23</b><u class="mn-tm"></u></span>
-          </div>
-        </div>
-
-        <div class="scene sc-build">
-          <p class="win-h"><b class="me" data-avatar>🦊</b><span><span data-t="lb_lv">Səviyyə</span> 6: <span data-t="lv6t">İlk Oyunun</span></span></p>
-          <div class="chat">
-            <p class="bub usr"><span class="bub-t" data-t="pw_p2">ulduzlar daha sürətlə düşsün</span></p>
-            <p class="safe-ok" data-t="pw_safe">Təhlükəsizlik yoxlandı</p>
-            <p class="bub bot"><span class="dots"><i></i><i></i><i></i></span><span class="bub-t" data-t="pw_r2">Hazırdır! İndi ulduzlar sürətlə düşür.</span></p>
-          </div>
-          <div class="screen">
-            <div class="mini" id="miniBuild" data-theme="space">
-              <i class="mn-it" style="--x:.16;--y:.14">⭐</i><i class="mn-it g" style="--x:.7;--y:.3">⭐</i><i class="mn-it" style="--x:.42;--y:.52">⭐</i>
-              <b class="mn-pl" data-avatar>🦊</b><span class="mn-hud"><b class="mn-sc">★ 12</b></span>
-            </div>
-            <div class="building"><b data-t="pw_build">Oyunun qurulur…</b><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
-        </div>
-
-        <div class="scene sc-stars">
-          <p class="check"><span data-t="pw_check">İşimi yoxla</span><span class="meter"><i>★</i><i>★</i><i>★</i></span></p>
-          <ol class="path">
-            <li class="done">👋</li><li class="done">🎯</li><li class="done">🦸</li><li class="done">🐉</li><li class="done">🗺️</li>
-            <li class="done">🕹️</li><li class="done">🎨</li><li class="done">🐞</li><li class="done">⚡</li><li class="done">🏆</li>
-          </ol>
-          <b class="tok" data-avatar>🦊</b>
-          <p class="tally"><span class="meter"><i>★</i></span> <b>27</b></p>
-          <p class="toast" data-t="pw_unlock">Yeni səviyyə açıldı!</p>
-        </div>
-
-        <div class="scene sc-safe">
-          <svg class="shield" viewBox="0 0 300 340">
-            <g class="ring r1"><path d="M150 8 L276 48 V158 C276 238 222 296 150 332 C78 296 24 238 24 158 V48 Z"/></g>
-            <g class="ring r2"><path transform="translate(150 176) scale(.78) translate(-150 -176)" d="M150 8 L276 48 V158 C276 238 222 296 150 332 C78 296 24 238 24 158 V48 Z"/></g>
-            <g class="ring r3"><path transform="translate(150 176) scale(.56) translate(-150 -176)" d="M150 8 L276 48 V158 C276 238 222 296 150 332 C78 296 24 238 24 158 V48 Z"/></g>
-            <g class="ring r4"><path transform="translate(150 176) scale(.34) translate(-150 -176)" d="M150 8 L276 48 V158 C276 238 222 296 150 332 C78 296 24 238 24 158 V48 Z"/></g>
-            <text class="core" x="150" y="200" text-anchor="middle" data-avatar>🦊</text>
-          </svg>
-          <p class="hb hb1"><span>🛡️</span> <span data-t="hb1">Hər mesaj yoxlanılır</span></p>
-          <p class="hb hb2"><b class="livepill"><i></i><span data-t="live">CANLI</span></b> <span data-t="hb2">Müəllim hər şeyi canlı görür</span></p>
-        </div>
-
+  <!-- One promise and one box: the text goes to the tutor app, which asks for an account and makes the lesson -->
+  <main id="main" class="wrap first">
+    <p class="who" data-t="hr_who">Fərdi və qrup dərsi keçən repetitorlar üçün</p>
+    <h1 data-t="hr_h1">Mövzunu yazın, dərsiniz hazırdır</h1>
+    <p class="sum" data-t="hr_sub">Hər uşaq öz telefonunda cavab verir, siz hamısını canlı görürsünüz. Dərsdən sonra valideynə qısa məktub, uşağa öz səhvlərindən ev tapşırığı hazır olur.</p>
+    <form class="box" id="box" action="/app">
+      <img src="/mascot/peek.svg" alt="" width="250" height="150" aria-hidden="true">
+      <div class="sheet">
+        <label for="topic" data-t="bx_l">Bu gün nə keçirsiniz?</label>
+        <textarea id="topic" rows="3" maxlength="6000" enterkeyhint="go" aria-describedby="topicErr" data-ph="bx_ph" placeholder="Mövzu, yeni sözlər və ya kitabdan mətn. Uşaqların yaşını da yazın."></textarea>
+        <p class="err" id="topicErr" role="alert"></p>
+        <div class="go"><button class="big-b" data-t="bx_go">Dərsi hazırla</button><p data-t="bx_free">Pulsuzdur, bank kartı lazım deyil.</p></div>
       </div>
-      <p class="dots-nav"><i class="on"></i><i></i><i></i><i></i><i></i></p>
-    </div>
+      <ul class="tries"><li data-t="bx_try">Nümunələr:</li><li><button type="button" data-try data-t="ex1">Past simple, 10 yaş</button></li><li><button type="button" data-try data-t="ex2">Kafedə sifariş vermək, ingiliscə dialoq, A2</button></li><li><button type="button" data-try data-t="ex3">Süni intellekt necə öyrənir, 12 yaş</button></li><li><button type="button" data-try data-t="ex4">Güclü parol nədir, 9 yaş</button></li></ul>
+    </form>
+  </main>
+</div>
 
-    <ol class="steps">
-      <li class="step on">
-        <p class="num">01</p>
-        <h3 data-t="c1_h">Hər şey maraqlı bir uşaqla başlayır</h3>
-        <p data-t="c1_p">Hər uşaq özünə oyunçu seçir və öz ideyalarını gətirir: qəhrəman, məxluq, tamamilə yeni bir dünya. Kodlaşdırma lazım deyil.</p>
-        <fieldset class="players" id="players">
-          <legend data-t="pl_title">Hekayə üçün oyunçu seçin</legend>
-          <div class="pl-row">
-            <label><input type="radio" name="av" value="🦊"><span class="pl-b" aria-hidden="true">🦊</span><span class="sr" data-t="pl1">Tülkü</span></label>
-            <label><input type="radio" name="av" value="🐼"><span class="pl-b" aria-hidden="true">🐼</span><span class="sr" data-t="pl2">Panda</span></label>
-            <label><input type="radio" name="av" value="🐯"><span class="pl-b" aria-hidden="true">🐯</span><span class="sr" data-t="pl3">Pələng</span></label>
-            <label><input type="radio" name="av" value="🦁"><span class="pl-b" aria-hidden="true">🦁</span><span class="sr" data-t="pl4">Aslan</span></label>
-            <label><input type="radio" name="av" value="🐸"><span class="pl-b" aria-hidden="true">🐸</span><span class="sr" data-t="pl5">Qurbağa</span></label>
-            <label><input type="radio" name="av" value="🦄"><span class="pl-b" aria-hidden="true">🦄</span><span class="sr" data-t="pl6">Təkbuynuz</span></label>
-            <label><input type="radio" name="av" value="🚀"><span class="pl-b" aria-hidden="true">🚀</span><span class="sr" data-t="pl7">Raket</span></label>
-            <label><input type="radio" name="av" value="🤖"><span class="pl-b" aria-hidden="true">🤖</span><span class="sr" data-t="pl8">Robot</span></label>
-          </div>
-        </fieldset>
-      </li>
-      <li class="step">
-        <p class="num">02</p>
-        <h3 data-t="c2_h">Nə istədiyini dəqiq deməyi öyrənir</h3>
-        <p data-t="c2_p">Prompt, süni intellektə nə istədiyini aydın şəkildə bildirməkdir. Nə qədər çox detal verilsə, nəticə o qədər yaxşı olur. Əsas bacarıq budur və uşaqlar onu hər səviyyədə məşq edir.</p>
-      </li>
-      <li class="step">
-        <p class="num">03</p>
-        <h3 data-t="c3_h">Süni intellekt qurur. Uşaq onu daha da yaxşılaşdırır.</h3>
-        <p data-t="c3_p">Bir neçə saniyədə ideya oynana bilən oyuna çevrilir. Sonra uşaq dəyişiklik istəyir, onları sınayır və xətaları düzəltdirir.</p>
-      </li>
-      <li class="step">
-        <p class="num">04</p>
-        <h3 data-t="c4_h">Hər səviyyə ulduzlarla bitir</h3>
-        <p data-t="c4_p">On qısa missiya uşağı süni intellektlə tanışlıqdan öz qəhrəman oyununu təqdim etməyə qədər aparır. Uşaqlar üç ulduza qədər qazanır və növbəti səviyyəni açır.</p>
-        <ol class="lvls">
-          <li class="lvl"><span class="orb" aria-hidden="true">👋</span> <span data-t="lv1t">Salam, Süni İntellekt!</span></li>
-          <li class="lvl"><span class="orb" aria-hidden="true">🎯</span> <span data-t="lv2t">Aydın Prompt Çağırışı</span></li>
-          <li class="lvl"><span class="orb" aria-hidden="true">🦸</span> <span data-t="lv3t">Super Qəhrəman İcad Et</span></li>
-          <li class="lvl"><span class="orb" aria-hidden="true">🐉</span> <span data-t="lv4t">Məxluq Dizayn Et</span></li>
-          <li class="lvl"><span class="orb" aria-hidden="true">🗺️</span> <span data-t="lv5t">Dünya Qur</span></li>
-          <li class="lvl"><span class="orb" aria-hidden="true">🕹️</span> <span data-t="lv6t">İlk Oyunun</span></li>
-          <li class="lvl"><span class="orb" aria-hidden="true">🎨</span> <span data-t="lv7t">Oyun Dizayneri</span></li>
-          <li class="lvl"><span class="orb" aria-hidden="true">🐞</span> <span data-t="lv8t">Xəta Ovçusu</span></li>
-          <li class="lvl"><span class="orb" aria-hidden="true">⚡</span> <span data-t="lv9t">Qəhrəman Oyunu</span></li>
-          <li class="lvl"><span class="orb" aria-hidden="true">🏆</span> <span data-t="lv10t">Göstər və Danış</span></li>
-        </ol>
-        <p class="note" data-t="mp_note">Müəllimlər öz kurslarını da hazırlaya bilər.</p>
-      </li>
-      <li class="step">
-        <p class="num">05</p>
-        <h3 data-t="c5_h">Müəllim hər addımda yanındadır</h3>
-        <p data-t="c5_p">Müəllim sinfi açır, hər mesajı və süni intellektin hər cavabını canlı görür, istənilən anda bir uşağı və ya bütün sinfi dayandıra bilər.</p>
-        <ul class="checks">
-          <li data-t="sa1">Hər mesaj süni intellektə çatmazdan əvvəl yoxlanılır.</li>
-          <li data-t="sa2">Süni intellekt dərsdən kənara çıxmır və hər şeyi yaşa uyğun saxlayır.</li>
-          <li data-t="sa3">Oyunlar internetə çıxışı olmayan qapalı mühitdə işləyir.</li>
-          <li data-t="sa4">Uşaqlar ləqəb, avatar və 4 rəqəmli PIN ilə daxil olur. Real ad, e-poçt və ya telefon nömrəsi istənilmir.</li>
-        </ul>
-      </li>
+<!-- 1. what the box gives back -->
+<section class="sec wrap step" aria-labelledby="s1">
+  <div><span class="num" aria-hidden="true">1</span><h2 id="s1" data-t="s1_h">Tapşırıqları biz hazırlayırıq, son söz sizindir</h2><p class="say" data-t="s1_p">Seçim, boşluq, qısa cavab. İstədiyiniz sualı dəyişin, silin, yenisini əlavə edin.</p></div>
+  <div class="paper">
+    <h3><span data-t="s1_t">Past simple, 10 yaş</span><span class="eg" data-t="eg">Nümunə</span></h3>
+    <ol class="qs">
+      <li><span class="kind" data-t="s1_k1">Seçim</span><span lang="en">Yesterday I <span class="blank">&nbsp;</span> to the park. <span class="ans">go, went, goes</span></span><span class="ans"><span data-t="s1_a">Düzgün cavab:</span> <b lang="en">went</b></span></li>
+      <li><span class="kind" data-t="s1_k2">Boşluq</span><span lang="en">She <span class="blank">&nbsp;</span> (not go) to school.</span><span class="ans"><span data-t="s1_a">Düzgün cavab:</span> <b lang="en">didn't go, did not go</b></span></li>
+      <li><span class="kind" data-t="s1_k3">Qısa cavab</span><span lang="en" data-t="s1_q">What did you do last weekend?</span></li>
     </ol>
   </div>
 </section>
 
-<!-- 3. IN NUMBERS: plain facts about the course, no invented figures -->
-<section class="sec" id="nums" aria-labelledby="nm-h">
-  <div class="wrap">
-    <h2 class="center" id="nm-h" data-t="nm_h">İlk dərsdən hazır olan tam bir macəra</h2>
-    <ul class="num-grid">
-      <li class="num-c glow"><b class="big" data-to="10">10</b> <span data-t="nm1">başlanğıc kursunda səviyyə</span></li>
-      <li class="num-c glow"><b class="big" data-to="3">3</b> <span data-t="nm2">hər səviyyədə qazanıla bilən ulduz</span></li>
-      <li class="num-c glow"><b class="big" data-to="2">2</b> <span data-t="nm3">dil: Azərbaycan və ingilis</span></li>
-      <li class="num-c glow"><b class="big" data-to="0">0</b> <span data-t="nm4">quraşdırılacaq proqram</span></li>
-    </ul>
+<!-- 2. the live board, playable: the visitor is the child on the left and the tutor on the right -->
+<section class="sec wrap" id="live" aria-labelledby="s2">
+  <span class="num" aria-hidden="true">2</span><h2 id="s2" data-t="s2_h">Kim bilir, kim ilişib, dərhal görürsünüz</h2><p class="say" data-t="s2_p">Özünüz yoxlayın: telefonda uşaq kimi cavab verin, lövhədə müəllim kimi baxın.</p>
+  <div class="demo">
+    <div><p class="cap"><span data-t="d_phone">Uşağın telefonu</span></p><div class="phone" id="phone"></div></div>
+    <div><p class="cap"><span data-t="d_board">Sizin ekranınız</span> <span class="eg" data-t="eg">Nümunə</span></p>
+      <div class="paper board" id="board"></div></div>
   </div>
 </section>
 
-<!-- 4. WHAT STAYS WITH THEM: a grid of cards, the mascot thinking on top of it -->
-<section class="sec" id="skills" aria-labelledby="sk-h">
-  <div class="wrap">
-    <div class="sk-head center">
-      <h2 id="sk-h" data-t="sk_h">Oyundan kənarda da lazım olan bacarıqlar</h2>
-      <p class="lead" data-t="sk_lead">Uşaqlar əyləncə üçün oynayır. Bu arada oyundan kənarda da lazım olan bacarıqları məşq edirlər.</p>
-    </div>
-    <div class="bento-wrap">
-      <div class="mascot m-think" aria-hidden="true"><img src="/mascot/think.svg" alt="" width="262" height="262" loading="lazy" draggable="false"></div>
-      <ul class="bento">
-        <li class="cell glow tilt"><span class="ico" aria-hidden="true">💬</span><h3 data-t="sk1t">Aydın ünsiyyət</h3><p data-t="sk1d">Nə istədiyini dəqiq demək ki, süni intellekt onu başa düşsün.</p></li>
-        <li class="cell glow tilt"><span class="ico" aria-hidden="true">🎨</span><h3 data-t="sk2t">Təxəyyül</h3><p data-t="sk2d">Öz təxəyyüllərindən doğan qəhrəmanlar, məxluqlar və dünyalar.</p></li>
-        <li class="cell glow tilt"><span class="ico" aria-hidden="true">🧩</span><h3 data-t="sk3t">Problem həlli</h3><p data-t="sk3d">Böyük ideyanı işləyən kiçik addımlara bölmək.</p></li>
-        <li class="cell glow tilt"><span class="ico" aria-hidden="true">🔍</span><h3 data-t="sk4t">Tənqidi düşüncə</h3><p data-t="sk4d">Süni intellektin etdiyini kor-koranə qəbul etmək əvəzinə yoxlamaq.</p></li>
-        <li class="cell glow tilt"><span class="ico" aria-hidden="true">🛡️</span><h3 data-t="sk5t">Təhlükəsiz onlayn vərdişlər</h3><p data-t="sk5d">Şəxsi məlumatları hər zaman gizli saxlamaq.</p></li>
-        <li class="cell glow tilt"><span class="ico" aria-hidden="true">🚀</span><h3 data-t="sk6t">Bacarığına inam</h3><p data-t="sk6d">Öz qurduqları bir şeyi göstərməyin qüruru.</p></li>
-      </ul>
-    </div>
+<!-- 3. after the lesson -->
+<section class="sec wrap step" aria-labelledby="s3">
+  <div><span class="num" aria-hidden="true">3</span><h2 id="s3" data-t="s3_h">Valideynə məktub, uşağa ev tapşırığı</h2><p class="say" data-t="s3_p">Dərs bitəndə hər uşaq üçün qısa məktub yazılır. Oxuyursunuz, düzəldirsiniz və WhatsApp ilə göndərirsiniz.</p></div>
+  <div class="after">
+    <span class="eg" data-t="eg">Nümunə</span>
+    <div class="bubble"><p data-t="nt_1">Salam! Bu gün Leo ilə keçmiş zamanı məşq etdik. 4 tapşırığın hamısını düzgün bitirdi. Növbəti dəfə inkar cümlələrini bir az da təkrar edəcəyik.</p><div class="att"><span aria-hidden="true">📄</span><span data-t="nt_2">Dərsin nəticəsi və ev tapşırığı</span></div></div>
+    <div class="paper"><h3 data-t="hw_t">Leo üçün ev tapşırığı</h3><p class="muted" data-t="hw_p">5 qısa sual, dərsdə çətin gələn yerdən</p><b lang="en" data-t="hw_q">They didn't ___ (come) to school.</b></div>
   </div>
 </section>
 
-<!-- TODO social proof: add real testimonials, reviews or school names here only with written permission.
-     Do not invent quotes, ratings, logos or user numbers. Remove "hidden" when there is something real to show. -->
-<section class="sec" id="proof" hidden></section>
-
-<!-- 5. PARENT FAQ: the heading and the mascot stay on one side, the questions on the other -->
-<section class="sec faq" id="faq" aria-labelledby="fq-h">
-  <div class="wrap faq-in">
-    <div class="faq-side">
-      <h2 id="fq-h" data-t="fq_h">Valideynlərin sualları</h2>
-      <div class="mascot m-help" aria-hidden="true"><img src="/mascot/help.svg" alt="" width="262" height="262" loading="lazy" draggable="false"></div>
-    </div>
-    <div class="qa-list">
-      <details class="qa" name="faq"><summary><span data-t="q1">Övladımın kodlaşdırma bilməsi lazımdırmı?</span></summary><div class="qa-a"><p data-t="a1">Xeyr. Oyun kodunu süni intellekt yazır. Uşaqlar ona yön verməyi, nəticəni sınamağı və xətaları düzəltdirməyi öyrənir.</p></div></details>
-      <details class="qa" name="faq"><summary><span data-t="q2">Hansı yaş üçündür?</span></summary><div class="qa-a"><p data-t="a2">8 ilə 17 yaş arası. Missiyalar açıq xarakterlidir: kiçik uşaqlar sadə saxlayır, böyüklər isə daha dərinə gedir.</p></div></details>
-      <details class="qa" name="faq"><summary><span data-t="q3">Təhlükəsizdirmi?</span></summary><div class="qa-a"><p data-t="a3">Bir neçə qoruma qatı ilə qurulub. Müəllim hər mesajı və süni intellektin hər cavabını canlı görür, hər mesaj süni intellektə çatmazdan əvvəl yoxlanılır, müəllim isə istənilən anda bir uşağı və ya bütün sinfi dayandıra bilər. Heç bir vasitə qüsursuz deyil, ona görə rəhbərlik həmişə müəllimdədir. Bütün qorumalar yuxarıda göstərilib.</p></div></details>
-      <details class="qa" name="faq"><summary><span data-t="q4">Bu, sadəcə daha çox ekran vaxtıdırmı?</span></summary><div class="qa-a"><p data-t="a4">Bu, sonsuz sürüşdürmə yox, müəllimlə birgə nəsə düzəltməkdir. Uşaqlar qəhrəman icad edir, oyun qurur; hesablar isə yalnız dərs zamanı işləyir.</p></div></details>
-      <details class="qa" name="faq"><summary><span data-t="q5">Hansı cihaz lazımdır?</span></summary><div class="qa-a"><p data-t="a5">Noutbuk, planşet və ya telefonda istənilən müasir brauzer kifayətdir. Heç nə quraşdırmaq lazım deyil.</p></div></details>
-      <details class="qa" name="faq"><summary><span data-t="q6">Hansı dillərdə işləyir?</span></summary><div class="qa-a"><p data-t="a6">Azərbaycan və ingilis dillərində. Süni intellekt uşağın yazdığı dildə cavab verir.</p></div></details>
-      <details class="qa" name="faq"><summary><span data-t="q7">Övladımın məlumatlarına nə olur?</span></summary><div class="qa-a"><p data-t="a7">Uşaqlar ləqəb, avatar və 4 rəqəmli PIN ilə daxil olur. Real ad, e-poçt və ya telefon nömrəsi istənilmir. Söhbət tarixçəsi 30 gündən sonra avtomatik silinir (hazırkı standart ayar). Tam siyasət: [PRIVACY POLICY LINK]</p></div></details>
-      <details class="qa" name="faq"><summary><span data-t="q8">Siniflər harada və nə vaxt keçirilir?</span></summary><div class="qa-a"><p class="ph" data-t="a8">[LOCATIONS AND SCHEDULE]</p></div></details>
-      <details class="qa" name="faq"><summary><span data-t="q9">Qiyməti nə qədərdir?</span></summary><div class="qa-a"><p class="ph" data-t="a9">[PRICE]</p></div></details>
-    </div>
+<section class="sec wrap" aria-labelledby="wh">
+  <h2 id="wh" data-t="wh_h">Nə öyrədirsiniz?</h2>
+  <div class="subj">
+    <div><h3 data-t="w1_t">İngilis dili</h3><p data-t="w1_p">Qrammatika, yeni sözlər, oxu mətni və suallar. İzahlar Azərbaycan dilində.</p><button type="button" data-topic="w1_x" data-t="wh_try">Bu mövzunu yoxla</button></div>
+    <div><h3 data-t="w2_t">Kompüter və süni intellekt</h3><p data-t="w2_p">Alqoritmlər, təhlükəsiz internet, süni intellekt. Uşaqlar dərsdə kiçik oyun da düzəldə bilir.</p><button type="button" data-topic="w2_x" data-t="wh_try">Bu mövzunu yoxla</button></div>
+    <div><h3 data-t="w3_t">Riyaziyyat və başqa fənlər</h3><p data-t="w3_p">Mövzunu yazın və ya dərslikdən mətn yapışdırın. Tapşırıqlar ona uyğun olur.</p><button type="button" data-topic="w3_x" data-t="wh_try">Bu mövzunu yoxla</button></div>
   </div>
 </section>
 
-<!-- 6. THE END OF THE STORY: one call to action, back under the night sky, the mascot cheering -->
-<section class="final" id="final" aria-labelledby="fi-h">
-  <div class="hero-bg" aria-hidden="true"><i class="sky s1"></i><i class="sky s2"></i><i class="sky s3"></i><i class="spot"></i><i class="planet"></i></div>
-  <div class="wrap narrow-wrap center">
-    <div class="final-e mascot" aria-hidden="true"><img src="/mascot/cheer.svg" alt="" width="262" height="262" loading="lazy" draggable="false"></div>
-    <h2 id="fi-h" data-t="fi_h">Macəraya başlamağa hazırsınız?</h2>
-    <a class="btn lg" href="[CTA LINK]" data-cta data-magnet data-t="cta">Pulsuz sınaq dərsinə yazıl</a>
-    <p class="code-line"><span data-t="fi_code">Sinif kodunuz artıq var?</span> <a href="/join" data-t="n_enter">Sinfə qoşul</a></p>
+<section class="sec wrap" aria-labelledby="fq">
+  <div class="faq">
+    <h2 id="fq" data-t="fq_h">Suallar</h2>
+    <details><summary data-t="q1">Pulludur?</summary><p data-t="a1">Xeyr. İlk versiya pulsuzdur.</p></details>
+    <details><summary data-t="q2">Uşaqlara hesab lazımdır?</summary><p data-t="a2">Xeyr. Göndərdiyiniz linki açıb ləqəb yazırlar. Link hər dərsdə eyni qalır.</p></details>
+    <details><summary data-t="q3">Hansı cihaz lazımdır?</summary><p data-t="a3">Telefon, planşet və ya kompüter. Brauzerdə açılır, heç nə quraşdırılmır.</p></details>
+    <details><summary data-t="q4">Tapşırıqda səhv olsa?</summary><p data-t="a4">Süni intellekt səhv edə bilər, ona görə dərsdən əvvəl suallara baxın. Hər sualı və cavabı dəyişə bilərsiniz, dərs zamanı qiyməti də.</p></details>
+    <details><summary data-t="q5">Hansı dillərdə işləyir?</summary><p data-t="a5">Sayt Azərbaycan və ingilis dillərindədir. Valideyn məktubunu Azərbaycan, ingilis və ya rus dilində göndərə bilərsiniz.</p></details>
+    <details><summary data-t="q6">Uşaqlar üçün təhlükəsizdir?</summary><p><span data-t="a6">Uşaqlar adlarını yox, ləqəb yazır. Yazdıqları hər şeyi siz görürsünüz, narahatlıq doğuran mesaj barədə xəbərdarlıq alırsınız. Düzəltdikləri oyunlar internetə çıxışı olmayan qapalı pəncərədə işləyir.</span> <a href="/privacy" data-t="a6_l">Hansı məlumatlar saxlanılır</a></p></details>
   </div>
 </section>
 
-</main>
-
-<footer class="foot">
-  <div class="wrap foot-in">
-    <div>
-      <a class="brand" href="/"><span aria-hidden="true">🎮</span><span class="brand-t">PromptPlay</span></a>
-      <p class="org"><mark class="ph">[ORG NAME]</mark></p>
-    </div>
-    <ul class="foot-links">
-      <li id="contact"><span data-t="ft_contact">Əlaqə</span>: <mark class="ph">[CONTACT]</mark></li>
-      <li><a href="[PRIVACY POLICY LINK]" data-t="ft_privacy">Məxfilik siyasəti</a></li>
-      <li><a href="/center" data-t="n_center">Təhsil Mərkəzi</a></li>
-      <li><a href="/join" data-t="n_enter">Sinfə qoşul</a></li>
-      <li><a href="/join#teacher" data-t="n_teacher">Müəllim girişi</a></li>
-    </ul>
-    <button class="lang" type="button" data-lang data-aria="n_lang" aria-label="AZ EN, İngilis dilinə keç"><b lang="az">AZ</b><b lang="en">EN</b></button>
+<section class="last night" aria-labelledby="fn">
+  <div class="wrap in">
+    <img src="/mascot/cheer.svg" alt="" width="250" height="262" loading="lazy" aria-hidden="true">
+    <h2 id="fn" data-t="fn_h">Növbəti dərsinizi burada keçin</h2>
+    <button type="button" class="big-b" id="again" data-t="bx_go">Dərsi hazırla</button>
+    <footer>
+      <a href="/join" data-t="ft_code">Sinif kodum var</a><a href="/center" data-t="ft_center">Uşaqlar üçün missiyalar</a><a href="/privacy" data-t="ft_priv">Məxfilik</a>
+      <span id="contact" hidden><span data-t="ft_contact">Əlaqə:</span> <a id="contactLink" href="/"></a></span>
+    </footer>
   </div>
-</footer>
+</section>
 </body>
 </html>

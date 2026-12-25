@@ -18,7 +18,7 @@ export function sync(html) {
   return html
     // <tag ... data-t="key" ...>text</tag>: leaf elements only
     .replace(/(<([a-z0-9]+)\b[^>]*\sdata-t="([\w]+)"[^>]*>)([^<]*)(<\/\2>)/g, (_, open, _tag, key, _old, close) => open + esc(get(key)) + close)
-    // data-aria="key" -> aria-label, data-meta="key" -> content
+    // data-aria="key" -> aria-label, data-ph="key" -> placeholder, data-meta="key" -> content
     .replace(/<([a-z0-9]+)\b[^>]*>/g, (tag) => {
       const set = (name, attr) => {
         const m = tag.match(new RegExp(`\\sdata-${name}="([\\w]+)"`));
@@ -26,7 +26,7 @@ export function sync(html) {
         const val = ` ${attr}="${escAttr(get(m[1]))}"`, old = new RegExp(`\\s${attr}="[^"]*"`);
         tag = old.test(tag) ? tag.replace(old, val) : tag.replace(/(\s*\/?>)$/, `${val}$1`);
       };
-      set('aria', 'aria-label'); set('meta', 'content');
+      set('aria', 'aria-label'); set('ph', 'placeholder'); set('meta', 'content');
       return tag;
     });
 }
