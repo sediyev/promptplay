@@ -36,7 +36,7 @@ const DICT = {
     email: 'E-poçt', password: 'Parol', login: '🔑 Daxil ol', logout: '🚪 Çıxış',
     bad_nick: 'Ləqəb çox qısadır',
     bad_login: 'E-poçt və ya parol səhvdir', bad_code: 'Sinif kodu tapılmadı',
-    bad_name: 'Adını yaz', bad_email: 'E-poçt ünvanı düzgün görünmür', weak_password: 'Parol ən azı 8 simvol olmalıdır', exists: 'Bu e-poçtla artıq hesab var. Daxil ol.', too_many: 'Çox cəhd edildi. Bir neçə dəqiqə gözlə.', toHome: '← Ana səhifə',
+    bad_name: 'Adınızı yazın', bad_email: 'E-poçt ünvanı düzgün görünmür', weak_password: 'Parol ən azı 8 simvol olmalıdır', exists: 'Bu e-poçtla artıq hesab var. Daxil olun.', too_many: 'Çox cəhd edildi. Bir neçə dəqiqə gözləyin.', toHome: '← Ana səhifə',
     seen: '👀 Müəllimin burada yazdığın hər şeyi və bu səhifənin qarşında açıq olub-olmadığını görə bilir.',
     placeholder: 'Mesajını yaz…', send: '📨 Göndər', left: 'mesaj qalıb (bu gün)',
     paused: '⏸️ Müəllim sinfi dayandırdı. Fasilə ver və gözlə.',
