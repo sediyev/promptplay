@@ -59,5 +59,5 @@ export async function startApp(fake, env = {}, { redirect = 'follow', copies = +
     return { status: r.status, location: r.headers.get('location'), data: (r.headers.get('content-type') || '').includes('json') ? await r.json() : await r.text() };
   }
   return { base: bases[0], bases, apps, jar, call, sql: db.sql, databaseUrl: db.url,
-    async stop() { fake?.close(); await Promise.all(apps.map((a) => a.child.exitCode ?? new Promise((r) => { a.child.on('exit', r); a.child.kill('SIGKILL'); }))); await db.drop(); } };
+    async stop() { fake?.close(); await Promise.all(apps.map((a) => a.child.exitCode ?? a.child.signalCode ?? new Promise((r) => { a.child.on('exit', r); a.child.kill('SIGKILL'); }))); await db.drop(); } };
 }

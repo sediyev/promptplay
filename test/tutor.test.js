@@ -20,7 +20,8 @@ const fake = fakeAnthropic({
     if (broken) { const b = broken; if (b.once) broken = null; return b; }
     if (kind === 'lesson') return { title: 'Past simple', passage: '', items: ITEMS };
     if (kind === 'mark') { const a = content.match(/<child_answer>([^]*)<\/child_answer>/)[1]; return a.includes('hurt') ? { ok: false, feedback: 'x', alert: 'self_harm' } : { ok: a.includes('played'), feedback: a.includes('played') ? 'Lovely!' : 'Check the verb.', alert: 'none' }; }
-    return { note: `${content.match(/<child>(.*)<\/child>/)[1]} did well.`, weak: ['past simple'], homework: ITEMS.slice(0, 2) };
+    const name = content.match(/<child>(.*)<\/child>/)[1], note = { note: `${name} did well.`, weak: ['past simple'], homework: ITEMS.slice(0, 2) };
+    return name === 'Leo' ? sleep(150).then(() => note) : note;
   },
 });
 let app, call, base, jar;
@@ -165,7 +166,7 @@ test('finishing: notes for parents, homework from the mistakes, and a page the p
   ok(await call('t', 'POST', `/api/tutor/runs/${runId}/finish`));
   refuses(await call('k2', 'POST', `/api/play/runs/${runId}/answer`, { item_id: items[1].id, answer: "didn't go" }), 403, 'run_closed');
   const d = ok(await call('t', 'POST', `/api/tutor/runs/${runId}/wrap`, { note_lang: 'ru' }));
-  assert.deepEqual(d.reports.map((r) => r.note).sort(), ['Leo did well.', 'Mia did well.'], 'only children who answered something');
+  assert.deepEqual(d.reports.map((r) => r.note), ['Leo did well.', 'Mia did well.'], 'only children who answered something, in the order of the grid (Leo\'s note took longer)');
   const asked = seen.filter((s) => s.kind === 'wrap');
   assert.equal(asked.length, 2); assert.match(asked[0].content, /Russian/);
   assert.match(asked.find((a) => a.content.includes('Leo')).content, /right on the second try\] Yesterday I ___ home\. \| right answer: went \| child wrote: go/);

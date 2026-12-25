@@ -31,7 +31,8 @@ export const insert = async (sql, ...p) => (await query(sql + ' RETURNING id', .
 export async function tx(fn, mode = '') {
   if (inTx.getStore()) return fn();
   const c = await pool.connect();
-  let broken;
+  let broken; const lost = (e) => { broken = e; };
+  c.on('error', lost); // the pool does not listen while a connection is lent out, and an error nobody hears would stop the app
   try {
     await c.query('BEGIN ' + mode);
     const r = await inTx.run(c, fn);
@@ -40,7 +41,7 @@ export async function tx(fn, mode = '') {
   } catch (e) {
     await c.query('ROLLBACK').catch((x) => { broken = x; });
     throw e;
-  } finally { c.release(broken); }
+  } finally { c.off('error', lost); c.release(broken); }
 }
 // A connection of its own that hears what the copies of the app tell each other (live.js). A pooled address cannot do that.
 export async function listener() {

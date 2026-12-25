@@ -363,6 +363,18 @@ async function follow() {
   }
   if (view === 'home') showHome();
 }
+// The tutor marked an answer.
+function marked(id, result) {
+  if (result.state === 'right') result.feedback = ''; // what the AI said about it no longer counts
+  run.answers[id] = result;
+  if (view === 'done') showDone(); else if (view === 'item') { paintDots(); if (run.items[cur].id === id && !sending) paintItem(run.items[cur]); }
+}
+// A mark that came while the stream was away is not sent again, so the answers are compared once it is back.
+async function catchUp() {
+  if (!run) return;
+  const id = run.id, was = Object.fromEntries(Object.entries(run.answers).map(([k, a]) => [k, a.state])), r = await ask('/api/play/runs/' + id);
+  if (run?.id === id && !sending) for (const [k, a] of Object.entries(r.answers)) if (was[k] && a.state !== was[k] && run.answers[k].state === was[k]) marked(k, a);
+}
 function route() {
   const id = +(location.hash.match(/work=(\d+)/)?.[1] || 0);
   if (id) { if (run?.id !== id) openRun(id); } else if (run?.kind === 'homework') { tellAt(null); showHome(); refresh(); }
@@ -381,15 +393,13 @@ const es = onEvents('/api/student/events', (ev) => {
   if (ev.type === 'call') { me.call = ev.call; renderCall(); }
   if (ev.type === 'hand') { me.hand = ev.up; bar(); if (!ev.up) toast(t('pl_handSeen'), 'ok'); }
   if (ev.type === 'mark' && run?.id === ev.run_id) {
-    if (ev.result.state === 'right') ev.result.feedback = ''; // what the AI said about it no longer counts
-    run.answers[ev.item_id] = ev.result; toast(t(ev.result.state === 'right' ? 'pl_markRight' : 'pl_markWrong'), ev.result.state === 'right' ? 'ok' : '');
-    if (view === 'done') showDone(); else if (view === 'item') { paintDots(); if (run.items[cur].id === ev.item_id && !sending) paintItem(run.items[cur]); }
+    marked(ev.item_id, ev.result); toast(t(ev.result.state === 'right' ? 'pl_markRight' : 'pl_markWrong'), ev.result.state === 'right' ? 'ok' : '');
   }
 });
-let gap; // a gap of a moment is normal and nothing to worry about
-es.onopen = () => { clearTimeout(gap); $('#offline').hidden = true; if (opened) { toldAt = ''; if (view === 'item') tellAt(run.items[cur].id); } opened = true; refresh(); }; // something may have been missed: before this stream opened, or in a gap
+let gap = null; // a gap of a moment is normal and nothing to worry about; the time counts from the first failed try
+es.onopen = () => { clearTimeout(gap); gap = null; $('#offline').hidden = true; if (opened) { toldAt = ''; if (view === 'item') tellAt(run.items[cur].id); catchUp().catch(() => {}); } opened = true; refresh(); }; // something may have been missed: before this stream opened, or in a gap
 // A closed stream after an error means the server refused it: signed out. Anything else is the network, and the browser tries again.
-es.onerror = () => { clearTimeout(gap); gap = setTimeout(() => { $('#offline').hidden = es.readyState === EventSource.OPEN; }, 3000); setTimeout(() => { if (es.readyState === EventSource.CLOSED) ask('/api/play/me').then(() => setTimeout(() => location.reload(), 3000), () => setTimeout(es.onerror, 4000)); }, 500); };
+es.onerror = () => { gap ??= setTimeout(() => { $('#offline').hidden = es.readyState === EventSource.OPEN; }, 3000); setTimeout(() => { if (es.readyState === EventSource.CLOSED) ask('/api/play/me').then(() => setTimeout(() => location.reload(), 3000), () => setTimeout(es.onerror, 4000)); }, 500); };
 addEventListener('offline', () => ($('#offline').hidden = false)); addEventListener('online', () => { $('#offline').hidden = es.readyState === EventSource.OPEN; refresh(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); // phones stop the stream while the screen is off
 

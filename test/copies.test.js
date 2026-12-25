@@ -2,6 +2,7 @@
 // ends by itself after a while and is opened again by the browser, and a copy can disappear at any moment.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import pg from 'pg';
 import { fakeAnthropic, startApp, sleep } from './helpers.js';
 
 const CHOICE = { id: 'choice1', type: 'choice', q: 'I ___ home.', options: ['go', 'went', 'gone'], answers: ['went'], hint: '', why: '' };
@@ -131,6 +132,52 @@ test('the same button pressed twice at once, with one press on each copy, does o
   assert.equal(ok(await call('ivy', 'GET', '/api/play/me')).homework.length, 1);
   const most = await Promise.all(Array.from({ length: 8 }, (_, i) => post(i % 2, 't', '/api/tutor/lessons/draft', { text: 'past simple' })));
   assert.equal(most.filter((r) => r.status === 200).length, 2, 'two requests to the AI at a time, not two on each copy');
+});
+
+// Holds a lock, so that whatever needs it waits exactly there; returns what lets it go.
+async function hold(sql, ...values) {
+  const c = new pg.Client(app.databaseUrl); await c.connect(); await c.query('BEGIN'); await c.query(sql, values);
+  return async () => { await c.query('COMMIT'); await c.end(); };
+}
+const waiting = async () => { for (let i = 0; i < 100; i++, await sleep(20)) { const [w] = await app.sql("SELECT pid FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock'"); if (w) return w.pid; } assert.fail('nothing waits'); };
+
+test('a database connection lost in the middle of something stops only that', async () => {
+  const g = await newGroup('Cut', []), free = await hold('SELECT 1 FROM classes WHERE id=$1 FOR UPDATE', g.id), stopped = app.apps.map(() => false);
+  app.apps.forEach((a, i) => a.child.on('exit', () => { stopped[i] = true; }));
+  const join = call('cut', 'POST', '/api/join', { invite: g.invite, nickname: 'cut' });
+  await app.sql('SELECT pg_terminate_backend($1)', await waiting()); assert.equal((await join).status, 500); await free(); await sleep(100);
+  assert.deepEqual(stopped, [false, false]); ok(await call('cut', 'POST', '/api/join', { invite: g.invite, nickname: 'cut' }));
+});
+
+test('a page closed while it opens is not there afterwards', async () => {
+  const g = await newGroup('Ghost', ['kai']), free = await hold('LOCK TABLE sessions IN ACCESS EXCLUSIVE MODE');
+  const child = page(1, 'kai', '/api/student/events'); await waiting(); child.close(); await sleep(100); await free();
+  await sleep(BEAT * 2); assert.equal((await app.sql("SELECT COUNT(*) n FROM pages WHERE kind='student' AND room=$1", g.id))[0].n, 0); assert.equal((await g.kid('kai')).online, false);
+  // the same for a second tab in a call: the place is free, and the others do not keep the picture of the first tab
+  const room = await newRoom('Tile', ['uma']), url = `/api/classes/${room.id}`; ok(await call('t', 'POST', url + '/call', { open: true }));
+  const tutor = page(0, 't', url + '/call/events'); await tutor.wait('welcome');
+  const first = page(1, 'uma', '/api/student/call/events'), { id } = await first.wait('welcome'); await tutor.wait('join');
+  const unlock = await hold('SELECT 1 FROM calls WHERE class_id=$1 FOR UPDATE', room.id), second = page(1, 'uma', '/api/student/call/events');
+  await waiting(); second.close(); await sleep(100); first.close(); await unlock();
+  await tutor.wait('leave', (e) => e.id === id);
+  await tutor.until(async () => (await app.sql('SELECT COUNT(*) n FROM peers WHERE class_id=$1', room.id))[0].n === 1, 3000); tutor.close();
+});
+
+test('a room closes without its teacher even when nobody wrote down that they left, a group never does', async () => {
+  const room = await newRoom('Alone', []), g = await newGroup('Open', []), live = async (id) => (await app.sql('SELECT live,left_at FROM classes WHERE id=$1', id))[0];
+  const watch = page(0, 't', `/api/classes/${room.id}/events`), group = page(1, 't', `/api/classes/${g.id}/events`); await watch.until((p) => p.opened); await group.until((p) => p.opened);
+  await sleep(1200 + BEAT * 2); assert.deepEqual(await live(room.id), { live: 1, left_at: null }, 'open while the teacher is there');
+  watch.close(); await watch.until(async () => (await live(room.id)).left_at !== null, 2000); await app.sql('UPDATE classes SET left_at=NULL WHERE id=$1', room.id); // as if the copy had stopped before it
+  await watch.until(async () => (await live(room.id)).live === 0, 4000);
+  group.close(); await sleep(BEAT * 2); assert.deepEqual(await live(g.id), { live: 1, left_at: null });
+});
+
+test('odd numbers are rounded, not refused', async () => {
+  const room = await newRoom('Odd', ['noa']), limit = async () => ok(await call('t', 'GET', '/api/classes/' + room.id)).daily_limit;
+  for (const [sent, kept] of [[2.6, 3], [1e10, 10000], ['x', 30], [-4, 1]]) { ok(await call('t', 'PATCH', '/api/classes/' + room.id, { daily_limit: sent })); assert.equal(await limit(), kept); }
+  const [{ id, level }] = await app.sql('SELECT s.id,l.id level FROM students s JOIN classes c ON c.id=s.class_id JOIN levels l ON l.course_id=c.course_id WHERE c.id=$1', room.id);
+  ok(await call('t', 'POST', `/api/students/${id}/progress`, { level_id: level, action: 'pass', stars: 2.5 }));
+  assert.equal((await app.sql('SELECT stars FROM progress WHERE student_id=$1', id))[0].stars, 3);
 });
 
 // The last test: it stops the second copy.

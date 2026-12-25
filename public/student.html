@@ -279,7 +279,10 @@ if (viewId) {
       } else if (m.role === 'user') addMsg('user', m.content);
       else if (m.role === 'blocked') addMsg('note', `🚫 ${t('sc_' + m.flag)}: ${m.content}`);
     }
-  }, () => soon());
+  }, (again) => { // a message may have come while the stream was away
+    soon(); if (!again || !level) return;
+    const p = $('#levelView').dataset.pane; openLevel(level.id).then(() => pane(p));
+  });
   whenRefused(es, '/api/me', () => location.reload());
 } else {
   const es = onEvents('/api/student/events', async (ev) => {

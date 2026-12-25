@@ -7,7 +7,8 @@ import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import { one, all, run, insert, tx, now, listener } from './db.js';
 
-const BEAT = +process.env.BEAT_MS || 15000, FRESH = BEAT * 3;
+const BEAT = +process.env.BEAT_MS || 15000;
+export const FRESH = BEAT * 3;
 // Vercel ends every request after a time (maxDuration in vercel.json), so streams end by themselves a little before that. The browser
 // opens a new one within a second and the page asks for what it may have missed.
 const STREAM_MS = +process.env.STREAM_MS || 12.5 * 60000;
@@ -95,6 +96,7 @@ async function open(res, channels, { row, first = '', enter, leave, pause }) {
   for (const c of channels) { if (!subs.has(c)) subs.set(c, new Set()); subs.get(c).add(s); }
   timer ??= setInterval(() => beat().catch((e) => console.error('heartbeat:', e.message)), BEAT);
   res.on('close', bye);
+  if (res.destroyed) { await bye(); return false; } // they left before this, while the database looked up who they are
   try {
     await listen();
     if (enter) { await enter(); if (left) await leave(); s.inside = true; } // left: the page was closed while the database answered
@@ -111,8 +113,8 @@ export async function openPage(req, res, channels, { kind, ref, room, arrived })
   const id = crypto.randomUUID(); let first;
   const open_ = await open(res, channels, { row: { table: 'pages', id },
     async enter() {
-      first = !await isOpen(kind, ref);
-      await run('INSERT INTO pages(id,kind,ref,room,seen) VALUES(?,?,?,?,?)', id, kind, ref, room, now());
+      await run('INSERT INTO pages(id,kind,ref,room,seen) VALUES(?,?,?,?,?)', id, kind, ref, room, now()); // first of all, so a page that closes right now sees this one
+      first = !await one('SELECT 1 FROM pages WHERE kind=? AND ref=? AND seen>? AND id<>? LIMIT 1', kind, ref, now() - FRESH, id);
       await run('DELETE FROM pages WHERE id=? AND kind=? AND ref=?', String(req.get('Last-Event-ID') || ''), kind, ref); // the same page before it reconnected
     },
     async leave() { await run('DELETE FROM pages WHERE id=?', id); if (!await isOpen(kind, ref)) await gone[kind](ref, room); },
@@ -131,11 +133,13 @@ async function beat() {
   (await ear?.ready)?.query('SELECT 1').catch(() => restart(streams)); // can it still hear?
   await sweep();
 }
+// One that fails does not stop the others.
+export async function each(list, fn) { for (const x of list) try { await fn(x); } catch (e) { console.error('cleaning up:', e.message); } }
 // Pages and places in a call that nobody confirms any more: the copy that held them stopped, or the browser never came back.
 export async function sweep() {
   const old = now() - FRESH, lost = new Map((await all('DELETE FROM pages WHERE seen<? RETURNING kind,ref,room', old)).map((p) => [p.kind + p.ref, p]));
-  for (const p of lost.values()) if (!await isOpen(p.kind, p.ref)) await gone[p.kind](p.ref, p.room);
-  for (const p of await all('SELECT id,since FROM peers WHERE seen<?', old)) await gone.call(p.id, p.since);
+  await each(lost.values(), async (p) => { if (!await isOpen(p.kind, p.ref)) await gone[p.kind](p.ref, p.room); });
+  await each(await all('SELECT id,since FROM peers WHERE seen<?', old), (p) => gone.call(p.id, p.since));
   await run('DELETE FROM mail WHERE created<?', now() - 60000); // delivered long ago
   await gone.rooms();
 }

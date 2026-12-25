@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
 import { waitUntil } from '@vercel/functions';
 import { one, all, run, insert, tx, now, getSetting, setSetting, hashPassword, checkPassword, newToken, newInvite, dayStart, dayRange, newClassCode, prepareDatabase, purgeOld, removeStudent } from './db.js';
-import { publish, hangUp, openPage, openPeer, mailTo, sweep, gone, online, teacherOnline, studentOnline, limiter, forget, reserve } from './live.js';
+import { publish, hangUp, openPage, openPeer, mailTo, sweep, gone, online, teacherOnline, studentOnline, limiter, forget, reserve, each, FRESH } from './live.js';
 import { mountTutor } from './tutor.js';
 import { sendBackup } from './backup.js';
 import { moderate, chat, evaluate, systemPrompt, pickLang, costOf } from './ai.js';
@@ -57,15 +57,17 @@ const fail = (res, status, error) => res.status(status).json({ error });
 // that saw the teacher leave, the heartbeat of any copy with open pages (live.js), or the next request about the room.
 const selfPaced = (room) => room?.mode === 'self' && room.kind !== 'meeting';
 const overdue = (room) => !!room?.live && !selfPaced(room) && room.left_at !== null && room.left_at < now() - GRACE;
+const CLOSES = "live=1 AND (mode<>'self' OR kind='meeting')"; // the same for the database
 async function closeOverdue() {
-  for (const room of await all('SELECT * FROM classes WHERE live=1 AND left_at<?', now() - GRACE)) {
-    if (await teacherOnline(room.id)) await run('UPDATE classes SET left_at=NULL WHERE id=?', room.id);
-    else if (overdue(room)) await closeRoom(room.id);
-  }
+  // No teacher there and no time written down (the copy that should have done it stopped): the time starts now.
+  await run(`UPDATE classes SET left_at=? WHERE ${CLOSES} AND left_at IS NULL AND NOT EXISTS (SELECT 1 FROM pages WHERE kind='teacher' AND ref=classes.id AND seen>?)`, now(), now() - FRESH);
+  await each(await all(`SELECT id FROM classes WHERE ${CLOSES} AND left_at<?`, now() - GRACE), async ({ id }) => {
+    if (await teacherOnline(id)) await run('UPDATE classes SET left_at=NULL WHERE id=?', id); else await closeRoom(id);
+  });
 }
 async function teacherLeft(classId) {
   if (await teacherOnline(classId)) return; // back already
-  await run('UPDATE classes SET left_at=? WHERE id=?', now(), classId);
+  if (!await run(`UPDATE classes SET left_at=? WHERE id=? AND ${CLOSES}`, now(), classId)) return; // tutors' groups and self-paced rooms stay open
   setTimeout(() => closeOverdue().catch((e) => console.error('closing rooms:', e.message)), GRACE + 50).unref();
 }
 // Ending a session logs every student out; accounts and progress stay for the next session.
@@ -348,12 +350,13 @@ app.get('/api/me', (req, res) => (req.user ? res.json(req.user) : fail(res, 401,
 const APPROVAL = ['ai', 'teacher'];
 // 'live': a lesson the teacher runs (the room closes when they leave); 'self': self-paced, open day and night until the teacher closes it.
 const MODES = ['live', 'self'];
+const dailyLimit = (n) => Math.min(10000, Math.max(1, Math.round(+n) || 30)); // messages to the AI for one student in a day
 // Room settings shared by "new room" and "open a room from the library"; checked before anything is created.
 function roomFields(body) {
   const { name, consent, daily_limit, approval, mode } = body || {};
   if (!String(name || '').trim()) return { error: 'name' };
   if (consent !== true) return { error: 'consent' };
-  return { name: String(name).trim().slice(0, 60), daily_limit: Math.max(1, +daily_limit || 30), approval: APPROVAL.includes(approval) ? approval : 'ai',
+  return { name: String(name).trim().slice(0, 60), daily_limit: dailyLimit(daily_limit), approval: APPROVAL.includes(approval) ? approval : 'ai',
     mode: MODES.includes(mode) ? mode : 'live' };
 }
 // A room either plays a course (kind 'course') or is a video meeting only (kind 'meeting': no course, levels or AI chat).
@@ -415,7 +418,7 @@ app.patch('/api/classes/:id', needTeacher, ownClass, async (req, res) => {
   }
   if (seen === true) await set('seen_at', now());
   if (paused !== undefined) await set('paused', paused ? 1 : 0);
-  if (daily_limit !== undefined) await set('daily_limit', Math.max(1, +daily_limit || 30));
+  if (daily_limit !== undefined) await set('daily_limit', dailyLimit(daily_limit));
   if (APPROVAL.includes(approval)) await set('approval', approval);
   if (regen_invite) await set('invite', newInvite());
   if (live === true) { await run('UPDATE classes SET live=1,left_at=NULL WHERE id=?', req.cls.id); if (isMeeting(req.cls)) await openCall(req.cls.id); } // a meeting is its call
@@ -451,7 +454,7 @@ app.post('/api/students/:id/progress', needTeacher, ownStudent, async (req, res)
   const levelId = +req.body.level_id, room = await roomOf(req.stu);
   if (!await one('SELECT 1 FROM levels WHERE id=? AND course_id=?', levelId, room.course_id)) return fail(res, 404, 'not_found');
   const p = await one('SELECT * FROM progress WHERE student_id=? AND level_id=?', req.stu.id, levelId), note = str(req.body.feedback, 500);
-  if (req.body.action === 'pass') await setProgress(req.stu.id, levelId, 'done', Math.min(3, Math.max(0, +(req.body.stars ?? p?.stars ?? 1) || 0)), note || p?.feedback || '', null);
+  if (req.body.action === 'pass') await setProgress(req.stu.id, levelId, 'done', Math.min(3, Math.max(0, Math.round(+(req.body.stars ?? p?.stars ?? 1)) || 0)), note || p?.feedback || '', null);
   else if (req.body.action === 'reject' || req.body.action === 'reset') await run('DELETE FROM progress WHERE student_id=? AND level_id=?', req.stu.id, levelId);
   else return fail(res, 400, 'action');
   await publish(`u:${req.stu.id}`, { type: 'progress', level_id: levelId, action: req.body.action, feedback: note });
@@ -848,10 +851,11 @@ async function joinCall(req, res, classId, who) {
   const place = await takePlace(classId, who, String(req.get('Last-Event-ID') || ''));
   if (place.refused) return res.type('text/event-stream').send(`data: ${JSON.stringify({ type: place.refused })}\n\n`);
   const { id, others } = place, ice = iceServers(id, relay);
+  // Their other tab goes first: its place is gone already, whatever happens to this one.
+  for (const p of place.old) { await tellPeers([p], { type: 'replaced' }, true); await tellPeers(others, { type: 'leave', id: p.id }); }
   const stays = await openPeer(res, id, { leave: () => removePeer(id, null, place.since), pause: () => run('UPDATE peers SET paused=TRUE WHERE id=? AND since=?', id, place.since),
     welcome: { type: 'welcome', id, max: place.max, resumed: !!place.resumed, peers: others.map(peerInfo), iceServers: ice, relay: hasRelay(ice) } });
   if (place.resumed || !stays) return;
-  for (const p of place.old) { await tellPeers([p], { type: 'replaced' }, true); await tellPeers(others, { type: 'leave', id: p.id }); }
   await tellPeers(others, { type: 'join', peer: peerInfo(place.me) });
   await callChanged(classId);
 }
@@ -978,7 +982,7 @@ app.delete('/api/admin/library/:id', needAdmin, async (req, res) => {
 
 app.put('/api/admin/settings', needAdmin, async (req, res) => {
   if (req.body.spend_cap !== undefined) await setSetting('spend_cap', Math.max(0, +req.body.spend_cap || 0));
-  if (req.body.retention_days !== undefined) await setSetting('retention_days', Math.max(1, Math.floor(+req.body.retention_days) || 30));
+  if (req.body.retention_days !== undefined) await setSetting('retention_days', Math.min(3650, Math.max(1, Math.floor(+req.body.retention_days) || 30)));
   res.json({ ok: true });
 });
 

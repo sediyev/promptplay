@@ -317,10 +317,11 @@ async function roomPage(id) {
   const bottom = () => { const f = $('#feed'); f.scrollTop = f.scrollHeight; };
   const shows = (m) => !date && (!sel || sel == m.student_id) && (!levelFilter || levelFilter == m.level_id);
   async function loadFeed() {
-    const ms = await api(`/api/classes/${id}/messages?${new URLSearchParams({ student: sel, level: levelFilter, date })}`);
+    const plain = !date && !sel && !levelFilter, ms = await api(`/api/classes/${id}/messages?${new URLSearchParams({ student: sel, level: levelFilter, date })}`);
     live.clear(); $('#feed').innerHTML = ms.map(msgHtml).join('') || `<p class="muted">${t('empty')}</p>`; bottom();
-    if (!date && !sel && !levelFilter) { alerts = ms.filter((m) => m.role === 'blocked').slice(-5).reverse(); renderAlerts(); }
+    if (plain) setAlerts(ms);
   }
+  const setAlerts = (ms) => { alerts = ms.filter((m) => m.role === 'blocked').slice(-5).reverse(); renderAlerts(); };
   function renderAlerts() {
     $('#alerts').innerHTML = alerts.map((m) => `<div class="alert ${m.flag === 'self_harm' ? 'urgent' : ''}">🚨 <b>${esc(m.nickname)}</b>: ${t('sc_' + m.flag)}</div>`).join('');
   }
@@ -385,7 +386,7 @@ async function roomPage(id) {
       if (m.role === 'blocked') { alerts.unshift(m); alerts = alerts.slice(0, 5); renderAlerts(); }
       if (shows(m)) { const stick = nearBottom(); $('#feed > p.muted')?.remove(); $('#feed').insertAdjacentHTML('beforeend', msgHtml(m)); if (stick) bottom(); }
     }
-  }, (again) => { soon(); if (again) { live.clear(); loadFeed(); loadGames(); } });
+  }, (again) => { soon(); if (again) { live.clear(); loadFeed(); loadGames(); if (date || sel || levelFilter) api(`/api/classes/${id}/messages`).then(setAlerts, () => {}); } }); // alerts count for the whole room
   whenRefused(es, '/api/me', () => location.reload()); // signed out: the page leads to the login
 }
 </script></body></html>

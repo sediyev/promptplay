@@ -221,7 +221,7 @@ export function mountTutor(app, x) {
         cells: Object.fromEntries(mine.map((a) => [a.item_id, cell(a)])) };
     });
     return { ...pick(r, 'id', 'class_id', 'title', 'passage', 'kind', 'created', 'closed', 'student_id'), items: json(r.items, []), rows,
-      reports: (await all('SELECT * FROM reports WHERE run_id=? ORDER BY id', r.id)).map((p) => reportLine(p, req)) };
+      reports: (await all('SELECT p.* FROM reports p JOIN students s ON s.id=p.student_id WHERE p.run_id=? ORDER BY s.nickname', r.id)).map((p) => reportLine(p, req)) };
   }
   const cell = (a) => pick(a, 'state', 'answer', 'first', 'tries', 'feedback', 'by_teacher', 'output_id');
 
