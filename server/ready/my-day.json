@@ -1,0 +1,208 @@
+{
+ "slug": "my-day",
+ "order": 1,
+ "emoji": "⏰",
+ "subject": "english",
+ "level": {
+  "az": "A1, 7-10 yaş",
+  "en": "A1, 7 to 10 years"
+ },
+ "title": {
+  "az": "My day: Present Simple",
+  "en": "My day: present simple"
+ },
+ "items": [
+  {
+   "type": "choice",
+   "q": "I ___ up at seven o'clock every morning.",
+   "options": [
+    "do",
+    "get",
+    "gets",
+    "have"
+   ],
+   "answers": [
+    "get"
+   ],
+   "hint": {
+    "az": "Yataqdan qalxanda belə deyirik.",
+    "en": "We say this when we leave our bed."
+   },
+   "why": {
+    "az": "\"Qalxmaq\" ingiliscə \"get up\" deməkdir. I ilə fel s qəbul etmir.",
+    "en": "We say \"get up\". With I the verb has no s."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "What do you do first in the day?",
+   "options": [
+    "I have dinner.",
+    "I go to bed.",
+    "I wake up."
+   ],
+   "answers": [
+    "I wake up."
+   ],
+   "hint": {
+    "az": "Səhər etdiyin ilk şeyi düşün.",
+    "en": "Think of the very first thing in the morning."
+   },
+   "why": {
+    "az": "Əvvəlcə oyanırıq (wake up), qalan hər şey sonra gəlir.",
+    "en": "We wake up in the morning, then we do everything else."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "My sister ___ her teeth every morning.",
+   "options": [
+    "brush",
+    "brushing",
+    "brushes"
+   ],
+   "answers": [
+    "brushes"
+   ],
+   "hint": {
+    "az": "\"My sister\" sözünün yerinə \"she\" demək olar.",
+    "en": "My sister is the same as \"she\"."
+   },
+   "why": {
+    "az": "He, she, it ilə felə s və ya es əlavə olunur: she brushes.",
+    "en": "With he, she and it the verb takes s or es: she brushes."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "Every day Tom ___ (go) to school by bus.",
+   "answers": [
+    "goes"
+   ],
+   "hint": {
+    "az": "Tom sözünün yerinə \"he\" demək olar.",
+    "en": "Tom is the same as \"he\"."
+   },
+   "why": {
+    "az": "\"Go\" feli he ilə es qəbul edir: he goes.",
+    "en": "Go takes es with he: he goes."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "We ___ (have) lunch at one o'clock every day.",
+   "answers": [
+    "have"
+   ],
+   "hint": {
+    "az": "İlk sözə bax: we.",
+    "en": "Look at the first word: we."
+   },
+   "why": {
+    "az": "I, you, we, they ilə fel dəyişmir: we have.",
+    "en": "With I, you, we and they the verb does not change: we have."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "My dad is a doctor. He ___ (work) in a hospital.",
+   "answers": [
+    "works"
+   ],
+   "hint": {
+    "az": "He sözündən sonra felə nə əlavə edirik?",
+    "en": "What do we add to the verb after he?"
+   },
+   "why": {
+    "az": "He works. He ilə felə s əlavə edirik.",
+    "en": "He works. With he we add s."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "Leyla ___ milk in the morning. She likes tea.",
+   "options": [
+    "don't drink",
+    "doesn't drink",
+    "doesn't drinks"
+   ],
+   "answers": [
+    "doesn't drink"
+   ],
+   "hint": {
+    "az": "s yalnız bir sözdə olur, ikisində birdən yox.",
+    "en": "Only one word takes the s, not both."
+   },
+   "why": {
+    "az": "Doesn't sözündən sonra fel s qəbul etmir: she doesn't drink.",
+    "en": "After doesn't the verb has no s: she doesn't drink."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "They usually ___ (not watch) TV before school.",
+   "answers": [
+    "don't watch"
+   ],
+   "hint": {
+    "az": "Feldən əvvəl not olan qısa sözü işlət.",
+    "en": "Use a short word with not before the verb."
+   },
+   "why": {
+    "az": "They ilə don't deyirik: they don't watch.",
+    "en": "With they we say don't: they don't watch."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "___ your brother play football on Saturdays?",
+   "options": [
+    "Does",
+    "Do",
+    "Is"
+   ],
+   "answers": [
+    "Does"
+   ],
+   "hint": {
+    "az": "\"Your brother\" sözünün yerinə \"he\" demək olar.",
+    "en": "Your brother is the same as \"he\"."
+   },
+   "why": {
+    "az": "He, she, it ilə sual does sözü ilə başlayır.",
+    "en": "Questions with he, she and it start with does."
+   }
+  },
+  {
+   "type": "short",
+   "q": "What do you do in the evening? Write two sentences in English.",
+   "answers": [
+    "I do my homework and I have dinner. Then I read a book and go to bed."
+   ],
+   "hint": {
+    "az": "Cümləni \"I\" ilə başla: I do my homework, I play, I read.",
+    "en": "Start with \"I\": I do my homework, I play, I read."
+   },
+   "why": {
+    "az": "Hər gün etdiyimiz işlər üçün Present Simple işlədirik.",
+    "en": "We use the present simple for things we do every day."
+   }
+  },
+  {
+   "type": "build",
+   "q": {
+    "az": "Öz günün haqqında ingiliscə kiçik oyun düzəlt. Oyunçu saatı görür, məsələn eight o'clock, və ona uyğun cümləni seçir, məsələn \"I go to school\". AI köməkçiyə öz saatlarını və cümlələrini yaz.",
+    "en": "Make a small game about your day in English. The player sees a time, for example eight o'clock, and picks the right sentence, for example \"I go to school\". Tell the AI helper your own times and sentences."
+   },
+   "make": "game",
+   "hint": {
+    "az": "Fikrini AI köməkçiyə öz sözlərinlə yaz, sonra dəyişiklik istə.",
+    "en": "Tell the AI helper your idea in your own words, then ask for changes."
+   },
+   "why": {
+    "az": "Saatların Present Simple cümlələri ilə uyğunlaşdırıldığı oyun.",
+    "en": "A game where times are matched with present simple sentences."
+   }
+  }
+ ]
+}

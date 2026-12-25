@@ -13,11 +13,13 @@
     "center:check": "node scripts/check-center.mjs"
   },
   "engines": {
-    "node": ">=22.5"
+    "node": ">=22.5 <25"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "latest",
+    "@vercel/functions": "^4.0.8",
     "express": "^5.0.0",
+    "pg": "^8.23.1",
     "qrcode": "^1.5.4"
   }
 }

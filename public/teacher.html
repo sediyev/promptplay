@@ -2,11 +2,11 @@
 <html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PromptPlay – Teacher</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/library.css"></head>
 <body>
-<div class="top"><b class="logo">🎮 PromptPlay</b><span class="grow"></span><button class="ghost" id="lang"></button><button class="ghost" id="out" data-t="logout"></button></div>
+<div class="top"><a class="logo" href="/app">🎮 PromptPlay</a><span class="grow"></span><button class="ghost" id="lang"></button><button class="ghost" id="out" data-t="logout"></button></div>
 <div id="root"></div>
 <dialog id="modal" class="modal" aria-labelledby="mt"><div><div class="row"><b class="grow" id="mt"></b><button class="ghost" id="mc" data-t="close"></button></div><div id="mb" class="pane grow"></div></div></dialog>
 <script type="module">
-import { api, teacherGate, t, getLang, initPage, esc, $, onEvents, gameFrame, creationCard, stars, toast, addStrings } from '/common.js';
+import { api, teacherGate, t, getLang, initPage, esc, $, onEvents, whenRefused, gameFrame, creationCard, stars, toast, addStrings } from '/common.js';
 import { modeOptions, approvalOptions, consentBox } from '/library-i18n.js';
 import { joinCall, inCall } from '/call.js';
 addStrings({
@@ -49,7 +49,7 @@ let awayNotify = true;
 try { awayNotify = localStorage.getItem('awayNotify') !== '0'; } catch {}
 import { md } from '/md.js';
 initPage();
-$('#out').onclick = async () => { await api('/api/logout', 'POST'); location = '/join#teacher'; };
+$('#out').onclick = async () => { await api('/api/logout', 'POST'); location = '/login'; };
 $('#mc').onclick = () => $('#modal').close();
 $('#modal').onclose = () => $('#mb').replaceChildren(); // stops a game or the student view that was open
 const root = $('#root');
@@ -317,10 +317,11 @@ async function roomPage(id) {
   const bottom = () => { const f = $('#feed'); f.scrollTop = f.scrollHeight; };
   const shows = (m) => !date && (!sel || sel == m.student_id) && (!levelFilter || levelFilter == m.level_id);
   async function loadFeed() {
-    const ms = await api(`/api/classes/${id}/messages?${new URLSearchParams({ student: sel, level: levelFilter, date })}`);
+    const plain = !date && !sel && !levelFilter, ms = await api(`/api/classes/${id}/messages?${new URLSearchParams({ student: sel, level: levelFilter, date })}`);
     live.clear(); $('#feed').innerHTML = ms.map(msgHtml).join('') || `<p class="muted">${t('empty')}</p>`; bottom();
-    if (!date && !sel && !levelFilter) { alerts = ms.filter((m) => m.role === 'blocked').slice(-5).reverse(); renderAlerts(); }
+    if (plain) setAlerts(ms);
   }
+  const setAlerts = (ms) => { alerts = ms.filter((m) => m.role === 'blocked').slice(-5).reverse(); renderAlerts(); };
   function renderAlerts() {
     $('#alerts').innerHTML = alerts.map((m) => `<div class="alert ${m.flag === 'self_harm' ? 'urgent' : ''}">🚨 <b>${esc(m.nickname)}</b>: ${t('sc_' + m.flag)}</div>`).join('');
   }
@@ -346,7 +347,7 @@ async function roomPage(id) {
   setInterval(() => { if (cls.students.some(awayNow)) { renderStudents(); renderMap(); renderProgress(); } }, 20000); // keeps "away · 2 min" current
   let rt, gt;
   const soon = () => { clearTimeout(rt); rt = setTimeout(refresh, 300); };
-  onEvents(`/api/classes/${id}/events`, (ev) => {
+  const es = onEvents(`/api/classes/${id}/events`, (ev) => {
     if (ev.type === 'room') soon();
     if (ev.type === 'attention') {
       const s = stu(ev.student_id); if (!s) return;
@@ -385,6 +386,7 @@ async function roomPage(id) {
       if (m.role === 'blocked') { alerts.unshift(m); alerts = alerts.slice(0, 5); renderAlerts(); }
       if (shows(m)) { const stick = nearBottom(); $('#feed > p.muted')?.remove(); $('#feed').insertAdjacentHTML('beforeend', msgHtml(m)); if (stick) bottom(); }
     }
-  });
+  }, (again) => { soon(); if (again) { live.clear(); loadFeed(); loadGames(); if (date || sel || levelFilter) api(`/api/classes/${id}/messages`).then(setAlerts, () => {}); } }); // alerts count for the whole room
+  whenRefused(es, '/api/me', () => location.reload()); // signed out: the page leads to the login
 }
 </script></body></html>

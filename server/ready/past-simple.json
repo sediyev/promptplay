@@ -1,0 +1,201 @@
+{
+ "slug": "past-simple",
+ "order": 3,
+ "emoji": "🕰️",
+ "subject": "english",
+ "level": {
+  "az": "A2, 10-13 yaş",
+  "en": "A2, 10 to 13 years"
+ },
+ "title": {
+  "az": "Yesterday: Past Simple",
+  "en": "Yesterday: past simple"
+ },
+ "items": [
+  {
+   "type": "choice",
+   "q": "We ___ football after school yesterday.",
+   "options": [
+    "play",
+    "plays",
+    "played"
+   ],
+   "answers": [
+    "played"
+   ],
+   "hint": {
+    "az": "Yesterday bitmiş zamandır.",
+    "en": "Yesterday is finished time."
+   },
+   "why": {
+    "az": "Dünən haqqında danışanda keçmiş zaman forması lazımdır. Çox felə ed əlavə olunur: played.",
+    "en": "For yesterday we use the past form. Most verbs add ed: played."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "Last night I ___ (watch) a film with my family.",
+   "answers": [
+    "watched"
+   ],
+   "hint": {
+    "az": "Bu fel qaydalı feldir.",
+    "en": "This verb is regular."
+   },
+   "why": {
+    "az": "Qaydalı fellərə ed əlavə olunur: watch, watched.",
+    "en": "Regular verbs take ed: watch, watched."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "The bus ___ (stop) near our school five minutes ago.",
+   "answers": [
+    "stopped"
+   ],
+   "hint": {
+    "az": "Ed əlavə olunanda bir hərf qoşalaşır.",
+    "en": "One letter doubles before ed."
+   },
+   "why": {
+    "az": "Stop kimi qısa fellərdə son hərf qoşalaşır: stopped.",
+    "en": "Short verbs like stop double the last letter: stopped."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "Nigar ___ to Sheki last summer.",
+   "options": [
+    "went",
+    "goed",
+    "go"
+   ],
+   "answers": [
+    "went"
+   ],
+   "hint": {
+    "az": "Bu fel qaydasızdır: ed qəbul etmir.",
+    "en": "This verb is irregular: it does not take ed."
+   },
+   "why": {
+    "az": "\"Go\" felinin keçmiş zaman forması went olur.",
+    "en": "The past form of go is went."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "My grandmother ___ (make) a big cake last Sunday.",
+   "answers": [
+    "made"
+   ],
+   "hint": {
+    "az": "Make sözündə bir hərfi dəyiş.",
+    "en": "Change one letter of make."
+   },
+   "why": {
+    "az": "Make qaydasız feldir: make, made.",
+    "en": "Make is irregular: make, made."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "Murad ___ (buy) a new phone two weeks ago.",
+   "answers": [
+    "bought"
+   ],
+   "hint": {
+    "az": "Keçmiş zaman forması ght ilə bitir.",
+    "en": "The past form ends in ght."
+   },
+   "why": {
+    "az": "Buy qaydasız feldir: buy, bought.",
+    "en": "Buy is irregular: buy, bought."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "I ___ very tired after the match yesterday.",
+   "options": [
+    "were",
+    "was",
+    "did"
+   ],
+   "answers": [
+    "was"
+   ],
+   "hint": {
+    "az": "Bu, am sözünün keçmiş zaman formasıdır.",
+    "en": "It is the past form of am."
+   },
+   "why": {
+    "az": "I was, he was, she was deyirik, amma you were, we were, they were.",
+    "en": "We say I was, he was, she was, but you were, we were, they were."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "They ___ (not see) the new teacher yesterday.",
+   "answers": [
+    "didn't see"
+   ],
+   "hint": {
+    "az": "Bütün şəxslər üçün eyni qısa sözü işlət, see sözünü isə dəyişmə.",
+    "en": "Use the same short word for all people, and do not change see."
+   },
+   "why": {
+    "az": "Didn't sözündən sonra fel dəyişmir: didn't see.",
+    "en": "After didn't the verb stays in its base form: didn't see."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "Which question is right?",
+   "options": [
+    "Did you went to the park?",
+    "Do you went to the park?",
+    "Did you go to the park?"
+   ],
+   "answers": [
+    "Did you go to the park?"
+   ],
+   "hint": {
+    "az": "Sualda keçmiş zaman yalnız bir dəfə göstərilir.",
+    "en": "The past is shown only once in the question."
+   },
+   "why": {
+    "az": "Did artıq keçmiş zamanı göstərir, ona görə fel go olaraq qalır.",
+    "en": "Did already shows the past, so the verb stays go."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "Where ___ (be) you at six o'clock yesterday?",
+   "answers": [
+    "were"
+   ],
+   "hint": {
+    "az": "Be felinin hansı keçmiş zaman forması you ilə işlənir?",
+    "en": "Which past form of be goes with you?"
+   },
+   "why": {
+    "az": "You ilə were işlədirik: Where were you?",
+    "en": "With you we use were: Where were you?"
+   }
+  },
+  {
+   "type": "short",
+   "q": "What did you do last weekend? Write two sentences in English.",
+   "answers": [
+    "I visited my grandparents on Saturday. We went to the park and ate ice cream."
+   ],
+   "hint": {
+    "az": "Keçmiş zaman formalarını işlət: went, played, visited, ate.",
+    "en": "Use past forms: went, played, visited, ate."
+   },
+   "why": {
+    "az": "Keçən həftəsonu bitib, ona görə bütün fellər keçmiş zamandadır.",
+    "en": "Last weekend is finished, so every verb is in the past."
+   }
+  }
+ ]
+}

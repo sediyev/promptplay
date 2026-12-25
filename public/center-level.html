@@ -112,7 +112,7 @@ function coursesView() {
     if (viewer.role === 'teacher') return `<a class="btn" href="/library.html#${lib}">${esc(t('c_openLive'))}</a><a class="btnlink" href="/library.html?mode=self#${lib}">${esc(t('c_openSelf'))}</a><p class="muted" style="margin:0;flex-basis:100%">${esc(t('c_selfHelp'))}</p>`;
     if (viewer.role === 'admin') return `<a class="btnlink" href="/library.html#${lib}">${esc(t('c_adminView'))}</a>`;
     return `${viewer.student ? roomBtn(viewer.student) : `<a class="btnlink" href="/join">${esc(t('c_haveLink'))}</a>`}
-      <span class="muted">${esc(t('c_teacherLogin'))} <a href="/join#teacher">${esc(t('c_login'))}</a></span>`;
+      <span class="muted">${esc(t('c_teacherLogin'))} <a href="/login">${esc(t('c_login'))}</a></span>`;
   };
   shell('courses', `<p class="sub">${esc(t('c_coursesLead'))}</p>${viewer.student || staff ? '' : `<p class="note">${esc(t('c_aiNeedRoom'))}</p>`}
     ${courses.map((c) => `<article class="card course"><div class="ct"><span class="ico" aria-hidden="true">${esc(c.emoji)}</span><div><h3>${esc(pick(c.title))}</h3><p style="margin:0 0 .5rem">${esc(pick(c.promise))}</p>

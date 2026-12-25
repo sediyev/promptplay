@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "regions": ["fra1"],
+  "functions": {
+    "api/index.js": { "maxDuration": 800, "supportsCancellation": true, "includeFiles": "{public,server}/**" }
+  },
+  "routes": [{ "src": "/(.*)", "dest": "/api/index" }],
+  "crons": [{ "path": "/api/cron", "schedule": "13 2 * * *" }]
+}

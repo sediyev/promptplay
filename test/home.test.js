@@ -1,4 +1,4 @@
-// Static checks for the public home page: no server, no browser.
+// Static checks for the public pages: home, login, join, parent report, shared lesson, privacy. No server, no browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,39 +13,40 @@ import { sync } from '../scripts/sync-home.mjs';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), PUB = path.join(ROOT, 'public');
 const read = (f) => fs.readFileSync(path.join(PUB, f), 'utf8');
 const html = read('index.html'), css = read('home.css'), join = read('join.html');
-const JS = fs.readdirSync(PUB).filter((f) => /^home.*\.js$/.test(f));
-const keysUsedInHtml = () => [...html.matchAll(/data-(?:t|aria|meta)="(\w+)"/g)].map((m) => m[1]);
+const JS = ['home.js', 'home-i18n.js'], PAGES = ['index.html', 'login.html', 'join.html', 'report.html', 'shared.html', 'privacy.html'];
+// Texts of a page: { az: {...}, en: {...} }, from the home dictionary or from the page's own addStrings({...}) or T = {...}
+const strings = (f) => (f === 'index.html' ? HOME : new Function('return ' + read(f).match(/(?:addStrings\(|const T = )(\{[^]*?\n\})\)?;/)[1])());
 
-test('both languages have exactly the same strings, none empty', () => {
-  const en = Object.keys(HOME.en), az = Object.keys(HOME.az);
-  assert.deepEqual(en.filter((k) => !(k in HOME.az)), [], 'missing in az');
-  assert.deepEqual(az.filter((k) => !(k in HOME.en)), [], 'missing in en');
-  for (const lang of ['en', 'az']) for (const [k, v] of Object.entries(HOME[lang])) {
-    assert.ok(typeof v === 'string' && v.trim() === v && v.length > 0, `${lang}.${k} is empty or has stray spaces`);
-    assert.ok(!/[—–]/.test(v), `${lang}.${k} contains a dash used as punctuation`);
+test('every page has the same strings in every language: none empty, no dash punctuation, no "yarat", no placeholders', () => {
+  for (const f of PAGES.filter((p) => p !== 'privacy.html')) {
+    const dict = strings(f), langs = Object.keys(dict), keys = new Set(langs.flatMap((l) => Object.keys(dict[l])));
+    assert.deepEqual(langs.sort(), f === 'report.html' ? ['az', 'en', 'ru'] : ['az', 'en'], f);
+    // Codes from the server have their English text in common.js; a page only changes them where the teacher is addressed differently.
+    const shared = new Set(f === 'login.html' ? ['bad_name', 'bad_email', 'too_many'] : []);
+    for (const k of keys) for (const l of langs) {
+      const v = dict[l][k]; if (v === undefined && shared.has(k)) continue;
+      assert.ok(typeof v === 'string' && v.trim() === v && v, `${f} ${l}.${k} is missing, empty or has stray spaces`);
+      assert.ok(!/[—–]| - /.test(v), `${f} ${l}.${k} has a dash used as punctuation`);
+      assert.ok(!/\[[A-Z ]+\]/.test(v), `${f} ${l}.${k} is a placeholder`);
+      if (l === 'az') assert.ok(!/yarat/i.test(v), `${f} az.${k}`);
+    }
+    for (const k of keys) if (dict.az[k] === dict.en[k]) assert.match(k, /^(s1_q)$/, `${f} ${k} is not translated`);
   }
-  // [PLACEHOLDERS] and {} templates must match across languages
-  for (const k of en) {
-    assert.deepEqual(HOME.en[k].match(/\[[A-Z ]+\]|\{\}/g) || [], HOME.az[k].match(/\[[A-Z ]+\]|\{\}/g) || [], `${k}: placeholders differ between languages`);
-  }
-  // an identical string in both languages is only fine for names and placeholders (it would mean an untranslated copy)
-  const same = en.filter((k) => HOME.en[k] === HOME.az[k]).sort();
-  assert.deepEqual(same, ['a8', 'a9', 'pl2', 'pl8', 'pu_s3'], 'untranslated strings');
+  for (const f of PAGES) assert.ok(!/\[[A-Z][A-Z ]+\]|TODO/.test(read(f)), f + ' has a placeholder');
+  const [az, en] = ['az', 'en'].map((l) => read('privacy.html').match(new RegExp(`<article lang="${l}">([^]*?)</article>`))[1]);
+  for (const tag of ['h2', 'p', 'li']) assert.equal(az.split(`<${tag}`).length, en.split(`<${tag}`).length, `privacy: as many <${tag}> in both languages`);
+  assert.ok(!/[—–]|yarat/i.test(az + en)); for (const days of ['180', '30']) assert.ok(az.includes(days) && en.includes(days));
 });
 
-test('every string the HTML asks for exists in both languages', () => {
-  const used = [...new Set(keysUsedInHtml())];
-  assert.ok(used.length > 80, 'the page is expected to use well over 80 strings, found ' + used.length);
-  for (const k of used) for (const lang of ['en', 'az']) assert.ok(k in HOME[lang], `index.html uses "${k}", missing in ${lang}`);
-  // literal t('key') calls in the scripts, plus the families built from numbers
-  for (const f of JS) for (const m of read(f).matchAll(/\bt\('(\w+)'\)/g)) for (const lang of ['en', 'az']) assert.ok(m[1] in HOME[lang], `${f} uses t('${m[1]}'), missing in ${lang}`);
-  // keys the story scenes type out by name (home-story.js)
-  const story = read('home-story.js');
-  for (const m of story.matchAll(/'((?:mq|pu_p|pw_[pr])\d)'/g)) for (const lang of ['en', 'az']) assert.ok(m[1] in HOME[lang], `home-story.js uses '${m[1]}', missing in ${lang}`);
-  // every chapter of the story has a heading and a text, and the stage has one scene per chapter
-  const chapters = [...html.matchAll(/<li class="step[^"]*">/g)].length, scenes = [...html.matchAll(/<div class="scene sc-/g)].length;
-  assert.equal(chapters, 5); assert.equal(scenes, chapters, 'one stage scene per chapter');
-  for (let i = 1; i <= chapters; i++) assert.match(html, new RegExp(`data-t="c${i}_h"[^]*data-t="c${i}_p"`), `chapter ${i}`);
+test('every string a page asks for exists', () => {
+  const common = read('common.js');
+  for (const f of PAGES.filter((p) => !['privacy.html', 'report.html'].includes(p))) {
+    const dict = strings(f), text = read(f) + (f === 'index.html' ? read('home.js') : '');
+    const used = [...text.matchAll(/data-(?:t|aria|meta|ph)="(\w+)"/g), ...text.matchAll(/\bt\('(\w+)'\)/g)].map((m) => m[1]);
+    assert.ok(used.length > 3);
+    for (const k of new Set(used)) assert.ok(k in dict.az || new RegExp(`\\b${k}:`).test(common), `${f} uses "${k}", which has no text`);
+  }
+  for (const m of html.matchAll(/data-topic="(\w+)"/g)) assert.ok(m[1] in HOME.az);
 });
 
 test('the static Azerbaijani text in index.html is in sync with the dictionary (run "npm run home:sync")', () => {
@@ -53,108 +54,75 @@ test('the static Azerbaijani text in index.html is in sync with the dictionary (
   assert.ok(!html.includes('[['), 'a key is missing from the az dictionary');
 });
 
-test('the ten starter levels are exactly the ones in server/starter-course.json, in order', () => {
-  const starter = JSON.parse(fs.readFileSync(path.join(ROOT, 'server', 'starter-course.json'), 'utf8')).levels;
-  assert.equal(starter.length, 10);
-  const nodes = [...html.matchAll(/<li class="lvl[^"]*"[^>]*><span class="orb"[^>]*>([^<]+)<\/span>.*?data-t="lv(\d+)t"/g)];
-  assert.deepEqual([...html.matchAll(/<ol class="path">([^]*?)<\/ol>/g)][0][1].match(/<li[^>]*>([^<]+)<\/li>/g).map((l) => l.replace(/<[^>]+>/g, '')), starter.map((l) => l.emoji), 'the stage path shows the same ten levels');
-  assert.equal(nodes.length, 10);
-  nodes.forEach(([, emoji, n], i) => {
-    assert.equal(+n, i + 1);
-    assert.equal(emoji, starter[i].emoji, `level ${i + 1} emoji`);
-    assert.equal(HOME.en[`lv${n}t`], starter[i].title, `level ${i + 1} title`);
-  });
-});
-
-test('business details are clearly marked placeholders, and listed in one place', () => {
-  for (const ph of ['[ORG NAME]', '[CONTACT]', '[CTA LINK]', '[PRIVACY POLICY LINK]', '[OG IMAGE]']) assert.ok(html.includes(ph), ph + ' missing from index.html');
-  for (const ph of ['[PRICE]', '[LOCATIONS AND SCHEDULE]', '[PRIVACY POLICY LINK]']) assert.ok(HOME.en.a7.includes(ph) || Object.values(HOME.en).includes(ph), ph + ' missing from the dictionary');
-  assert.match(html, /<section class="sec" id="proof" hidden><\/section>/, 'hidden social proof placeholder');
-  assert.match(html, /TODO social proof/);
-  assert.match(HOME.en.cta, /free trial/i); // [PRIMARY CTA] shows an example label until the real one is decided
-});
-
-test('structure: one h1, landmarks, meta tags, language', () => {
-  assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, 'exactly one h1');
-  assert.match(html, /<html lang="az">/);
-  assert.match(html, /<header class="bar"/); assert.match(html, /<main id="main">/); assert.match(html, /<footer class="foot">/);
-  for (const m of ['name="description"', 'property="og:title"', 'property="og:description"', 'property="og:image" content="\\[OG IMAGE\\]"', 'name="twitter:card"', 'name="twitter:title"', 'name="twitter:description"', 'name="twitter:image" content="\\[OG IMAGE\\]"']) assert.match(html, new RegExp('<meta [^>]*' + m), m);
-  assert.match(html, /<meta name="viewport" content="width=device-width,initial-scale=1">/);
-  // headings never skip a level
+test('home page structure: one h1, landmarks, one box with one button, meta tags with full addresses', () => {
+  assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
+  assert.match(html, /<html lang="az">/); assert.match(html, /<main id="main"/); assert.match(html, /<footer>/); assert.match(html, /<header /);
+  for (const m of ['name="description"', 'property="og:title"', 'property="og:description"', 'property="og:image" content="__ORIGIN__/og.jpg"', 'property="og:url" content="__ORIGIN__/"', 'name="twitter:card"']) assert.match(html, new RegExp('<meta [^>]*' + m), m);
   const levels = [...html.matchAll(/<h([1-6])[\s>]/g)].map((m) => +m[1]);
   levels.forEach((l, i) => assert.ok(i === 0 || l <= levels[i - 1] + 1, `heading level jumps to h${l}`));
-  // decorative emoji are hidden from screen readers: every emoji in markup sits inside an aria-hidden element or an element with a text alternative
-  assert.ok(!/<(?:span|div|b|i)(?![^>]*aria-hidden)[^>]*class="(?:ico|orb|pl-b|pc-pic)"/.test(html), 'decorative emoji must be aria-hidden');
-  for (const c of ['hero-bg', 'stage', 'wave', 'final-e', 'hero-pal']) assert.match(html, new RegExp(`class="${c}(?: [^"]*)?"[^>]*aria-hidden="true"`), c + ' is decorative');
-  assert.equal([...html.matchAll(/<span class="ico" aria-hidden="true">[^<]+<\/span><h3 data-t="sk\dt"/g)].length, 6, 'emoji in the six skills are hidden');
-  // the ideas marquee: the second copy of each row only closes the loop, so screen readers skip it
-  assert.equal([...html.matchAll(/<ul class="mq-row">/g)].length, 2); assert.equal([...html.matchAll(/<ul class="mq-row" aria-hidden="true">/g)].length, 2);
-  // the welcome screen: one message, one primary button
-  const hero = html.match(/<section class="hero"[^]*?<\/section>/)[0];
-  assert.equal((hero.match(/data-cta/g) || []).length, 1, 'one button on the welcome screen');
-  assert.match(hero, /data-t="hr_hi"/);
+  const box = html.match(/<form class="box"[^]*?<\/form>/)[0];
+  assert.match(box, /<label for="topic"/); assert.equal((box.match(/<button class=/g) || []).length, 1); assert.equal((box.match(/data-try/g) || []).length, 4);
+  assert.ok((html.match(/data-t="eg"/g) || []).length >= 3, 'every made-up lesson, answer and note is labelled as an example');
+  assert.match(read('home.js'), /store\('draftTopic', text\); location = '\/app'/);
+  assert.match(html, /id="contact" hidden/, 'a contact is only shown when the site has one');
 });
 
-test('zero third-party requests: only same-origin files, no network calls in the scripts', () => {
-  const allowed = new Set(['http://www.w3.org/2000/svg']); // SVG namespace in the inline favicon, not a request
-  for (const [name, text] of [['index.html', html], ['home.css', css], ['join.html', join], ...JS.map((f) => [f, read(f)])]) {
-    for (const m of text.matchAll(/https?:\/\/[^\s"'`)<>]+/g)) assert.ok(allowed.has(m[0]) || /^https?:\/\/(www\.w3\.org)\//.test(m[0]), `${name} mentions ${m[0]}`);
+test('every link on the public pages leads to a real page', () => {
+  const routes = new Set(['/', '/app', '/play', '/login', '/privacy', '/join']), server = fs.readFileSync(path.join(ROOT, 'server', 'index.js'), 'utf8');
+  for (const r of ['/app', '/play', '/login', '/privacy']) assert.ok(server.includes(`'${r}'`), r);
+  for (const f of PAGES) {
+    const text = read(f), ids = new Set([...text.matchAll(/\bid="(\w+)"/g)].map((m) => m[1]));
+    for (const [, href] of text.matchAll(/<a [^>]*href="([^"$]*)"/g)) {
+      const [url, hash] = href.replace('__ORIGIN__', '').split('#');
+      if (!url) { assert.ok(ids.has(hash), `${f}: #${hash}`); continue; }
+      assert.ok(routes.has(url) || server.includes(`'${url}'`) || fs.existsSync(path.join(PUB, url)) || fs.existsSync(path.join(PUB, url + '.html')), `${f} links to ${href}`);
+    }
+    for (const [, src] of text.matchAll(/(?:src|href)="(?:__ORIGIN__)?(\/[\w./-]+\.\w+)"/g)) assert.ok(fs.existsSync(path.join(PUB, src)), `${f} needs ${src}`);
+    for (const [, src] of text.matchAll(/content="__ORIGIN__(\/[\w-]+\.\w+)"/g)) assert.ok(fs.existsSync(path.join(PUB, src)), `${f} needs ${src}`);
   }
-  assert.ok(!/@import|@font-face|url\(/.test(css), 'no imports, web fonts or images in home.css');
-  assert.ok(!/<img(?![^>]*src="\/mascot\/)|<link[^>]*rel="(?:preconnect|dns-prefetch)"|<script[^>]*src="(?!\/)/.test(html), 'no images but the mascot, no external scripts');
-  for (const f of JS) assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|navigator\.serviceWorker/.test(read(f)), `${f} makes a network call`);
+  for (const f of ['report.html', 'shared.html', 'join.html']) assert.match(read(f), /<meta name="robots" content="noindex">/, f + ' is only for people with the link');
 });
 
-test('mascots: same-origin files that exist, decorative, light enough to swap for new art', () => {
-  const imgs = [...html.matchAll(/<img [^>]*>/g)].map((m) => m[0]);
-  assert.ok(imgs.length >= 5, 'the mascot appears in the welcome, the story, the skills, the FAQ and the closing screen');
-  for (const tag of imgs) {
-    const src = tag.match(/src="([^"]+)"/)[1];
-    assert.match(src, /^\/mascot\/[\w-]+\.(svg|png|webp|avif)$/, src);
-    assert.ok(fs.existsSync(path.join(PUB, src)), src + ' is missing from public/mascot');
-    assert.match(tag, /alt=""/, src + ' is decorative: empty alt');
-    assert.match(tag, /width="\d+" height="\d+"/, src + ' needs width and height so nothing shifts while it loads');
+test('zero third-party requests', () => {
+  for (const f of [...PAGES, 'home.css', 'app.css', ...JS]) {
+    const text = read(f);
+    for (const m of text.matchAll(/https?:\/\/[^\s"'`)<>]+/g)) assert.equal(m[0], 'http://www.w3.org/2000/svg', `${f} mentions ${m[0]}`);
+    assert.ok(!/@import|@font-face|url\((?!["']?data:)|rel="(?:preconnect|dns-prefetch)"|sendBeacon|serviceWorker/.test(text), f);
   }
-  // every image sits inside an aria-hidden element (a small tag walk over the body)
-  const stack = [], VOID = new Set(['img', 'meta', 'link', 'input', 'br', 'hr']);
-  for (const [tag, close, name] of html.slice(html.indexOf('<body')).matchAll(/<(\/?)([a-z0-9]+)\b[^>]*>/g)) {
-    if (close) { stack.pop(); continue; }
-    const hidden = tag.includes('aria-hidden="true"') || stack.some((h) => h);
-    if (name === 'img') assert.ok(hidden, tag + ' is not inside an aria-hidden element');
-    if (!VOID.has(name) && !tag.endsWith('/>')) stack.push(hidden);
-  }
-  assert.equal(stack.length, 0, 'the tag walk ended balanced');
-  const dir = path.join(PUB, 'mascot'), files = fs.readdirSync(dir), each = files.map((f) => fs.statSync(path.join(dir, f)).size);
-  each.forEach((b, i) => assert.ok(b < 200 * 1000, `${files[i]} is ${b} bytes, keep each mascot under 200 KB (WebP or AVIF for generated art)`));
-  assert.ok(each.reduce((a, b) => a + b, 0) < 600 * 1000, 'all mascot images together stay under 600 KB');
+  assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|EventSource/.test(read('home.js')));
+  assert.deepEqual([...read('home.js').matchAll(/\bapi\('([^']+)'/g)].map((m) => m[1]), ['/api/site'], 'the home page asks the server for nothing else and never spends AI money');
+});
+
+test('images: decorative, sized, light; every file in public/mascot is used', () => {
+  const all = PAGES.map(read).join('\n');
+  for (const [tag] of all.matchAll(/<img [^>]*>/g)) { assert.match(tag, /src="\/mascot\/[\w-]+\.svg"/); assert.match(tag, /alt=""/); assert.match(tag, /width="\d+" height="\d+"/); }
+  for (const f of fs.readdirSync(path.join(PUB, 'mascot'))) assert.ok(all.includes('/mascot/' + f), f + ' is not used any more');
+  assert.ok(fs.statSync(path.join(PUB, 'og.jpg')).size < 250 * 1000, 'chat apps skip heavy preview images');
 });
 
 test('page weight stays within budget', () => {
-  const size = (f) => fs.statSync(path.join(PUB, f)).size, gz = (f) => zlib.gzipSync(fs.readFileSync(path.join(PUB, f)), { level: 9 }).length;
-  const files = ['index.html', 'style.css', 'home.css', 'common.js', 'home-i18n.js', 'home.js', 'home-fx.js', 'home-story.js', 'home-mini.js', 'home-motion.js'];
-  assert.deepEqual(JS.sort(), files.filter((f) => f.startsWith('home') && f.endsWith('.js')).sort(), 'every home page script is counted');
-  const raw = files.reduce((a, f) => a + size(f), 0), zipped = files.reduce((a, f) => a + gz(f), 0);
-  assert.ok(raw < 165 * 1000, `the home page is ${raw} bytes, the budget is about 165 KB (mascot images are counted separately)`);
-  assert.ok(zipped < 54 * 1000, `gzipped total is ${zipped} bytes`);
+  const files = ['index.html', 'style.css', 'app.css', 'home.css', 'common.js', ...JS], buf = files.map((f) => fs.readFileSync(path.join(PUB, f)));
+  const raw = buf.reduce((a, b) => a + b.length, 0), zipped = buf.reduce((a, b) => a + zlib.gzipSync(b, { level: 9 }).length, 0);
+  assert.deepEqual(fs.readdirSync(PUB).filter((f) => /^home.*\.js$/.test(f)).sort(), [...JS].sort(), 'every home page script is counted');
+  assert.ok(raw < 105 * 1000, `the home page is ${raw} bytes`); assert.ok(zipped < 38 * 1000, `gzipped total is ${zipped} bytes`);
 });
 
-test('every redirect that used to go to "/" now goes to the join and login page', () => {
-  for (const f of ['teacher.html', 'admin.html', 'course.html']) {
-    const text = read(f);
-    assert.ok(!/location = '\/'/.test(text), f + ' still redirects to /');
-    // teacher pages ask for the access code in a popup; the admin page still needs the email login
-    assert.ok(text.includes(f === 'admin.html' ? "location = '/join#teacher'" : 'await teacherGate()'), f + ' should ask who is there');
-  }
-  assert.match(read('teacher.html'), /await api\('\/api\/logout', 'POST'\); location = '\/join#teacher'/);
+test('sign-in and join: people land where they should', () => {
+  for (const f of ['teacher.html', 'course.html', 'library.html']) assert.ok(read(f).includes('await teacherGate()'), f + ' should ask who is there');
+  for (const f of ['teacher.html', 'admin.html', 'course.html', 'student.html']) assert.ok(!/location = '\/'|: '\/'\)/.test(read(f)), f + ' redirects to the home page');
+  for (const f of ['teacher.html', 'admin.html']) assert.match(read(f), /await api\('\/api\/logout', 'POST'\); location = '\/login'/, f);
+  for (const f of fs.readdirSync(PUB).filter((n) => n.endsWith('.html'))) assert.ok(!read(f).includes('/join#teacher'), f + ' still links to the old teacher entrance');
+  const login = read('login.html');
+  assert.match(login, /u\.origin === location\.origin\) return u\.href/, '?next= never leaves the site');
+  for (const a of ['autocomplete="name"', 'autocomplete="username"', "'new-password' : 'current-password'"]) assert.ok(login.includes(a), a);
   const student = read('student.html');
-  assert.ok(!/location = '\/'|: '\/'\)/.test(student), 'student.html still redirects to /');
   // a student who is logged out goes back to the room's invite link (just a nickname), not the class code form
   assert.match(student, /location = \(inv \? '\/join\/' \+ encodeURIComponent\(inv\) : '\/join'\) \+ \(closed \? '\?closed=1' : ''\)/);
   assert.match(student, /catch \(x\) \{ ended\(x\.code === 'room_closed'\);/);
   assert.ok(!/location = '\/join'/.test(student), 'student.html never drops the remembered invite link');
   assert.match(join, /<a href="\/join" data-t="haveCode">/);
-  assert.match(join, /location\.hash === '#teacher'/);
-  assert.match(join, /localStorage\.getItem\('avatar'\)/);
+  assert.match(join, /location\.hash === '#teacher'\) location\.replace\('\/login'\)/, 'old bookmarks of the teacher entrance still work');
+  assert.ok(!/id="login"|type="password"/.test(join), 'the join page is only for children');
 });
 
 // ---------- WCAG AA contrast of the colour tokens, light and dark ----------
@@ -167,35 +135,26 @@ function tokens() {
   const grab = (text) => Object.fromEntries([...text.matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{3,6})\b/g)].map((m) => [m[1], full(m[2])]));
   const style = fs.readFileSync(path.join(PUB, 'style.css'), 'utf8');
   const [lightStyle, darkStyle] = [style.match(/:root \{([^}]*)\}/)[1], style.match(/prefers-color-scheme: dark\) \{ :root \{([^}]*)\}/)[1]];
-  const [lightHome, darkHome] = [css.match(/:root \{([^}]*)\}/)[1], css.match(/prefers-color-scheme:dark\) \{ :root \{([^}]*)\}/)[1]];
-  const light = { ...grab(lightStyle), ...grab(lightHome) };
-  const dark = { ...light, ...grab(darkStyle), ...grab(darkHome) };
-  dark['--muted-h'] = dark['--muted']; // home.css: dark mode reuses --muted
-  return { light, dark };
+  const light = { ...grab(lightStyle), ...grab(css.match(/:root \{([^}]*)\}/)[1]) };
+  return { light, dark: { ...light, ...grab(darkStyle) } };
 }
 test('text and graphics meet WCAG AA in light and dark mode', () => {
-  const { light, dark } = tokens();
+  const { light, dark } = tokens(), aa = (what, fg, bg, min = 4.5) => assert.ok(ratio(fg, bg) >= min, `${what}: ${fg} on ${bg} is ${ratio(fg, bg).toFixed(2)}, needs ${min}`);
   for (const [theme, t] of Object.entries({ light, dark })) {
-    const g1 = darken(t['--brand'], 0.88), g2 = darken(t['--brand2'], 0.74); // button gradient behind white text
-    const text = [['--ink', '--bg'], ['--ink', '--card'], ['--ink', '--brand-soft'], ['--muted-h', '--bg'], ['--muted-h', '--card'], ['--muted-h', '--brand-soft'],
-      ['--link', '--bg'], ['--link', '--card'], ['--link', '--brand-soft'], ['--tg1', '--bg'], ['--tg2', '--bg'], ['--tg1', '--card'], ['--tg2', '--card'],
-      ['--warn-ink', '--warn'], ['--ok-ink', '--bg'], ['--ok-ink', '--card']];
-    for (const [fg, bg] of text) assert.ok(ratio(t[fg], t[bg]) >= 4.5, `${theme}: ${fg} on ${bg} is ${ratio(t[fg], t[bg]).toFixed(2)}, needs 4.5`);
-    for (const g of [g1, g2]) assert.ok(ratio('#ffffff', g) >= 4.5, `${theme}: white on ${g} is ${ratio('#ffffff', g).toFixed(2)}`);
-    assert.ok(ratio('#3b2fa8', '#ffffff') >= 4.5, 'white button label');
-    // graphics (stars, empty stars, the check mark) need 3:1
-    const star = theme === 'light' ? t['--star-line'] : t['--star'];
-    assert.ok(ratio(star, t['--card']) >= 3, `${theme}: star outline ${ratio(star, t['--card']).toFixed(2)}`);
-    assert.ok(ratio(t['--muted-h'], t['--card']) >= 3, `${theme}: empty star outline`);
-    assert.ok(ratio('#0b2a1b', t['--ok']) >= 4.5, `${theme}: check mark on green`);
+    for (const [fg, bg] of [['--ink', '--bg'], ['--ink', '--card'], ['--ink', '--brand-soft'], ['--muted', '--bg'], ['--muted', '--card'], ['--muted', '--brand-soft'],
+      ['--link', '--bg'], ['--link', '--card'], ['--link', '--brand-soft'], ['--bad-ink', '--card'], ['--warn-ink', '--warn']]) aa(`${theme} ${fg} on ${bg}`, t[fg], t[bg]);
+    for (const g of [darken(t['--brand'], 0.88), darken(t['--brand2'], 0.74)]) aa(theme + ' button label', '#ffffff', g);
   }
-  // the night sky (welcome, ideas, closing screen) is the same in both themes
-  const { light: n } = tokens();
-  for (const bg of ['--night', '--ground', '--n-card']) for (const fg of ['--n-ink', '--n-muted', '--n-link']) {
-    assert.ok(ratio(n[fg], n[bg]) >= 4.5, `night: ${fg} on ${bg} is ${ratio(n[fg], n[bg]).toFixed(2)}, needs 4.5`);
-  }
-  for (const g of ['#c4baff', '#8fd8ff']) assert.ok(ratio(g, n['--night']) >= 4.5, `night: gradient text ${g}`);
-  assert.ok(ratio('#1b1650', '#ffffff') >= 4.5, 'the mascot speech bubble');
+  // the night sky and the box on it look the same in both themes
+  for (const bg of ['--night', '--ground']) for (const fg of ['--n-ink', '--n-muted', '--n-link']) aa('night', light[fg], light[bg]);
+  for (const fg of ['--n-ink', '--n-muted', '--n-link']) aa('night, brightest corner', light[fg], '#42309d'); // 55% of the brand glow over the night colour
+  for (const fg of ['--p-ink', '--p-muted', '--p-err']) aa('the box', light[fg], light['--paper']);
+  aa('field border', '#877eae', '#ffffff', 3); aa('step number', '#2a2250', light['--sun']); aa('chat bubble', '#10291a', '#d9fdd3');
+  // result marks (app.css): the sign in the square is a graphic, 3:1
+  const app = read('app.css');
+  for (const k of ['right', 'second', 'retry', 'wrong']) { const m = app.match(new RegExp(`\\.mk\\.${k} \\{ background:(#\\w+); border-color:#\\w+; color:(#\\w+)`)); const full = (h) => (h.length === 4 ? '#' + [...h.slice(1)].map((c) => c + c).join('') : h); aa('mark ' + k, full(m[2]), full(m[1]), 3); }
+  // style.css colours ".hero .sub" for the join page; the home page must not use those names or its own colours lose
+  assert.ok(!/class="[^"]*\b(?:hero|sub)\b/.test(html));
 });
 
 test('the inline module script of every page parses (page scripts are not otherwise executed by these tests)', () => {

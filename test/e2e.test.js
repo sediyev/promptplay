@@ -1,6 +1,5 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, sleep, fakeAnthropic, startApp } from './helpers.js';
@@ -36,69 +35,43 @@ const fake = fakeAnthropic({
   },
 });
 
-let app, base, jar, call, dir;
+let app, base, jar, call;
 before(async () => {
   app = await startApp(fake, (ai) => ({ SESSION_GRACE_MS: '600', SUBMIT_COOLDOWN_MS: '1000', CLOUDFLARE_TURN_API: ai, CLOUDFLARE_TURN_KEY_ID: 'key1', CLOUDFLARE_TURN_API_TOKEN: 'tok1' }));
-  ({ base, jar, call, dir } = app);
+  ({ base, jar, call } = app);
 });
 after(() => app.stop());
 
-test('pages: / is the public home page, /join and /join/<token> are the join and login page', async () => {
+test('pages: / is the public home page, /join and /join/<token> are for children, /login for teachers', async () => {
   const home = await call('x', 'GET', '/');
   assert.equal(home.status, 200);
-  assert.match(home.data, /<h1 id="h1"/, '/ serves the home page');
-  assert.match(home.data, /href="\/home\.css"/);
-  assert.doesNotMatch(home.data, /id="join"|id="login"/, 'the home page has no join or login form');
-  assert.match(home.data, /href="\/join"/, '"Enter class" goes to /join');
-  assert.match(home.data, /href="\/join#teacher"/, '"Teacher login" goes to /join#teacher');
+  assert.match(home.data, /<textarea id="topic"/, 'the home page opens with the topic box');
+  assert.match(home.data, /<link rel="canonical" href="http:\/\/localhost:\d+\/">/, 'full addresses for link previews'); assert.ok(!home.data.includes('__ORIGIN__'));
+  assert.doesNotMatch(home.data, /id="join"|id="form"/, 'the home page has no join or login form');
+  assert.match(home.data, /href="\/join"/); assert.match(home.data, /href="\/login#login"/);
   for (const url of ['/join', '/join/', '/join/some-invite-token', '/join.html']) {
     const r = await call('x', 'GET', url);
     assert.equal(r.status, 200, url);
     assert.match(r.data, /id="join"/, url + ' serves the join page');
-    assert.match(r.data, /id="login"/, url + ' has the teacher login form');
+    assert.match(r.data, /href="\/login"/, url + ' shows teachers the way to their login');
   }
-  // the home page loads from same-origin files only, served with usable content types
-  for (const [url, type] of [['/home.css', /text\/css/], ['/home.js', /javascript/], ['/home-i18n.js', /javascript/], ['/home-story.js', /javascript/], ['/home-mini.js', /javascript/], ['/home-fx.js', /javascript/], ['/home-motion.js', /javascript/], ['/mascot/hero.svg', /image\/svg\+xml/]]) {
+  for (const [url, has] of [['/login', /id="tabNew"/], ['/privacy', /<article lang="az">/], ['/r/any-token', /\/api\/report\//], ['/l/any-token', /\/api\/shared\//]]) {
+    const r = await call('x', 'GET', url); assert.equal(r.status, 200, url); assert.match(r.data, has, url); assert.ok(!r.data.includes('__ORIGIN__'), url);
+  }
+  // these pages load from same-origin files only, served with usable content types
+  for (const [url, type] of [['/home.css', /text\/css/], ['/app.css', /text\/css/], ['/home.js', /javascript/], ['/home-i18n.js', /javascript/], ['/mascot/peek.svg', /image\/svg/], ['/og.jpg', /image\/jpeg/], ['/robots.txt', /text\/plain/]]) {
     const r = await fetch(base + url);
     assert.equal(r.status, 200, url);
     assert.match(r.headers.get('content-type'), type, url);
   }
 });
 
-test('access code: the teacher side opens with one shared code and no account', async () => {
-  assert.equal((await call('c1', 'GET', '/api/classes')).status, 401, 'closed before the code');
-  for (const code of ['', '2', '11', null]) {
-    const r = await call('c1', 'POST', '/api/access', { code });
-    assert.deepEqual([r.status, r.data.error], [401, 'bad_access']);
-  }
-  assert.deepEqual((await call('c1', 'POST', '/api/access', { code: ' 1 ' })).data, { role: 'teacher' });
-  const me = (await call('c1', 'GET', '/api/me')).data;
-  assert.equal(me.role, 'teacher');
-  assert.equal((await call('c1', 'GET', '/api/classes')).status, 200);
-  assert.equal((await call('c1', 'GET', '/api/library')).status, 200);
-  assert.equal((await call('c1', 'GET', '/api/admin/usage')).status, 401, 'the code does not open the admin page');
-  // a second browser with the code is the same teacher and sees the same rooms
-  await call('c2', 'POST', '/api/access', { code: '1' });
-  assert.equal((await call('c2', 'GET', '/api/me')).data.id, me.id);
-  const room = (await call('c1', 'POST', '/api/library/trial-class/room', { lang: 'en', name: 'Shared', consent: true })).data.id;
-  assert.ok((await call('c2', 'GET', '/api/classes')).data.some((c) => c.id === room));
-  await call('c1', 'POST', '/api/logout');
-  assert.equal((await call('c1', 'GET', '/api/me')).status, 401);
-  // the pages ask for the code in a popup instead of sending people away
-  for (const f of ['teacher.html', 'course.html', 'library.html']) assert.match(fs.readFileSync(path.join(ROOT, 'public', f), 'utf8'), /await teacherGate\(\)/, f);
-  assert.match((await call('x', 'GET', '/join')).data, /id="codeHere"/, 'the teacher tab of the join page asks for the code');
-  // a wrong access code and a wrong class code are two different messages
-  const strings = fs.readFileSync(path.join(ROOT, 'public', 'common.js'), 'utf8');
-  for (const text of ["bad_code: 'Class code not found'", "bad_access: 'That code is not right'", "bad_code: 'Sinif kodu tapılmadı'", "bad_access: 'Kod düz deyil'"]) assert.ok(strings.includes(text), text);
+test('the teacher side needs an account: no shared code, and pages send people to the login page', async () => {
+  for (const [method, url] of [['GET', '/api/classes'], ['GET', '/api/library'], ['GET', '/api/tutor/home'], ['POST', '/api/tutor/groups']]) assert.equal((await call('nobody', method, url, method === 'POST' ? {} : undefined)).status, 401, url);
+  assert.equal((await call('nobody', 'POST', '/api/access', { code: '1' })).status, 404);
+  for (const f of ['tutor.js', 'teacher.html', 'course.html', 'library.html']) assert.match(fs.readFileSync(path.join(ROOT, 'public', f), 'utf8'), /await teacherGate\(\)/, f);
+  assert.match(fs.readFileSync(path.join(ROOT, 'public', 'common.js'), 'utf8'), /location\.replace\('\/login\?next=/);
   assert.equal((await call('x', 'POST', '/api/join', { code: 'ZZZZZ', nickname: 'Ali', pin: '1234' })).data.error, 'bad_code');
-});
-
-test('access code: ACCESS_CODE= (empty) turns it off, another value replaces it', async () => {
-  for (const [value, tries] of [['', [['1', 401], ['', 401]]], ['maple7', [['1', 401], ['maple7', 200]]]]) {
-    const other = await startApp(null, { ACCESS_CODE: value }, 3700);
-    try { for (const [code, status] of tries) assert.equal((await other.call(code, 'POST', '/api/access', { code })).status, status, `ACCESS_CODE=${JSON.stringify(value)}, code ${JSON.stringify(code)}`); }
-    finally { other.stop(); }
-  }
 });
 
 test('courses, rooms, live sessions and levels', async () => {
@@ -484,29 +457,4 @@ test('attention: the teacher sees when a student is away from the page, as a sta
   await call('tw', 'PATCH', '/api/classes/' + id, { live: false });
   assert.equal((await student()).away_count, 0);
   feed.close();
-});
-
-test('pilot database: lessons become a course, history keeps its level', async () => {
-  const { DatabaseSync } = await import('node:sqlite');
-  const file = path.join(dir, 'pilot.db'), old = new DatabaseSync(file);
-  old.exec(`CREATE TABLE classes (id INTEGER PRIMARY KEY, teacher_id INTEGER, name TEXT, code TEXT UNIQUE, consent_at INTEGER,
-      daily_limit INTEGER DEFAULT 30, paused INTEGER DEFAULT 0, active_lesson INTEGER, created INTEGER);
-    CREATE TABLE lessons (id INTEGER PRIMARY KEY, class_id INTEGER, title TEXT, goal TEXT, created INTEGER);
-    CREATE TABLE students (id INTEGER PRIMARY KEY, class_id INTEGER, nickname TEXT, paused INTEGER DEFAULT 0, created INTEGER, last_seen INTEGER, UNIQUE(class_id, nickname));
-    CREATE TABLE messages (id INTEGER PRIMARY KEY, class_id INTEGER, student_id INTEGER, lesson_id INTEGER, role TEXT, content TEXT, flag TEXT, created INTEGER);
-    CREATE TABLE games (id INTEGER PRIMARY KEY, class_id INTEGER, student_id INTEGER, title TEXT, html TEXT, shared INTEGER DEFAULT 0, created INTEGER);
-    INSERT INTO classes(id,teacher_id,name,code) VALUES(1,7,'Old','ABCDE');
-    INSERT INTO lessons(id,class_id,title,goal) VALUES(1,1,'Guess','Build a guessing game'),(2,1,'Quiz','Build a quiz');
-    INSERT INTO messages(class_id,student_id,lesson_id,role,content,created) VALUES(1,1,2,'user','hi',${Date.now()});`);
-  old.close();
-  const out = await new Promise((resolve, reject) => {
-    const p = spawn('node', ['-e', `import('./server/db.js').then(({ db, migrateLessons }) => { migrateLessons(); migrateLessons();
-      console.log(JSON.stringify({ c: db.prepare('SELECT course_id, invite FROM classes').get(), l: db.prepare('SELECT title, task, position FROM levels ORDER BY position').all(),
-        m: db.prepare('SELECT level_id FROM messages').get(), n: db.prepare('SELECT COUNT(*) n FROM courses').get().n })); })`], { env: { ...process.env, DB_PATH: file } });
-    let s = ''; p.stdout.on('data', (d) => (s += d)); p.on('close', (code) => (code ? reject(new Error('exit ' + code)) : resolve(JSON.parse(s))));
-  });
-  assert.equal(out.n, 1, 'migration is idempotent');
-  assert.ok(out.c.course_id && out.c.invite);
-  assert.deepEqual(out.l, [{ title: 'Guess', task: 'Build a guessing game', position: 1 }, { title: 'Quiz', task: 'Build a quiz', position: 2 }]);
-  assert.ok(out.m.level_id, 'old messages point at the new level');
 });

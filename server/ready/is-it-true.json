@@ -1,0 +1,388 @@
+{
+ "slug": "is-it-true",
+ "order": 12,
+ "emoji": "🔎",
+ "subject": "computers",
+ "level": {
+  "az": "10-15 yaş",
+  "en": "10 to 15 years"
+ },
+ "title": {
+  "az": "Bu doğrudur? Yoxla!",
+  "en": "Is it true? Check it!"
+ },
+ "items": [
+  {
+   "type": "choice",
+   "q": {
+    "az": "Süni intellektin cavabı çox əmin səslənir. Bu o deməkdir ki, cavab doğrudur?",
+    "en": "An AI answer sounds very sure. Does that mean it is true?"
+   },
+   "options": {
+    "az": [
+     "Bəli, həmişə.",
+     "Xeyr, yenə də yoxlamaq lazımdır.",
+     "Bəli, əgər cavab uzundursa."
+    ],
+    "en": [
+     "Yes, always.",
+     "No, it still needs checking.",
+     "Yes, if the answer is long."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Xeyr, yenə də yoxlamaq lazımdır."
+    ],
+    "en": [
+     "No, it still needs checking."
+    ]
+   },
+   "hint": {
+    "az": "İnsan əmin danışıb səhv edə bilərmi?",
+    "en": "Can a person sound sure and still be wrong?"
+   },
+   "why": {
+    "az": "Əmin ton sübut deyil.",
+    "en": "A sure tone is not a proof."
+   }
+  },
+  {
+   "type": "gap",
+   "q": {
+    "az": "Süni intellekt yazır: \"Hörümçəyin altı ayağı var.\" Bu səhvdir. Hörümçəyin ___ ayağı var.",
+    "en": "An AI writes: \"A spider has six legs.\" That is wrong. A spider has ___ legs."
+   },
+   "answers": {
+    "az": [
+     "8",
+     "səkkiz"
+    ],
+    "en": [
+     "8",
+     "eight"
+    ]
+   },
+   "hint": {
+    "az": "Həşəratların altı ayağı olur. Hörümçək həşərat deyil.",
+    "en": "Insects have six. Spiders are not insects."
+   },
+   "why": {
+    "az": "Hörümçəyin səkkiz ayağı var. Kitaba qısa baxış bu səhvi göstərərdi.",
+    "en": "Spiders have eight legs. A quick look in a book would show the mistake."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Süni intellektin dediyi faktı yoxlamağın ən yaxşı yolu hansıdır?",
+    "en": "What is the best way to check a fact from an AI?"
+   },
+   "options": {
+    "az": [
+     "Onu ensiklopediya və dərslik kimi iki etibarlı mənbə ilə müqayisə etmək.",
+     "Həmin süni intellektdən əmin olub-olmadığını soruşmaq.",
+     "Neçə nəfərin bəyəndiyinə baxmaq."
+    ],
+    "en": [
+     "Compare it with two good sources, such as an encyclopedia and a textbook.",
+     "Ask the same AI if it is sure.",
+     "Look at how many people liked it."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Onu ensiklopediya və dərslik kimi iki etibarlı mənbə ilə müqayisə etmək."
+    ],
+    "en": [
+     "Compare it with two good sources, such as an encyclopedia and a textbook."
+    ]
+   },
+   "hint": {
+    "az": "Köməyi söhbətdən kənarda axtar.",
+    "en": "Look for help outside the chat."
+   },
+   "why": {
+    "az": "Bir-birindən asılı olmayan iki mənbə nadir hallarda eyni səhvi edir.",
+    "en": "Two sources that do not depend on each other rarely make the same mistake."
+   }
+  },
+  {
+   "type": "gap",
+   "q": {
+    "az": "Məlumatın götürüldüyü yer onun ___ adlanır.",
+    "en": "The place where a piece of information comes from is called its ___."
+   },
+   "answers": {
+    "az": [
+     "mənbəyi",
+     "mənbə",
+     "mənbəsi",
+     "qaynağı",
+     "qaynaq"
+    ],
+    "en": [
+     "source",
+     "origin"
+    ]
+   },
+   "hint": {
+    "az": "Bu, kitab, sayt və ya insan ola bilər.",
+    "en": "A book, a website or a person can be one."
+   },
+   "why": {
+    "az": "Həmişə soruş: mənbə nədir və ona etibar etmək olar?",
+    "en": "Always ask: what is the source, and can I trust it?"
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Süni intellekt bir kitab məsləhət görür, amma heç bir kitabxana və mağaza onu tanımır. Çox güman nə baş verib?",
+    "en": "An AI recommends a book, but no library or shop has ever heard of it. What most likely happened?"
+   },
+   "options": {
+    "az": [
+     "Bütün kitabxanalar səhv edir.",
+     "Bu kitab sirrdir.",
+     "Süni intellekt kitabı özündən uydurub."
+    ],
+    "en": [
+     "All the libraries are wrong.",
+     "The book is a secret.",
+     "The AI made the book up."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Süni intellekt kitabı özündən uydurub."
+    ],
+    "en": [
+     "The AI made the book up."
+    ]
+   },
+   "hint": {
+    "az": "Süni intellekt yalnız əsl kimi səslənən adlar yaza bilər.",
+    "en": "AI can write titles that only sound real."
+   },
+   "why": {
+    "az": "Uydurma kitablar və sitatlar süni intellektin tez-tez etdiyi səhvdir, ona görə onları yoxla.",
+    "en": "Made-up books and quotes are a common AI mistake, so look them up."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Bunlardan hansı şəklin süni intellektlə hazırlandığının əlaməti ola bilər?",
+    "en": "Which of these can be a sign that a picture was made by AI?"
+   },
+   "options": {
+    "az": [
+     "Şəkil rənglidir.",
+     "Lövhədəki yazı mənasızdır və kölgələr uyğun gəlmir.",
+     "Şəkil açıq havada çəkilib."
+    ],
+    "en": [
+     "The picture is in colour.",
+     "The writing on a sign is nonsense and the shadows do not match.",
+     "The picture was taken outdoors."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Lövhədəki yazı mənasızdır və kölgələr uyğun gəlmir."
+    ],
+    "en": [
+     "The writing on a sign is nonsense and the shadows do not match."
+    ]
+   },
+   "hint": {
+    "az": "Həqiqətdə mümkün olmayan bir şey axtar.",
+    "en": "Look for something that cannot happen in real life."
+   },
+   "why": {
+    "az": "Belə səhvlər xəbərdarlıqdır. Amma bir çox saxta şəkildə gözlə görünən səhv olmur.",
+    "en": "Mistakes like these are a warning. But many fake pictures have no visible mistakes."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Şəkil qüsursuz görünür, amma əsl olduğuna əmin deyilsən. Ən çox nə kömək edər?",
+    "en": "A picture looks perfect, but you are not sure it is real. What helps most?"
+   },
+   "options": {
+    "az": [
+     "ona daha böyük ekranda baxmaq",
+     "onu ilk dəfə kimin paylaşdığını tapmaq",
+     "rənglərini saymaq"
+    ],
+    "en": [
+     "looking at it on a bigger screen",
+     "finding out who published it first",
+     "counting its colours"
+    ]
+   },
+   "answers": {
+    "az": [
+     "onu ilk dəfə kimin paylaşdığını tapmaq"
+    ],
+    "en": [
+     "finding out who published it first"
+    ]
+   },
+   "hint": {
+    "az": "Burada təkcə gözünə güvənmək olmaz.",
+    "en": "Your eyes are not enough here."
+   },
+   "why": {
+    "az": "Şəklin haradan gəldiyi çox vaxt şəklin özündən daha çox şey deyir.",
+    "en": "Where a picture comes from often tells more than the picture itself."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "\"Dipfeyk\" (deepfake) nədir?",
+    "en": "What is a \"deepfake\"?"
+   },
+   "options": {
+    "az": [
+     "süni intellektlə hazırlanmış, əslində baş verməyən hadisəni göstərən video və ya səs",
+     "su altında çəkilmiş video",
+     "çox köhnə şəkil"
+    ],
+    "en": [
+     "a video or voice made with AI that shows something that never happened",
+     "a video filmed under water",
+     "a very old photo"
+    ]
+   },
+   "answers": {
+    "az": [
+     "süni intellektlə hazırlanmış, əslində baş verməyən hadisəni göstərən video və ya səs"
+    ],
+    "en": [
+     "a video or voice made with AI that shows something that never happened"
+    ]
+   },
+   "hint": {
+    "az": "İngiliscə \"fake\" saxta deməkdir.",
+    "en": "Fake means not real."
+   },
+   "why": {
+    "az": "Dipfeyk insanın heç vaxt demədiyi sözləri onun dilindən səsləndirə bilər.",
+    "en": "A deepfake can put words into the mouth of someone who never said them."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Məşhur bir adam haqqında şok video görürsən. İlk olaraq nə edirsən?",
+    "en": "You see a shocking video of a famous person. What do you do first?"
+   },
+   "options": {
+    "az": [
+     "Hamıya göndərirəm.",
+     "Əsəbi şərh yazıram.",
+     "Etibarlı xəbər saytlarının da bundan yazıb-yazmadığını yoxlayıram."
+    ],
+    "en": [
+     "I send it to everybody.",
+     "I write an angry comment.",
+     "I check if trusted news sites report it too."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Etibarlı xəbər saytlarının da bundan yazıb-yazmadığını yoxlayıram."
+    ],
+    "en": [
+     "I check if trusted news sites report it too."
+    ]
+   },
+   "hint": {
+    "az": "Paylaşmazdan əvvəl dayan.",
+    "en": "Stop before you share."
+   },
+   "why": {
+    "az": "Bu, doğru və vacibdirsə, ciddi xəbər saytları da yazacaq.",
+    "en": "If it is real and important, serious news sites will write about it."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Telefondakı səs əmininkinə oxşayır və təcili pul istəyir. Ağıllı addım hansıdır?",
+    "en": "A voice on the phone sounds like your uncle and asks for money quickly. What is the wise thing to do?"
+   },
+   "options": {
+    "az": [
+     "Pulu dərhal göndərmək.",
+     "Telefonu bağlayıb əminə öz nömrəsinə zəng etmək.",
+     "Bank kartının nömrəsini demək."
+    ],
+    "en": [
+     "Send the money at once.",
+     "Hang up and call your uncle on his usual number.",
+     "Give the bank card number."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Telefonu bağlayıb əminə öz nömrəsinə zəng etmək."
+    ],
+    "en": [
+     "Hang up and call your uncle on his usual number."
+    ]
+   },
+   "hint": {
+    "az": "Səsi süni intellektlə təqlid etmək olur.",
+    "en": "Voices can be copied with AI."
+   },
+   "why": {
+    "az": "Təqlid olunmuş səs əminin öz telefonuna cavab verə bilməz.",
+    "en": "A copied voice cannot answer your uncle's own phone."
+   }
+  },
+  {
+   "type": "short",
+   "q": {
+    "az": "Süni intellekt deyir: \"Xəzər dənizi dünyanın ən kiçik gölüdür.\" Bunu necə yoxlayarsan və həqiqət nədir?",
+    "en": "An AI tells you: \"The Caspian Sea is the smallest lake in the world.\" How would you check this, and what is the truth?"
+   },
+   "answers": {
+    "az": [
+     "Atlasa və ya ensiklopediyaya baxaram. Həqiqətdə Xəzər dənizi dünyanın ən böyük gölüdür."
+    ],
+    "en": [
+     "I would look in an atlas or an encyclopedia. The truth is that the Caspian Sea is the largest lake in the world."
+    ]
+   },
+   "hint": {
+    "az": "Bir mənbənin adını yaz, sonra düzgün faktı de.",
+    "en": "Name a source, then give the right fact."
+   },
+   "why": {
+    "az": "Atlas və ensiklopediya göstərir ki, Xəzər dünyanın ən böyük gölüdür. O qədər böyükdür ki, ona dəniz deyirlər.",
+    "en": "An atlas or an encyclopedia shows that the Caspian is the largest lake in the world, so big that it is called a sea."
+   }
+  },
+  {
+   "type": "build",
+   "q": {
+    "az": "Detektiv oyunu düzəlt. Oyunçu dörd qısa fakt oxuyur, üçü doğru, biri uydurmadır, və yalanı tapır. Əvvəlcə üç faktının həqiqətən doğru olduğunu yoxla, sonra onları AI köməkçiyə yaz.",
+    "en": "Make a detective game. The player reads four short facts, three true ones and one made-up one, and finds the false one. First check that your three facts are really true, then give them to the AI helper."
+   },
+   "make": "game",
+   "hint": {
+    "az": "Fikrini AI köməkçiyə öz sözlərinlə yaz, sonra dəyişiklik istə.",
+    "en": "Tell the AI helper your idea in your own words, then ask for changes."
+   },
+   "why": {
+    "az": "Oyunçunun uydurma faktı tapdığı oyun.",
+    "en": "A game where the player finds the made-up fact."
+   }
+  }
+ ]
+}

@@ -3,7 +3,8 @@ const DICT = {
     code: 'Class code', nickname: 'Nickname (not your real name!)', go: '🚀 Go',
     email: 'Email', password: 'Password', login: '🔑 Log in', logout: '🚪 Log out',
     bad_nick: 'Nickname is too short',
-    bad_login: 'Wrong email or password', bad_code: 'Class code not found', bad_access: 'That code is not right', accessTitle: 'Teacher entrance', accessHelp: 'No account needed. Write the access code.', accessCode: 'Access code', enter: 'Enter', toHome: '← Home page', withEmail: 'Log in with email (admin)',
+    bad_login: 'Wrong email or password', bad_code: 'Class code not found',
+    bad_name: 'Please write your name', bad_email: 'That email address does not look right', weak_password: 'The password needs at least 8 characters', too_many: 'Too many tries. Please wait a few minutes.', toHome: '← Home page',
     seen: '👀 Your teacher can see everything you write here, and whether this page is open in front of you.',
     placeholder: 'Type your message…', send: '📨 Send', left: 'messages left today',
     paused: '⏸️ Your teacher paused the class. Take a break and wait for them.',
@@ -34,7 +35,8 @@ const DICT = {
     code: 'Sinif kodu', nickname: 'Ləqəb (real adın yox!)', go: '🚀 Başla',
     email: 'E-poçt', password: 'Parol', login: '🔑 Daxil ol', logout: '🚪 Çıxış',
     bad_nick: 'Ləqəb çox qısadır',
-    bad_login: 'E-poçt və ya parol səhvdir', bad_code: 'Sinif kodu tapılmadı', bad_access: 'Kod düz deyil', accessTitle: 'Müəllim girişi', accessHelp: 'Hesab lazım deyil. Giriş kodunu yazın.', accessCode: 'Giriş kodu', enter: 'Daxil ol', toHome: '← Ana səhifə', withEmail: 'E-poçt ilə daxil ol (admin)',
+    bad_login: 'E-poçt və ya parol səhvdir', bad_code: 'Sinif kodu tapılmadı',
+    bad_name: 'Adınızı yazın', bad_email: 'E-poçt ünvanı düzgün görünmür', weak_password: 'Parol ən azı 8 simvol olmalıdır', too_many: 'Çox cəhd edildi. Bir neçə dəqiqə gözləyin.', toHome: '← Ana səhifə',
     seen: '👀 Müəllimin burada yazdığın hər şeyi və bu səhifənin qarşında açıq olub-olmadığını görə bilir.',
     placeholder: 'Mesajını yaz…', send: '📨 Göndər', left: 'mesaj qalıb (bu gün)',
     paused: '⏸️ Müəllim sinfi dayandırdı. Fasilə ver və gözlə.',
@@ -70,7 +72,8 @@ Object.assign(DICT.en, {
   bad_invite: 'This invite link is not valid. Ask your teacher for a new one.', sessionEnded: 'Your teacher ended the session. See you next time! 👋',
   newHere: 'New here? Pick a nickname and a PIN. Coming back? Use the same ones.',
   newHereLink: 'Write your nickname and pick an avatar. Coming back? Write the same nickname.',
-  nick_online: 'Someone with this nickname is in the lesson right now. Pick another one, or ask your teacher.',
+  nick_online: 'Someone with this nickname is in the lesson right now. Pick another one, or ask your teacher.', group_full: 'There is no more room in this group. Please tell your teacher.',
+  busy: 'One moment, the last one is still being answered. Then send it again.', lessons_full: 'You have 300 saved lessons, and more do not fit. Delete a few you no longer need, then try again.',
   use_link: 'This nickname joined with the invite link. Open the link your teacher sent to come back in.',
   waitStart: 'The lesson has not started yet. Write your nickname and press "Go": you will get in as soon as your teacher starts.',
   waiting: '⏳ Waiting for your teacher…',
@@ -110,7 +113,8 @@ Object.assign(DICT.az, {
   bad_invite: 'Bu dəvət linki etibarsızdır. Müəllimindən yenisini istə.', sessionEnded: 'Müəllim dərsi bitirdi. Növbəti dəfə görüşərik! 👋',
   newHere: 'Yenisən? Ləqəb və PIN seç. Qayıdırsan? Eynilərini yaz.',
   newHereLink: 'Ləqəbini yaz və avatar seç. Qayıdırsan? Eyni ləqəbi yaz.',
-  nick_online: 'Bu ləqəblə kimsə indi dərsdədir. Başqa ləqəb seç və ya müəllimindən soruş.',
+  nick_online: 'Bu ləqəblə kimsə indi dərsdədir. Başqa ləqəb seç və ya müəllimindən soruş.', group_full: 'Bu qrupda daha yer yoxdur. Müəlliminə de.',
+  busy: 'Bir az gözlə, əvvəlkinə hələ cavab yazılır. Sonra yenidən göndər.', lessons_full: 'Artıq 300 dərsiniz var, daha çox saxlamaq olmur. Lazım olmayan bir neçəsini silin, sonra yenidən cəhd edin.',
   use_link: 'Bu ləqəb dəvət linki ilə qoşulub. Geri qayıtmaq üçün müəllimin göndərdiyi linki aç.',
   waitStart: 'Dərs hələ başlamayıb. Ləqəbini yaz və «Başla» düyməsini bas: müəllim dərsi başladan kimi içəri girəcəksən.',
   waiting: '⏳ Müəllimi gözləyirik…',
@@ -186,43 +190,40 @@ export function applyI18n(root = document) {
   root.querySelectorAll('[data-aria]').forEach((e) => e.setAttribute('aria-label', t(e.dataset.aria)));
 }
 
-export async function api(url, method = 'GET', body) {
-  const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+export async function api(url, method = 'GET', body, more) { // more: other fetch options, such as keepalive
+  const r = await fetch(url, { ...more, method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(data.error || 'error'), { code: data.error, status: r.status });
   return data;
 }
+// Where the site's CONTACT leads: an email address, a phone number or a link.
+export const contactHref = (c) => (/^https?:\/\//.test(c) ? c : c.includes('@') ? 'mailto:' + c : 'tel:' + c.replace(/[^\d+]/g, ''));
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const $ = (s, r = document) => r.querySelector(s);
 // How a page starts: the texts are filled in and the language button (#lang) is wired.
 export function initPage() { applyI18n(); $('#lang').innerHTML = langHtml(); $('#lang').onclick = toggleLang; }
 
-// While the site is being tried out nobody needs an account: one shared code opens the teacher side (README "Access code").
-export function codeForm(done = () => location.reload()) {
-  const f = document.createElement('form');
-  f.innerHTML = `<label for="acode">${esc(t('accessCode'))}</label><input id="acode" type="password" inputmode="numeric" autocomplete="off" required>
-    <p class="err" role="alert"></p><button class="big" style="width:100%">${esc(t('enter'))}</button>`;
-  f.onsubmit = async (e) => {
-    e.preventDefault();
-    try { done(await api('/api/access', 'POST', { code: $('input', f).value })); } catch (x) { $('.err', f).textContent = t(x.code); $('input', f).select(); }
-  };
-  return f;
-}
-// Teacher pages start here. Signed in: the user comes back. Otherwise a popup asks for the code, and the page starts again once it is right.
+// Teacher pages start here: the signed-in user comes back, anyone else goes to the login page and returns afterwards.
 export async function teacherGate() {
   try { return await api('/api/me'); } catch {}
-  const d = Object.assign(document.createElement('dialog'), { className: 'modal' });
-  d.innerHTML = `<div class="small"><h2 style="margin:0">🔑 ${esc(t('accessTitle'))}</h2><p class="muted" style="margin:0">${esc(t('accessHelp'))}</p></div>`;
-  d.firstChild.append(codeForm(), Object.assign(document.createElement('a'), { href: '/', textContent: t('toHome') }));
-  d.oncancel = (e) => e.preventDefault(); // Escape would leave an empty page behind
-  document.body.append(d); d.showModal();
-  return new Promise(() => {}); // the rest of the page waits for the reload
+  location.replace('/login?next=' + encodeURIComponent(location.pathname + location.search));
+  return new Promise(() => {}); // the rest of the page never runs
 }
 
-export function onEvents(url, handler) {
-  const es = new EventSource(url); // browser auto-reconnects
+// A live stream of events. The browser opens it again by itself after a gap (the server ends every stream after some minutes). Nothing is sent
+// twice, so opened(again) runs each time it is open and the page asks for what it may have missed; `again` is false the first time.
+export function onEvents(url, handler, opened) {
+  const es = new EventSource(url); let again = false;
   es.onmessage = (e) => handler(JSON.parse(e.data));
+  es.onopen = () => { opened?.(again); again = true; };
   return es;
+}
+// A stream that is closed for good after an error was refused: out() when nobody is signed in any more (`who` says 401). Otherwise the site
+// was away for a moment, and the page starts again when it is back.
+export function whenRefused(es, who, out) {
+  es.onerror = () => setTimeout(() => {
+    if (es.readyState === EventSource.CLOSED) api(who).then(() => setTimeout(() => location.reload(), 3000), (x) => (x.status === 401 ? out() : setTimeout(es.onerror, 4000)));
+  }, 500);
 }
 
 // Last complete ```html (or ```creation) block in an AI reply, or null

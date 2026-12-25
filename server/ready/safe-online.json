@@ -1,0 +1,388 @@
+{
+ "slug": "safe-online",
+ "order": 8,
+ "emoji": "🛡️",
+ "subject": "computers",
+ "level": {
+  "az": "9-13 yaş",
+  "en": "9 to 13 years"
+ },
+ "title": {
+  "az": "İnternetdə təhlükəsizlik",
+  "en": "Stay safe online"
+ },
+ "items": [
+  {
+   "type": "choice",
+   "q": {
+    "az": "Hansı parol ən güclüdür?",
+    "en": "Which password is the strongest?"
+   },
+   "options": {
+    "az": [
+     "12345678",
+     "leyla2015",
+     "Yasil7Tramvay!Ay4Cay"
+    ],
+    "en": [
+     "12345678",
+     "leyla2015",
+     "Green7Tram!Moon4River"
+    ]
+   },
+   "answers": {
+    "az": [
+     "Yasil7Tramvay!Ay4Cay"
+    ],
+    "en": [
+     "Green7Tram!Moon4River"
+    ]
+   },
+   "hint": {
+    "az": "Uzun olması yaxşıdır. Adları və sadə rəqəmləri tapmaq asandır.",
+    "en": "Long is good. Names and simple numbers are easy to guess."
+   },
+   "why": {
+    "az": "O, uzundur və sözlər, rəqəmlər, işarə qarışıqdır.",
+    "en": "It is long and mixes words, numbers and a sign."
+   }
+  },
+  {
+   "type": "gap",
+   "q": {
+    "az": "Hesabını açan gizli söz və ya ifadə ___ adlanır.",
+    "en": "The secret word or phrase that opens your account is called a ___."
+   },
+   "answers": {
+    "az": [
+     "parol",
+     "şifrə"
+    ],
+    "en": [
+     "password",
+     "passphrase",
+     "passcode"
+    ]
+   },
+   "hint": {
+    "az": "Hesaba daxil olanda onu yazırsan.",
+    "en": "You type it when you log in."
+   },
+   "why": {
+    "az": "Parol evin açarı kimidir: onu yad adama vermirsən.",
+    "en": "A password is like the key to your home: you do not give it to strangers."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Hesabının parolunu kim bilə bilər?",
+    "en": "Who may know the password of your account?"
+   },
+   "options": {
+    "az": [
+     "ən yaxın dostum",
+     "valideynlərim",
+     "nəzakətlə soruşan hər kəs"
+    ],
+    "en": [
+     "my best friend",
+     "my parents",
+     "anyone who asks nicely"
+    ]
+   },
+   "answers": {
+    "az": [
+     "valideynlərim"
+    ],
+    "en": [
+     "my parents"
+    ]
+   },
+   "hint": {
+    "az": "Evdə sənə kim qayğı göstərir?",
+    "en": "Who looks after you at home?"
+   },
+   "why": {
+    "az": "Yalnız valideynlərin. Yaxşı dost da onu bilmədən başqasına deyə bilər.",
+    "en": "Only your parents. Even a good friend can share it by mistake."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Yalnız onlayn oyundan tanıdığın biri ev ünvanını soruşur. Nə edirsən?",
+    "en": "Someone you know only from an online game asks for your home address. What do you do?"
+   },
+   "options": {
+    "az": [
+     "Göndərirəm, çünki hər gün birlikdə oynayırıq.",
+     "Yalnız küçənin adını yazıram.",
+     "Göndərmirəm və etibar etdiyim böyüyə deyirəm."
+    ],
+    "en": [
+     "I send it, because we play every day.",
+     "I send only the name of my street.",
+     "I don't send it and I tell an adult I trust."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Göndərmirəm və etibar etdiyim böyüyə deyirəm."
+    ],
+    "en": [
+     "I don't send it and I tell an adult I trust."
+    ]
+   },
+   "hint": {
+    "az": "O biri tərəfdə kimin olduğunu doğrudan bilirsən?",
+    "en": "Do you really know who is on the other side?"
+   },
+   "why": {
+    "az": "İnternetdə insan özünü istədiyi kimi təqdim edə bilər. Ünvanın gizli qalmalıdır.",
+    "en": "Online, a person can pretend to be anyone. Your address stays private."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Belə mesaj gəlir: \"Telefon udmusan! 5 dəqiqə ərzində bura bas.\" Bu, çox güman nədir?",
+    "en": "A message says: \"You won a phone! Click here in the next 5 minutes.\" What is it most likely?"
+   },
+   "options": {
+    "az": [
+     "məlumat və ya pul oğurlamaq üçün hiylə",
+     "əsl hədiyyə",
+     "məktəbindən gələn mesaj"
+    ],
+    "en": [
+     "a trick to steal data or money",
+     "a real prize",
+     "a message from your school"
+    ]
+   },
+   "answers": {
+    "az": [
+     "məlumat və ya pul oğurlamaq üçün hiylə"
+    ],
+    "en": [
+     "a trick to steal data or money"
+    ]
+   },
+   "hint": {
+    "az": "Niyə səni tələsdirir?",
+    "en": "Why does it want you to hurry?"
+   },
+   "why": {
+    "az": "Gözlənilməz hədiyyə və tələsdirmək hiylənin iki tipik əlamətidir.",
+    "en": "A surprise prize and a hurry are two typical signs of a trick."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "\"Fişinq\" (phishing) nədir?",
+    "en": "What is \"phishing\"?"
+   },
+   "options": {
+    "az": [
+     "balıq tutmaq haqqında oyun",
+     "parolunu və ya pulunu ələ keçirməyə çalışan saxta mesaj",
+     "interneti sürətləndirən proqram"
+    ],
+    "en": [
+     "a game about catching fish",
+     "a fake message that tries to get your password or money",
+     "a program that makes the internet faster"
+    ]
+   },
+   "answers": {
+    "az": [
+     "parolunu və ya pulunu ələ keçirməyə çalışan saxta mesaj"
+    ],
+    "en": [
+     "a fake message that tries to get your password or money"
+    ]
+   },
+   "hint": {
+    "az": "İngiliscə \"balıq tutmaq\" sözünə oxşayır: kimsə yem atır və gözləyir.",
+    "en": "It sounds like fishing: somebody throws bait and waits."
+   },
+   "why": {
+    "az": "Saxta mesaj yemdir. Parolunu yazsan, oğru onu ələ keçirir.",
+    "en": "The fake message is the bait. If you type your password, the thief gets it."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Telefonuna giriş kodu gəldi. Dostun yazır: \"Tez ol, o kodu mənə göndər!\" Nə edirsən?",
+    "en": "A login code comes to your phone. A friend writes: \"Quick, send me that code!\" What now?"
+   },
+   "options": {
+    "az": [
+     "Göndərmirəm və dostuma zəng edib soruşuram.",
+     "Göndərirəm, bu sadəcə rəqəmdir.",
+     "Qrup söhbətində paylaşıram."
+    ],
+    "en": [
+     "I don't send it, and I call my friend to check.",
+     "I send it, it is only a number.",
+     "I post it in the group chat."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Göndərmirəm və dostuma zəng edib soruşuram."
+    ],
+    "en": [
+     "I don't send it, and I call my friend to check."
+    ]
+   },
+   "hint": {
+    "az": "Bəlkə yazan heç dostun deyil.",
+    "en": "Maybe it is not your friend who is writing."
+   },
+   "why": {
+    "az": "Bu kod sənin hesabını açır. Dostunun hesabı artıq oğurlanmış ola bilər.",
+    "en": "The code opens your account. The friend's account may be stolen already."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "İkiaddımlı giriş nə üçündür?",
+    "en": "What is two-step login for?"
+   },
+   "options": {
+    "az": [
+     "Parolu qısaldır.",
+     "Dostların hesabından istifadə etməsinə imkan verir.",
+     "Parolunu bilən oğru ikinci təsdiq olmadan yenə daxil ola bilmir."
+    ],
+    "en": [
+     "It makes the password shorter.",
+     "It lets friends use your account.",
+     "A thief who knows your password still cannot get in without a second proof."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Parolunu bilən oğru ikinci təsdiq olmadan yenə daxil ola bilmir."
+    ],
+    "en": [
+     "A thief who knows your password still cannot get in without a second proof."
+    ]
+   },
+   "hint": {
+    "az": "Bu, qapıda ikinci kilid kimidir.",
+    "en": "It is like a second lock on the door."
+   },
+   "why": {
+    "az": "Kod kimi ikinci addım yalnız parolu bilən adamı dayandırır.",
+    "en": "The second step, such as a code, stops someone who only has the password."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Hamının gördüyü profildə hansını göstərmək təhlükəsizdir?",
+    "en": "Which one is safe to show in a public profile?"
+   },
+   "options": {
+    "az": [
+     "ev ünvanım",
+     "çəkdiyim rəsm",
+     "məktəbim və sinfim"
+    ],
+    "en": [
+     "my home address",
+     "a drawing I made",
+     "my school and class"
+    ]
+   },
+   "answers": {
+    "az": [
+     "çəkdiyim rəsm"
+    ],
+    "en": [
+     "a drawing I made"
+    ]
+   },
+   "hint": {
+    "az": "Hansı yad adama səni tapmağa kömək etmir?",
+    "en": "Which one does not help a stranger to find you?"
+   },
+   "why": {
+    "az": "Ünvan və məktəb yad adama harada olduğunu göstərir. Rəsm isə göstərmir.",
+    "en": "An address or a school tells strangers where you are. A drawing does not."
+   }
+  },
+  {
+   "type": "gap",
+   "q": {
+    "az": "İnternetdə nəsə səni qorxudursa, onu bağla və etibar etdiyin ___ (böyük) danış.",
+    "en": "If something online scares you, close it and tell an ___ (a grown-up person) you trust."
+   },
+   "answers": {
+    "az": [
+     "böyüyə",
+     "böyüklərə",
+     "bir böyüyə",
+     "böyük adama",
+     "böyüyünə"
+    ],
+    "en": [
+     "adult"
+    ]
+   },
+   "hint": {
+    "az": "Bu, valideyn, müəllim və ya xala ola bilər.",
+    "en": "It can be a parent, a teacher or an aunt."
+   },
+   "why": {
+    "az": "Bu heç vaxt sənin günahın deyil və böyüklər sənə kömək edə bilər.",
+    "en": "It is never your fault, and an adult can help you."
+   }
+  },
+  {
+   "type": "short",
+   "q": {
+    "az": "Kimsə sənə hər gün pis sözlər yazır. Nə edə bilərsən? İki addım yaz.",
+    "en": "Somebody writes mean messages to you every day. What can you do? Write two steps."
+   },
+   "answers": {
+    "az": [
+     "Cavab yazmıram, mesajları saxlayıram və o adamı bloklayıram. Sonra valideynimə və ya müəllimimə deyirəm."
+    ],
+    "en": [
+     "I do not answer, I save the messages and block the person. Then I tell my parents or my teacher."
+    ]
+   },
+   "hint": {
+    "az": "Bloklama düyməsini və sənə kömək edə biləcək insanları düşün.",
+    "en": "Think of the block button and of people who can help."
+   },
+   "why": {
+    "az": "Cavab vermə, mesajları saxla, o adamı blokla və böyüyə de.",
+    "en": "Do not answer, keep the messages, block the person and tell an adult."
+   }
+  },
+  {
+   "type": "build",
+   "q": {
+    "az": "\"Mənim beş internet qaydam\" adlı plakat kartı hazırla. Qaydaları öz sözlərinlə yaz və yadda asan qalan bir qısa cümlə əlavə et.",
+    "en": "Make a poster card with the title \"My five internet rules\". Write the rules in your own words, and add one short sentence that is easy to remember."
+   },
+   "make": "creation",
+   "hint": {
+    "az": "Fikrini AI köməkçiyə öz sözlərinlə yaz, sonra dəyişiklik istə.",
+    "en": "Tell the AI helper your idea in your own words, then ask for changes."
+   },
+   "why": {
+    "az": "Beş aydın təhlükəsizlik qaydası olan kart.",
+    "en": "A card with five clear safety rules."
+   }
+  }
+ ]
+}

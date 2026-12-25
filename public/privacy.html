@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PromptPlay: məxfilik, privacy</title><meta name="description" content="PromptPlay hansı məlumatı saxlayır, nə qədər saxlayır və kim görür. What PromptPlay stores, for how long and who sees it.">
+<link rel="canonical" href="__ORIGIN__/privacy">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/app.css">
+<style>html[lang=az] article[lang=en], html[lang=en] article[lang=az] { display:none; } .page { max-width:680px; } h1 { font-size:2rem; } h2 { margin:1.8rem 0 .4rem; } li { margin:.35rem 0; } ul { padding-left:1.2em; margin:.4rem 0; }</style></head>
+<body>
+<div class="top"><a class="logo" href="/">🎮 PromptPlay</a><span class="grow"></span><button class="ghost" id="lang"></button></div>
+<main class="page">
+<!-- True to the code: server/db.js (what is stored, purgeOld), server/tutor-ai.js and server/ai.js (what the AI gets). Change both languages together. -->
+<article lang="az">
+  <h1>Məxfilik</h1>
+  <p class="lead">Qısaca: uşaqların əsl adı lazım deyil, reklam və izləmə yoxdur, uşaqla bağlı hər şeyi müəllim silə bilər.</p>
+  <h2>Nə saxlanılır</h2>
+  <ul>
+    <li><b>Müəllim:</b> ad, e-poçt, parol (özü yox, yalnız geri oxunmayan forması), hazırladığı dərslər və qruplar.</li>
+    <li><b>Uşaq:</b> ləqəb, avatar, tapşırıqlara cavabları və nəticələri, süni intellektlə yazışması, düzəltdiyi oyun və kartlar, valideyn üçün yazılan məktub, son giriş vaxtı.</li>
+  </ul>
+  <p>Uşaqdan əsl ad, ünvan, məktəb və ya telefon nömrəsi istəmirik. Uşaqlar ləqəb seçməlidir.</p>
+  <h2>Nə üçün</h2>
+  <p>Dərsi keçmək, müəllimə kimin harada çətinlik çəkdiyini göstərmək, valideynə nəticəni çatdırmaq və uşağın səhvlərindən ev tapşırığı hazırlamaq üçün. Başqa məqsədlə istifadə olunmur.</p>
+  <h2>Süni intellekt nə alır</h2>
+  <p>Tapşırıqları yazmaq, qısa cavabları yoxlamaq, valideyn məktubunu hazırlamaq və uşaqla yazışmaq üçün mətnlər Anthropic şirkətinin süni intellektinə göndərilir. Bunlar müəllimin yazdığı mövzu və qrup haqqında qeydi, uşağın cavabları və mesajları, məktub üçün isə həm də uşağın ləqəbidir. E-poçt və parol göndərilmir.</p>
+  <h2>Kim görür</h2>
+  <ul>
+    <li>Müəllim öz qruplarındakı hər şeyi görür: cavabları, yazışmaları, uşağın səhifəsinin açıq olub-olmadığını.</li>
+    <li>Valideyn linki bir uşağın bir dərsini göstərir. Linki olan hər kəs onu aça bilər, ona görə onu yalnız valideynə göndərin.</li>
+    <li>Müəllim öz dərsini linklə paylaşsa, linki açanlar sualları və müəllimin adını görür. Uşaqlar haqqında heç nə görünmür.</li>
+    <li>Saytı idarə edənlər texniki səbəblə məlumat bazasına çıxış əldə edə bilər. Sayt Vercel, məlumat bazası isə Neon şirkətinin Frankfurtdakı (Almaniya) serverlərində işləyir.</li>
+    <li>Video zənglər yazılmır.</li>
+  </ul>
+  <h2>Nə qədər saxlanılır</h2>
+  <ul>
+    <li>Müəllimin qrupundakı nəticələr müəllim silənə qədər, ya da uşaq 180 gün ərzində daxil olmayana qədər saxlanılır.</li>
+    <li>Süni intellektlə yazışma adətən 30 gündən sonra silinir.</li>
+    <li>Digər kurs otaqlarında uşağın məlumatları 30 gün daxil olmadıqda silinir.</li>
+  </ul>
+  <h2>Necə silmək olar</h2>
+  <p>Müəllim istənilən vaxt uşağı və ya bütün qrupu silə bilər. Onda cavablar, yazışmalar, işlər və valideyn linkləri də silinir. Valideyn bunu müəllimdən istəyə bilər.<span class="contact" hidden> Bizə yazın: <a></a></span></p>
+  <h2>Reklam və izləmə</h2>
+  <p>Reklam yoxdur, izləmə proqramı yoxdur. Kuki faylı yalnız daxil olduğunuzu yadda saxlamaq üçündür. Dil, ləqəb və avatar seçimi öz cihazınızda qalır.</p>
+</article>
+<article lang="en">
+  <h1>Privacy</h1>
+  <p class="lead">In short: children do not need to give their real name, there are no ads and no tracking, and the teacher can delete everything about a child.</p>
+  <h2>What is stored</h2>
+  <ul>
+    <li><b>Teacher:</b> name, email, password (only a scrambled form of it, never the password itself), the lessons and groups they make.</li>
+    <li><b>Child:</b> nickname, avatar, answers and results, messages with the AI helper, games and cards they make, the note written for the parent, the time of the last visit.</li>
+  </ul>
+  <p>We do not ask children for their real name, address, school or phone number. Children should pick a nickname.</p>
+  <h2>What it is for</h2>
+  <p>To run the lesson, to show the teacher who finds what difficult, to tell the parent how it went and to make homework from the child’s mistakes. It is not used for anything else.</p>
+  <h2>What the AI receives</h2>
+  <p>To write exercises, check short answers, write the note for the parent and chat with the child, text is sent to the AI of the company Anthropic. This is the topic and the group note the teacher typed, the child’s answers and messages and, for the parent’s note, the child’s nickname. Email addresses and passwords are not sent.</p>
+  <h2>Who can see it</h2>
+  <ul>
+    <li>The teacher sees everything in their own groups: answers, messages, and whether the child has the page open.</li>
+    <li>A parent link shows one lesson of one child. Anyone who has the link can open it, so send it only to the parent.</li>
+    <li>If a teacher shares a lesson with a link, whoever opens it sees the questions and the teacher’s name. Nothing about children is shown.</li>
+    <li>The people who run the site can reach the database for technical reasons. The site runs on servers of the company Vercel and the database on servers of the company Neon, both in Frankfurt, Germany.</li>
+    <li>Video calls are not recorded.</li>
+  </ul>
+  <h2>How long it is kept</h2>
+  <ul>
+    <li>Results in a teacher’s group stay until the teacher deletes them or the child has not come back for 180 days.</li>
+    <li>Messages with the AI helper are normally deleted after 30 days.</li>
+    <li>In the other course rooms, a child’s data is deleted after 30 days without a visit.</li>
+  </ul>
+  <h2>How to have it deleted</h2>
+  <p>A teacher can remove a child or a whole group at any time. That also deletes the answers, messages, creations and parent links. Parents can ask the teacher to do this.<span class="contact" hidden> Write to us: <a></a></span></p>
+  <h2>Ads and tracking</h2>
+  <p>There are no ads and no tracking software. The only cookie remembers that you are logged in. Your language, nickname and avatar choice stay on your own device.</p>
+</article>
+</main>
+<script type="module">
+import { api, initPage, contactHref } from '/common.js';
+initPage();
+api('/api/site').then(({ contact }) => {
+  if (!contact) return;
+  for (const s of document.querySelectorAll('.contact')) { s.hidden = false; Object.assign(s.querySelector('a'), { href: contactHref(contact), textContent: contact.replace(/^https?:\/\//, '') }); }
+}).catch(() => {});
+</script></body></html>

@@ -1,0 +1,375 @@
+{
+ "slug": "what-is-ai",
+ "order": 10,
+ "emoji": "🤖",
+ "subject": "computers",
+ "level": {
+  "az": "10-14 yaş",
+  "en": "10 to 14 years"
+ },
+ "title": {
+  "az": "Süni intellekt nədir?",
+  "en": "What is AI?"
+ },
+ "items": [
+  {
+   "type": "choice",
+   "q": {
+    "az": "Bunlardan hansında süni intellekt işləyir?",
+    "en": "Which of these uses AI?"
+   },
+   "options": {
+    "az": [
+     "taxta xətkeş",
+     "adi işıq açarı",
+     "şəkildəki heyvanı tanıyan proqram"
+    ],
+    "en": [
+     "a wooden ruler",
+     "an ordinary light switch",
+     "an app that recognises the animal in your photo"
+    ]
+   },
+   "answers": {
+    "az": [
+     "şəkildəki heyvanı tanıyan proqram"
+    ],
+    "en": [
+     "an app that recognises the animal in your photo"
+    ]
+   },
+   "hint": {
+    "az": "Hansı nəyisə tanımalıdır?",
+    "en": "Which one has to recognise something?"
+   },
+   "why": {
+    "az": "Şəkildə nə olduğunu tanımaq süni intellektin tipik işidir.",
+    "en": "Recognising things in pictures is a typical job for AI."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Süni intellekt pişiyi itdən ayırmağı necə öyrənir?",
+    "en": "How does an AI learn to tell cats from dogs?"
+   },
+   "options": {
+    "az": [
+     "Çoxlu nümunəyə baxır və qanunauyğunluq tapır.",
+     "Kimsə dünyadakı hər pişik üçün qayda yazır.",
+     "Bu biliklə doğulur."
+    ],
+    "en": [
+     "It looks at many examples and finds patterns.",
+     "Someone writes a rule for every cat in the world.",
+     "It is born with this knowledge."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Çoxlu nümunəyə baxır və qanunauyğunluq tapır."
+    ],
+    "en": [
+     "It looks at many examples and finds patterns."
+    ]
+   },
+   "hint": {
+    "az": "Sən kiçik olanda bunu necə öyrənmisən?",
+    "en": "How did you learn it when you were small?"
+   },
+   "why": {
+    "az": "O, adı yazılmış minlərlə şəklə baxır və ortaq cəhətləri öyrənir.",
+    "en": "It sees thousands of pictures with the right names and learns what they have in common."
+   }
+  },
+  {
+   "type": "gap",
+   "q": {
+    "az": "Süni intellektin öyrəndiyi mətn və şəkillərə təlim ___ deyilir.",
+    "en": "The texts and pictures an AI learns from are called training ___."
+   },
+   "answers": {
+    "az": [
+     "məlumatları",
+     "məlumatı",
+     "məlumat",
+     "məlumatlar",
+     "verilənləri",
+     "datası",
+     "data",
+     "materialları",
+     "materialı",
+     "nümunələri"
+    ],
+    "en": [
+     "data",
+     "dataset",
+     "data set",
+     "set",
+     "examples",
+     "material",
+     "materials"
+    ]
+   },
+   "hint": {
+    "az": "Bu söz \"informasiya\" sözünün sinonimidir və m hərfi ilə başlayır.",
+    "en": "Another word for information, four letters."
+   },
+   "why": {
+    "az": "Təlim məlumatları süni intellektin öyrəndiyi hər şeydir.",
+    "en": "Training data is everything the AI learned from."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Süni intellekt söhbətdə cavabı necə yazır?",
+    "en": "How does an AI chat helper write its answer?"
+   },
+   "options": {
+    "az": [
+     "Ofisdə oturan adamdan soruşur.",
+     "Öyrəndiyi qanunauyğunluqlara əsasən mətni hissə-hissə proqnozlaşdırır.",
+     "Həmişə internetdən bir səhifəni köçürür."
+    ],
+    "en": [
+     "It asks a person in an office.",
+     "It predicts the text piece by piece, using patterns it learned.",
+     "It always copies one page from the internet."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Öyrəndiyi qanunauyğunluqlara əsasən mətni hissə-hissə proqnozlaşdırır."
+    ],
+    "en": [
+     "It predicts the text piece by piece, using patterns it learned."
+    ]
+   },
+   "hint": {
+    "az": "Telefon klaviaturasının söz təklif etməsinə bir az oxşayır.",
+    "en": "It is a little like the word suggestions on a phone keyboard."
+   },
+   "why": {
+    "az": "Belə süni intellektə dil modeli deyilir. O, hər dəfə davamına nəyin uyğun gəldiyini hesablayır.",
+    "en": "Such an AI is called a language model. Again and again it works out what fits next."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Cümləni dil modeli kimi, ən ehtimallı sözlə bitir: \"Gecə göydə ay və ... görünür\"",
+    "en": "Finish the sentence like a language model, with the most likely word: \"At night we can see the moon and the ...\""
+   },
+   "options": {
+    "az": [
+     "qaşıqlar",
+     "ulduzlar",
+     "ayaqqabılar"
+    ],
+    "en": [
+     "spoons",
+     "stars",
+     "shoes"
+    ]
+   },
+   "answers": {
+    "az": [
+     "ulduzlar"
+    ],
+    "en": [
+     "stars"
+    ]
+   },
+   "hint": {
+    "az": "Belə cümlələrdə ən çox hansı sözə rast gəlmisən?",
+    "en": "Which word have you seen most often in such sentences?"
+   },
+   "why": {
+    "az": "Mətnlərdə ay sözündən sonra çox vaxt ulduzlar gəlir, ona görə ən ehtimallı söz budur.",
+    "en": "Stars often comes after the moon in texts, so it is the most likely word."
+   }
+  },
+  {
+   "type": "gap",
+   "q": {
+    "az": "Süni intellekt insan deyil və hissləri yoxdur. O, kompüter ___.",
+    "en": "An AI is not a person and has no feelings. It is a computer ___."
+   },
+   "answers": {
+    "az": [
+     "proqramıdır",
+     "proqramı",
+     "proqram",
+     "programıdır",
+     "programı",
+     "sistemidir",
+     "sistemi",
+     "modelidir",
+     "modeli"
+    ],
+    "en": [
+     "program",
+     "programme",
+     "system",
+     "software",
+     "model",
+     "app",
+     "tool"
+    ]
+   },
+   "hint": {
+    "az": "Oyun və brauzer də belədir.",
+    "en": "A game or a browser is one too."
+   },
+   "why": {
+    "az": "O, mehriban sözlər yaza bilər, amma heç nə hiss etmir. O, proqramdır.",
+    "en": "It can write kind words, but it does not feel anything. It is a program."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Süni intellektin \"hallüsinasiyası\" nədir?",
+    "en": "What is an AI \"hallucination\"?"
+   },
+   "options": {
+    "az": [
+     "kompüterin gecə gördüyü yuxu",
+     "çox gözəl şəkil",
+     "doğru kimi səslənən, amma uydurma cavab"
+    ],
+    "en": [
+     "a dream the computer has at night",
+     "a very beautiful picture",
+     "an answer that sounds right but is made up"
+    ]
+   },
+   "answers": {
+    "az": [
+     "doğru kimi səslənən, amma uydurma cavab"
+    ],
+    "en": [
+     "an answer that sounds right but is made up"
+    ]
+   },
+   "hint": {
+    "az": "Bunun səhvlərlə əlaqəsi var.",
+    "en": "It has to do with mistakes."
+   },
+   "why": {
+    "az": "Süni intellekt uyğun səslənən mətn yazır və bəzən bu mətn sadəcə doğru olmur.",
+    "en": "The AI writes text that fits well, and sometimes that text is simply not true."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Süni intellekt səhv cavab verir, amma çox əmin danışır. Niyə?",
+    "en": "An AI gives a wrong answer and sounds very sure. Why?"
+   },
+   "options": {
+    "az": [
+     "Ehtimallı görünəni yazır, bu isə həmişə doğru olmur.",
+     "Səni aldatmaq istəyir.",
+     "Süni intellekt heç vaxt səhv etmir."
+    ],
+    "en": [
+     "It writes what sounds likely, and that is not always true.",
+     "It wants to trick you.",
+     "AI answers are never wrong."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Ehtimallı görünəni yazır, bu isə həmişə doğru olmur."
+    ],
+    "en": [
+     "It writes what sounds likely, and that is not always true."
+    ]
+   },
+   "hint": {
+    "az": "Necə yazdığını xatırla: proqnozlaşdırır.",
+    "en": "Remember how it writes: it predicts."
+   },
+   "why": {
+    "az": "Əmin ton yalnız yazı tərzidir. O, heç nəyi sübut etmir.",
+    "en": "The sure tone is only a style of writing. It does not prove anything."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Süni intellekt yalnız ağ qu quşlarının şəklini görüb. İndi ona qara qu quşu göstərilir. Nə baş verə bilər?",
+    "en": "An AI has seen only photos of white swans. Now it sees a black swan. What can happen?"
+   },
+   "options": {
+    "az": [
+     "Qara qu quşları haqqında mütləq hər şeyi biləcək.",
+     "Onu qu quşu kimi tanımaya bilər.",
+     "Özünü söndürəcək."
+    ],
+    "en": [
+     "It will surely know everything about black swans.",
+     "It may not recognise it as a swan.",
+     "It will switch itself off."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Onu qu quşu kimi tanımaya bilər."
+    ],
+    "en": [
+     "It may not recognise it as a swan."
+    ]
+   },
+   "hint": {
+    "az": "O, qu quşları haqqında nə öyrənib?",
+    "en": "What did it learn about swans?"
+   },
+   "why": {
+    "az": "Süni intellekt nümunələrdən öyrənir. Orada nəsə çatmırsa, səhv edə bilər.",
+    "en": "An AI learns from its examples. If something is missing there, it can make mistakes."
+   }
+  },
+  {
+   "type": "short",
+   "q": {
+    "az": "Süni intellektin dediyini niyə yoxlamaq lazımdır? Bir və ya iki cümlə yaz.",
+    "en": "Why should you check what an AI tells you? Write one or two sentences."
+   },
+   "answers": {
+    "az": [
+     "Çünki o, ehtimallı mətni yazır və səhv edə bilər. Cavabı kitabla müqayisə edə və ya müəllimimdən soruşa bilərəm."
+    ],
+    "en": [
+     "Because it predicts likely text and can be wrong. I can compare the answer with a book or ask my teacher."
+    ]
+   },
+   "hint": {
+    "az": "Onun necə yazdığını və uydurma cavabları xatırla.",
+    "en": "Think of how it writes and of made-up answers."
+   },
+   "why": {
+    "az": "Cavab doğru kimi səslənə və yenə də səhv ola bilər.",
+    "en": "An answer can sound right and still be wrong."
+   }
+  },
+  {
+   "type": "build",
+   "q": {
+    "az": "\"Növbəti sözü tap\" adlı oyun düzəlt. Oyunçu cümlənin əvvəlini və üç söz görür, dil modeli kimi ən ehtimallı sözü seçir. AI köməkçiyə öz cümlələrini yaz.",
+    "en": "Make a game called \"Guess the next word\". The player sees the start of a sentence and three words, and picks the most likely one, just like a language model does. Tell the AI helper your own sentences."
+   },
+   "make": "game",
+   "hint": {
+    "az": "Fikrini AI köməkçiyə öz sözlərinlə yaz, sonra dəyişiklik istə.",
+    "en": "Tell the AI helper your idea in your own words, then ask for changes."
+   },
+   "why": {
+    "az": "Oyunçunun növbəti sözü proqnozlaşdırdığı oyun.",
+    "en": "A game where the player predicts the next word."
+   }
+  }
+ ]
+}

@@ -1,0 +1,204 @@
+{
+ "slug": "first-conditional",
+ "order": 6,
+ "emoji": "🌧️",
+ "subject": "english",
+ "level": {
+  "az": "B1, 12-15 yaş",
+  "en": "B1, 12 to 15 years"
+ },
+ "title": {
+  "az": "If it rains: şərt cümlələri",
+  "en": "If it rains: first conditional"
+ },
+ "items": [
+  {
+   "type": "choice",
+   "q": "If it rains, we ___ at home.",
+   "options": [
+    "stayed",
+    "are stay",
+    "will stay"
+   ],
+   "answers": [
+    "will stay"
+   ],
+   "hint": {
+    "az": "Söhbət gələcəkdən gedir.",
+    "en": "We are talking about the future."
+   },
+   "why": {
+    "az": "Cümlənin əsas hissəsində will və fel işlədirik: we will stay.",
+    "en": "In the main part we use will and the verb: we will stay."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "If Lala ___ time tomorrow, she will help us.",
+   "options": [
+    "has",
+    "will have",
+    "have"
+   ],
+   "answers": [
+    "has"
+   ],
+   "hint": {
+    "az": "If olan hissədə will işlətmirik.",
+    "en": "We do not use will right after if."
+   },
+   "why": {
+    "az": "If sözündən sonra Present Simple işlədirik: if she has.",
+    "en": "After if we use the present simple: if she has."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "If we ___ (win) the match, our coach will be very happy.",
+   "answers": [
+    "win"
+   ],
+   "hint": {
+    "az": "If sözündən sonra hansı zaman gəlir?",
+    "en": "Which tense comes after if?"
+   },
+   "why": {
+    "az": "If sözündən sonra Present Simple işlədirik: if we win.",
+    "en": "After if we use the present simple: if we win."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "Don't worry! If I am late, I ___ (call) you.",
+   "answers": [
+    "will call",
+    "am going to call"
+   ],
+   "hint": {
+    "az": "Bu, gələcək haqqında vəddir.",
+    "en": "This is a promise about the future."
+   },
+   "why": {
+    "az": "Əsas hissədə will işlədirik: I will call you.",
+    "en": "In the main part we use will: I will call you."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "If the shop ___ (be) closed, we will come back tomorrow.",
+   "answers": [
+    "is"
+   ],
+   "hint": {
+    "az": "\"The shop\" sözünün yerinə \"it\" demək olar.",
+    "en": "You can say \"it\" in place of \"the shop\"."
+   },
+   "why": {
+    "az": "If sözündən sonra indiki zaman işlədirik: if the shop is closed.",
+    "en": "After if we use the present: if the shop is closed."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "If you ___ (not hurry), you will miss the bus.",
+   "answers": [
+    "don't hurry"
+   ],
+   "hint": {
+    "az": "Present Simple zamanının inkar formasını qur.",
+    "en": "Make the present simple negative."
+   },
+   "why": {
+    "az": "You ilə inkar don't ilə qurulur: if you don't hurry.",
+    "en": "The negative with you is don't: if you don't hurry."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "Which sentence is right?",
+   "options": [
+    "If I will see Tom, I will tell him.",
+    "If I see Tom, I will tell him.",
+    "If I see Tom, I told him."
+   ],
+   "answers": [
+    "If I see Tom, I will tell him."
+   ],
+   "hint": {
+    "az": "Will cümlənin yalnız bir hissəsində ola bilər.",
+    "en": "Will can be in only one part of the sentence."
+   },
+   "why": {
+    "az": "If olan hissədə Present Simple, o biri hissədə will işlənir.",
+    "en": "Present simple after if, will in the other part."
+   }
+  },
+  {
+   "type": "choice",
+   "q": "Which word gives the sentence a sensible meaning? You won't pass the test ___ you study.",
+   "options": [
+    "if",
+    "when",
+    "unless"
+   ],
+   "answers": [
+    "unless"
+   ],
+   "hint": {
+    "az": "Sözlərdən biri \"if not\" mənasını verir.",
+    "en": "One of the words means \"if not\"."
+   },
+   "why": {
+    "az": "Unless \"if not\" deməkdir: oxumasan, testdən keçməyəcəksən.",
+    "en": "Unless means if not: you won't pass if you do not study."
+   }
+  },
+  {
+   "type": "gap",
+   "q": "She ___ (not go) to the party if she feels ill tomorrow.",
+   "answers": [
+    "won't go",
+    "isn't going to go",
+    "isn't going"
+   ],
+   "hint": {
+    "az": "Will not ifadəsinin qısa forması var.",
+    "en": "Will not has a short form."
+   },
+   "why": {
+    "az": "Will sözünün inkarı won't olur: she won't go.",
+    "en": "The negative of will is won't: she won't go."
+   }
+  },
+  {
+   "type": "short",
+   "q": "Finish the sentence in your own words: If I have free time this weekend, ...",
+   "answers": [
+    "If I have free time this weekend, I will visit my cousins and play chess."
+   ],
+   "hint": {
+    "az": "İkinci hissədə will lazımdır.",
+    "en": "The second part needs will."
+   },
+   "why": {
+    "az": "If olan hissədən sonra will və fel işlədirik.",
+    "en": "After the if part we use will and the verb."
+   }
+  },
+  {
+   "type": "short",
+   "q": "What will you do if your best friend forgets your birthday? Answer in one or two sentences.",
+   "answers": [
+    "If my best friend forgets my birthday, I will not be angry. I will invite them to eat cake with me."
+   ],
+   "hint": {
+    "az": "\"If my best friend forgets\" ilə başla.",
+    "en": "Start with \"If my best friend forgets\"."
+   },
+   "why": {
+    "az": "If sözündən sonra Present Simple, o biri hissədə will işlət.",
+    "en": "Use the present simple after if and will in the other part."
+   }
+  }
+ ]
+}

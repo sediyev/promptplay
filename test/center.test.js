@@ -89,7 +89,7 @@ test('README explains the education centre and how to add a level', () => {
 const fake = fakeAnthropic({ filter: ({ messages: [m] }) => (m.content.includes('badword') ? '{"ok":false,"category":"self_harm"}' : '{"ok":true}') });
 let app, base, jar, call;
 before(async () => {
-  app = await startApp(fake, { SESSION_GRACE_MS: '400' }, 4000, { redirect: 'manual' }); ({ base, jar, call } = app);
+  app = await startApp(fake, { SESSION_GRACE_MS: '400' }, { redirect: 'manual' }); ({ base, jar, call } = app);
   await call('adm', 'POST', '/api/login', { email: 'a@x.com', password: 'adminpw' });
   await call('adm', 'POST', '/api/admin/teachers', { name: 'T', email: 't@x.com', password: 'secret1' });
   await call('t', 'POST', '/api/login', { email: 't@x.com', password: 'secret1' });

@@ -1,0 +1,347 @@
+{
+ "slug": "how-computers-work",
+ "order": 7,
+ "emoji": "💻",
+ "subject": "computers",
+ "level": {
+  "az": "Başlanğıc, 8-11 yaş",
+  "en": "Beginner, 8 to 11 years"
+ },
+ "title": {
+  "az": "Kompüter necə işləyir",
+  "en": "How a computer works"
+ },
+ "items": [
+  {
+   "type": "choice",
+   "q": {
+    "az": "Söz yazmaq üçün hansı hissədən istifadə edirik?",
+    "en": "Which part do you use to type words?"
+   },
+   "options": {
+    "az": [
+     "ekran",
+     "klaviatura",
+     "səsucaldan"
+    ],
+    "en": [
+     "the screen",
+     "the keyboard",
+     "the speaker"
+    ]
+   },
+   "answers": {
+    "az": [
+     "klaviatura"
+    ],
+    "en": [
+     "the keyboard"
+    ]
+   },
+   "hint": {
+    "az": "Onun hər hərf üçün düyməsi var.",
+    "en": "It has a key for every letter."
+   },
+   "why": {
+    "az": "Sözləri klaviatura ilə yazırıq.",
+    "en": "We type words with the keyboard."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Mikrofona danışırsan. Mikrofon hansı qurğudur?",
+    "en": "You speak into a microphone. What kind of device is a microphone?"
+   },
+   "options": {
+    "az": [
+     "giriş qurğusu",
+     "çıxış qurğusu",
+     "yaddaş qurğusu"
+    ],
+    "en": [
+     "an input device",
+     "an output device",
+     "a storage device"
+    ]
+   },
+   "answers": {
+    "az": [
+     "giriş qurğusu"
+    ],
+    "en": [
+     "an input device"
+    ]
+   },
+   "hint": {
+    "az": "Səs kompüterə daxil olur, yoxsa ondan çıxır?",
+    "en": "Does the sound go into the computer or come out of it?"
+   },
+   "why": {
+    "az": "O, səsini kompüterə ötürür, ona görə giriş qurğusudur.",
+    "en": "It sends your voice into the computer, so it is an input device."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Hansı qurğu çıxış qurğusudur?",
+    "en": "Which one is an output device?"
+   },
+   "options": {
+    "az": [
+     "siçan",
+     "mikrofon",
+     "printer"
+    ],
+    "en": [
+     "a mouse",
+     "a microphone",
+     "a printer"
+    ]
+   },
+   "answers": {
+    "az": [
+     "printer"
+    ],
+    "en": [
+     "a printer"
+    ]
+   },
+   "hint": {
+    "az": "Hansı sənə kompüterdən nəsə verir?",
+    "en": "Which one gives you something from the computer?"
+   },
+   "why": {
+    "az": "Printer kompüterdəki işi kağıza çıxarır, ona görə çıxış qurğusudur.",
+    "en": "A printer puts the computer's work on paper, so it is output."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Prosessor nə üçündür?",
+    "en": "What is the processor for?"
+   },
+   "options": {
+    "az": [
+     "Kompüteri soyudur.",
+     "Əmrləri yerinə yetirir və hesablama aparır.",
+     "Kompüteri elektrik şəbəkəsinə qoşur."
+    ],
+    "en": [
+     "It keeps the computer cool.",
+     "It follows instructions and does the calculations.",
+     "It connects the computer to electricity."
+    ]
+   },
+   "answers": {
+    "az": [
+     "Əmrləri yerinə yetirir və hesablama aparır."
+    ],
+    "en": [
+     "It follows instructions and does the calculations."
+    ]
+   },
+   "hint": {
+    "az": "Düşünmə işini o görür.",
+    "en": "It does the thinking work."
+   },
+   "why": {
+    "az": "Prosessor bütün proqramların əmrlərini yerinə yetirir.",
+    "en": "The processor runs the instructions of every program."
+   }
+  },
+  {
+   "type": "gap",
+   "q": {
+    "az": "Biz onunla düşünürük. Ona görə prosessora kompüterin ___ deyirlər.",
+    "en": "We think with it. That is why people call the processor the ___ of the computer."
+   },
+   "answers": {
+    "az": [
+     "beyni",
+     "beyin"
+    ],
+    "en": [
+     "brain"
+    ]
+   },
+   "hint": {
+    "az": "O, başının içindədir.",
+    "en": "It is inside your head."
+   },
+   "why": {
+    "az": "Hesablamanı prosessor aparır, ona görə onu beyinlə müqayisə edirlər.",
+    "en": "The processor does the calculating, so it is compared to a brain."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Kompüteri söndürdün. Saxladığın şəkillər harada qalır?",
+    "en": "You switch the computer off. Where do your saved photos stay?"
+   },
+   "options": {
+    "az": [
+     "ekranda",
+     "operativ yaddaşda (RAM)",
+     "diskdə"
+    ],
+    "en": [
+     "on the screen",
+     "in the working memory (RAM)",
+     "on the disk"
+    ]
+   },
+   "answers": {
+    "az": [
+     "diskdə"
+    ],
+    "en": [
+     "on the disk"
+    ]
+   },
+   "hint": {
+    "az": "Bunlardan biri elektrik olmayanda da məlumatı saxlayır.",
+    "en": "One of these keeps things even without electricity."
+   },
+   "why": {
+    "az": "Disk faylları elektriksiz də saxlayır. Operativ yaddaş isə boşalır.",
+    "en": "The disk keeps files without electricity. RAM is emptied."
+   }
+  },
+  {
+   "type": "gap",
+   "q": {
+    "az": "Kompüter sönəndə operativ yaddaş boşalır. Onun ingiliscə qısa adı üç hərfdən ibarətdir: ___",
+    "en": "The working memory of a computer is emptied when it is switched off. Its short name has three letters: ___"
+   },
+   "answers": {
+    "az": [
+     "RAM"
+    ],
+    "en": [
+     "RAM"
+    ]
+   },
+   "hint": {
+    "az": "R hərfi ilə başlayır.",
+    "en": "It starts with R."
+   },
+   "why": {
+    "az": "RAM operativ yaddaşdır: sürətlidir, amma cərəyan kəsiləndə hər şeyi unudur.",
+    "en": "RAM is the working memory: fast, but it forgets when the power is off."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "Oyunlar, brauzerlər və rəsm proqramları birlikdə necə adlanır?",
+    "en": "Games, browsers and drawing apps are all ..."
+   },
+   "options": {
+    "az": [
+     "proqram təminatı",
+     "aparat təminatı",
+     "elektrik"
+    ],
+    "en": [
+     "software",
+     "hardware",
+     "electricity"
+    ]
+   },
+   "answers": {
+    "az": [
+     "proqram təminatı"
+    ],
+    "en": [
+     "software"
+    ]
+   },
+   "hint": {
+    "az": "Onlara əllə toxunmaq olmur.",
+    "en": "You cannot touch them with your hand."
+   },
+   "why": {
+    "az": "Proqramlar proqram təminatıdır. Əllə toxuna bildiyin hissələr isə aparat təminatıdır.",
+    "en": "Programs are software. The parts you can touch are hardware."
+   }
+  },
+  {
+   "type": "choice",
+   "q": {
+    "az": "A hərfini basırsan və o, ekranda görünür. Düzgün ardıcıllıq hansıdır?",
+    "en": "You press the letter A and it appears on the screen. What is the right order?"
+   },
+   "options": {
+    "az": [
+     "çıxış, giriş, emal",
+     "emal, çıxış, giriş",
+     "giriş, emal, çıxış"
+    ],
+    "en": [
+     "output, input, processing",
+     "processing, output, input",
+     "input, processing, output"
+    ]
+   },
+   "answers": {
+    "az": [
+     "giriş, emal, çıxış"
+    ],
+    "en": [
+     "input, processing, output"
+    ]
+   },
+   "hint": {
+    "az": "Əvvəl sən nəsə edirsən, sonra kompüter işləyir, sonra nəticəni görürsən.",
+    "en": "First you do something, then the computer works, then you see the result."
+   },
+   "why": {
+    "az": "Düymə girişdir, prosessor emal edir, ekran çıxışdır.",
+    "en": "The key is input, the processor does the processing, the screen is output."
+   }
+  },
+  {
+   "type": "short",
+   "q": {
+    "az": "Telefon da kompüterdir. Telefonun bir giriş və bir çıxış qurğusunun adını yaz.",
+    "en": "A phone is a computer too. Name one input device and one output device in a phone."
+   },
+   "answers": {
+    "az": [
+     "Mikrofon giriş qurğusudur, səsucaldan isə çıxış qurğusudur."
+    ],
+    "en": [
+     "The microphone is an input device and the speaker is an output device."
+    ]
+   },
+   "hint": {
+    "az": "Telefona necə nəsə ötürürsən? O, sənə necə cavab verir?",
+    "en": "How do you give something to the phone? How does it answer you?"
+   },
+   "why": {
+    "az": "Toxunma ekranı hər ikisi ola bilər: ona həm toxunursan, həm baxırsan.",
+    "en": "A touch screen can be both: you touch it and you look at it."
+   }
+  },
+  {
+   "type": "build",
+   "q": {
+    "az": "Çeşidləmə oyunu düzəlt. Siçan, ekran, mikrofon, səsucaldan kimi qurğular bir-bir görünür, oyunçu isə giriş və ya çıxış seçir. Oyunçunun necə xal qazandığını AI köməkçiyə yaz.",
+    "en": "Make a sorting game. Things such as a mouse, a screen, a microphone and a speaker appear one by one, and the player chooses input or output. Tell the AI helper how the player gets points."
+   },
+   "make": "game",
+   "hint": {
+    "az": "Fikrini AI köməkçiyə öz sözlərinlə yaz, sonra dəyişiklik istə.",
+    "en": "Tell the AI helper your idea in your own words, then ask for changes."
+   },
+   "why": {
+    "az": "Qurğuları giriş və çıxışa ayıran oyun.",
+    "en": "A game that sorts devices into input and output."
+   }
+  }
+ ]
+}

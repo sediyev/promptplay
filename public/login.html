@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PromptPlay</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/app.css">
+<style>
+.hero .sub { text-wrap:balance; }
+.pw { position:relative; } .pw input { padding-right:5.6em; } .pw button { position:absolute; right:4px; top:4px; bottom:4px; min-height:38px; padding:0 .8em; font-size:.9rem; background:var(--card); }
+.seg button { min-height:44px; } .fine { font-size:.88rem; color:var(--muted); margin:.9rem 0 0; } form > button.xl { margin-top:.3rem; }
+</style></head>
+<body>
+<div class="hero"><main class="box">
+  <h1><a class="logo" href="/">🎮 PromptPlay</a></h1>
+  <p class="sub" id="why"></p>
+  <div class="card" id="signed" hidden style="margin-bottom:12px"><p style="margin:0 0 .8rem"><span data-t="lg_in"></span> <b id="who"></b></p><a class="btn xl" id="on" data-t="lg_on"></a></div>
+  <div class="card">
+    <div class="seg" role="tablist"><button type="button" role="tab" id="tabNew" aria-controls="form" data-t="lg_new"></button><button type="button" role="tab" id="tabOld" aria-controls="form" data-t="lg_old"></button></div>
+    <form id="form" role="tabpanel" novalidate>
+      <div id="nameBox"><label for="name" data-t="lg_name"></label><input id="name" autocomplete="name" maxlength="60"></div>
+      <label for="email" data-t="email"></label><input id="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false">
+      <label for="pw" data-t="password"></label><div class="pw"><input id="pw" type="password" maxlength="200"><button type="button" class="ghost" id="show" aria-controls="pw"></button></div>
+      <p class="fine" id="rule" data-t="lg_rule" style="margin-top:.35rem"></p>
+      <p class="err" id="err" role="alert"></p>
+      <p class="fine" id="forgot" role="status" style="margin:0 0 .9rem"></p>
+      <button class="xl" id="go"></button>
+      <p class="fine" id="agree"><span data-t="lg_agree"></span> <a href="/privacy" data-t="lg_priv"></a></p>
+    </form>
+  </div>
+  <p style="text-align:center"><a href="/join" data-t="lg_child"></a></p>
+  <p style="text-align:center"><button class="ghost" id="lang"></button></p>
+</main></div>
+<script type="module">
+import { api, t, addStrings, initPage, contactHref, $ } from '/common.js';
+addStrings({
+  az: { lg_new: 'Yeni hesab', lg_old: 'Daxil ol', lg_name: 'Adınız (uşaqlar və valideynlər görür)', lg_rule: 'Ən azı 8 simvol.', lg_go: 'Hesab aç', lg_enter: 'Daxil ol', lg_show: 'Göstər', lg_hide: 'Gizlət',
+    lg_hi: 'Dərs hazırlayın, uşaqların cavablarını canlı görün.', lg_draft: 'Dərsiniz hazırlanmağa hazırdır, bir addım qalıb.', lg_back: 'Xoş gördük!', lg_in: 'Artıq daxil olmusunuz:', lg_on: 'Davam et',
+    lg_agree: 'Hesab açmaqla razılaşırsınız ki, PromptPlay-dən yalnız valideynlərinin xəbəri olan uşaqlarla istifadə edəcəksiniz.', lg_priv: 'Məxfilik', lg_child: 'Şagirdəm, sinif kodum var',
+    lg_forgot: 'Parolu unutmusunuz? Bizə yazın, yenisini verək:', lg_forgot0: 'Parolu unutmusunuz? Saytın sahibi sizə yenisini verə bilər.',
+    bad_name: 'Adınızı yazın', bad_email: 'E-poçt ünvanı düzgün görünmür', exists: 'Bu e-poçtla artıq hesab var. Parolunuzu yazıb daxil olun.', too_many: 'Çox cəhd oldu. Bir neçə dəqiqə gözləyin.', error: 'Bağlantı alınmadı. Yenidən cəhd edin.' },
+  en: { lg_new: 'New account', lg_old: 'Log in', lg_name: 'Your name (children and parents see it)', lg_rule: 'At least 8 characters.', lg_go: 'Make my account', lg_enter: 'Log in', lg_show: 'Show', lg_hide: 'Hide',
+    lg_hi: 'Prepare a lesson and see every child’s answers live.', lg_draft: 'Your lesson is ready to be made, one step left.', lg_back: 'Good to see you again!', lg_in: 'You are already logged in:', lg_on: 'Continue',
+    lg_agree: 'By making an account you agree to use PromptPlay only with children whose parents know about it.', lg_priv: 'Privacy', lg_child: 'I am a student with a class code',
+    lg_forgot: 'Forgot your password? Write to us and we will give you a new one:', lg_forgot0: 'Forgot your password? The owner of this site can give you a new one.',
+    exists: 'There is already an account with this email. Type your password to log in.', error: 'No connection. Please try again.' },
+});
+initPage();
+const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+let fresh = !(location.hash === '#login' || get('hadAccount'));
+// Where to go afterwards: only a page of this site. The browser's own URL rules decide, so "//evil.example" and its disguises do not pass.
+function next(role) {
+  const n = new URLSearchParams(location.search).get('next');
+  try { const u = new URL(n, location.origin); if (n.startsWith('/') && u.origin === location.origin) return u.href; } catch {}
+  return role === 'admin' ? '/admin.html' : '/app';
+}
+function tab(isNew, keep) {
+  fresh = isNew;
+  for (const [b, on] of [[$('#tabNew'), fresh], [$('#tabOld'), !fresh]]) { b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }
+  $('#nameBox').hidden = $('#rule').hidden = $('#agree').hidden = !fresh;
+  $('#pw').autocomplete = fresh ? 'new-password' : 'current-password';
+  $('#go').textContent = t(fresh ? 'lg_go' : 'lg_enter');
+  $('#why').textContent = t(get('draftTopic') ? 'lg_draft' : fresh ? 'lg_hi' : 'lg_back');
+  if (!keep) $('#err').textContent = $('#forgot').textContent = '';
+}
+// A new password comes from the admin, so a teacher who is stuck needs to know whom to write to.
+async function forgot() {
+  const { contact } = await api('/api/site').catch(() => ({}));
+  $('#forgot').textContent = t(contact ? 'lg_forgot' : 'lg_forgot0');
+  if (contact) $('#forgot').append(' ', Object.assign(document.createElement('a'), { href: contactHref(contact), textContent: contact.replace(/^https?:\/\//, '') }));
+}
+$('#tabNew').onclick = () => tab(true); $('#tabOld').onclick = () => tab(false);
+$('#show').textContent = t('lg_show');
+$('#show').onclick = () => { const on = $('#pw').type === 'password'; $('#pw').type = on ? 'text' : 'password'; $('#show').textContent = t(on ? 'lg_hide' : 'lg_show'); $('#pw').focus(); };
+$('#form').onsubmit = async (e) => {
+  e.preventDefault(); $('#err').textContent = $('#forgot').textContent = ''; $('#go').disabled = true;
+  try {
+    const { role } = await api(fresh ? '/api/signup' : '/api/login', 'POST', { name: $('#name').value, email: $('#email').value, password: $('#pw').value });
+    try { localStorage.setItem('hadAccount', '1'); } catch {}
+    location.replace(next(role));
+  } catch (x) {
+    $('#go').disabled = false;
+    if (x.code === 'exists') { tab(false, true); $('#pw').focus(); }
+    $('#err').textContent = t(x.code || 'error'); if (!fresh && ['bad_login', 'too_many'].includes(x.code)) forgot();
+    ({ bad_name: $('#name'), bad_email: $('#email'), weak_password: $('#pw'), bad_login: $('#pw') })[x.code]?.focus();
+  }
+};
+tab(fresh);
+api('/api/me').then((me) => { $('#who').textContent = me.name || me.email; $('#on').href = next(me.role); $('#signed').hidden = false; }).catch(() => {});
+</script></body></html>

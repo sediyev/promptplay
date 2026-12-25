@@ -1,0 +1,23 @@
+/* Shared by the tutor app, the child's page and the public pages around them. style.css (tokens, buttons, fields) is loaded first. */
+.page { max-width:760px; margin:0 auto; padding:20px 16px 64px; } .page.wide { max-width:1180px; }
+.lead { font-size:1.08rem; color:var(--muted); margin:.2rem 0 1rem; }
+.xl { width:100%; padding:.85em 1.2em; font-size:1.1rem; border-radius:14px; min-height:52px; }
+a.btn { display:inline-flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--g1),var(--g2)); color:#fff; border-radius:12px; padding:.6em 1.1em; font-weight:600; min-height:44px; text-decoration:none; }
+a.btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--field); } a.btn.xl { display:flex; }
+button.link { background:none; box-shadow:none; color:var(--link); padding:.3em .2em; font-weight:600; } button.link:hover { text-decoration:underline; }
+::placeholder { color:var(--muted); opacity:1; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline:3px solid var(--brand); outline-offset:2px; }
+.stack > * + * { margin-top:12px; } .stack-l > * + * { margin-top:22px; }
+/* WhatsApp green with dark text: white on it is too faint to read */
+.wa, a.btn.wa { background:#25d366; color:#06281a; box-shadow:none; }
+
+/* One vocabulary for results everywhere: a sign and a colour, never colour alone.
+   right = first try, second = right on the second try, retry = has one more try, wrong, none = not answered */
+.mk { display:inline-flex; align-items:center; justify-content:center; width:1.9em; height:1.9em; border-radius:.55em; font-weight:800; line-height:1; border:1.5px solid var(--line); background:var(--card); color:var(--muted); }
+.mk.right { background:#1a9e63; border-color:#1a9e63; color:#fff; } .mk.second { background:#d9f5e5; border-color:#1a9e63; color:#0b5a36; }
+.mk.retry { background:#fff1c2; border-color:#d9a400; color:#6b4e00; } .mk.wrong { background:#fde3df; border-color:#d92d20; color:#a3180e; }
+.mk.right::before { content:"✓"; } .mk.second::before { content:"✓"; } .mk.retry::before { content:"↻"; } .mk.wrong::before { content:"✕"; } .mk.none::before { content:"·"; }
+.blank { display:inline-block; min-width:3.2em; border-bottom:2.5px solid var(--brand); margin:0 .15em; text-align:center; }
+.passage { white-space:pre-wrap; background:var(--card); border:1px solid var(--line); border-left:4px solid var(--sun); border-radius:12px; padding:.9rem 1rem; line-height:1.65; }
+.creation { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1rem; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }

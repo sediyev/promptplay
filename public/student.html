@@ -35,7 +35,7 @@
   <p id="rText"></p><div class="row" style="justify-content:center"><button class="ghost" id="rStay" data-t="keepGoing"></button><button id="rNext" data-t="nextLevel"></button></div></div></dialog>
 <script type="module">
 import { md } from '/md.js';
-import { api, t, getLang, initPage, esc, $, onEvents, extractGame, gameFrame, creationCard, stars, toast } from '/common.js';
+import { api, t, getLang, initPage, esc, $, onEvents, whenRefused, extractGame, gameFrame, creationCard, stars, toast } from '/common.js';
 import { joinCall, inCall } from '/call.js';
 initPage();
 let me, level = null, current = null, busy = false;
@@ -47,7 +47,7 @@ const urls = viewId ? { me: `/api/students/${viewId}/view`, level: `/api/student
 let stream = null; // the AI reply the teacher watches arrive in student view
 // Back to the room's invite page (not the class code form), so logging in again is one step: just the nickname.
 const ended = (closed = true) => {
-  if (viewId) return (window.top.location = '/join#teacher');
+  if (viewId) return (window.top.location = '/login');
   let inv = null; try { inv = localStorage.getItem('invite'); } catch {}
   location = (inv ? '/join/' + encodeURIComponent(inv) : '/join') + (closed ? '?closed=1' : '');
 };
@@ -247,6 +247,7 @@ $('#text').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preven
 $('#mc').onclick = () => $('#modal').close();
 
 try { me = await api(urls.me); } catch (x) { ended(x.code === 'room_closed'); await new Promise(() => {}); } // leaving: do not run the rest of the page
+if (!viewId && me.kind === 'group') { location.replace('/play'); await new Promise(() => {}); } // a tutor's group has its own page
 if (viewId) {
   // Read-only: nothing here acts as the student. The teacher lands on the level the student is working on.
   document.title = `${me.avatar} ${me.nickname} · PromptPlay`;
@@ -260,7 +261,7 @@ route(); if (!meeting()) loadGames();
 if (viewId) {
   let rt, tt;
   const soon = () => { clearTimeout(rt); rt = setTimeout(() => refresh().catch(() => {}), 300); };
-  onEvents(`/api/classes/${me.class_id}/events`, (ev) => {
+  const es = onEvents(`/api/classes/${me.class_id}/events`, (ev) => {
     if (ev.type === 'room') soon();
     if ((ev.student_id ?? ev.message?.student_id) != viewId) return;
     if (ev.type === 'usage' || ev.type === 'submit') { soon(); loadGames(); }
@@ -278,7 +279,11 @@ if (viewId) {
       } else if (m.role === 'user') addMsg('user', m.content);
       else if (m.role === 'blocked') addMsg('note', `🚫 ${t('sc_' + m.flag)}: ${m.content}`);
     }
+  }, (again) => { // a message may have come while the stream was away
+    soon(); if (!again || !level) return;
+    const p = $('#levelView').dataset.pane; openLevel(level.id).then(() => pane(p));
   });
+  whenRefused(es, '/api/me', () => location.reload());
 } else {
   const es = onEvents('/api/student/events', async (ev) => {
     if (ev.type === 'closed') { es.close(); return ended(); }
@@ -290,7 +295,7 @@ if (viewId) {
       if (level?.id === ev.level_id && ev.action === 'reset') openLevel(level.id);
     }
     if (ev.type === 'showcase') openModal(ev.game, `${t('showcase')}: ${ev.game.title} (${ev.game.nickname})`);
-  });
+  }, () => refresh().catch(() => {}));
   // Tell the teacher whether this page is in front of the student. A status for the teacher only: nothing changes here.
   // Short glances away (under 3 seconds) are not reported; coming back is reported at once.
   let awayTimer, reported = null;
@@ -311,7 +316,6 @@ if (viewId) {
   checkAway();
   // With PromptPlay open in two tabs the hidden one reports "away", so the one in front repeats its status now and then.
   setInterval(() => { if (!document.hidden) { reported = undefined; checkAway(); } }, 30000);
-  // A closed EventSource after an error means the server refused us: the session is over.
-  es.onerror = () => setTimeout(() => { if (es.readyState === EventSource.CLOSED) api('/api/student/me').catch((x) => x.status === 401 && ended()); }, 500);
+  whenRefused(es, '/api/student/me', ended);
 }
 </script></body></html>

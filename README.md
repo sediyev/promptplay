@@ -1,18 +1,82 @@
-# PromptPlay (pilot)
+# PromptPlay
 
-Classroom web app where kids learn prompting with Claude (Haiku 5.5 by default) by playing through a map of levels: inventing superheroes, building worlds, making games. The teacher writes the course, opens rooms from it, and sees and controls everything live. One Node process, SQLite file, no build step.
+A lesson tool for private tutors who teach children one to one or in small groups. The tutor writes today's topic in one box and gets a lesson of short exercises, every child answers on their own phone while the tutor sees all answers on one screen, and afterwards each parent gets a note on WhatsApp and each child gets homework made from their own mistakes. The site also has step by step AI courses, where children learn prompting and make games with Claude.
+
+A Node app (Express) with a Postgres database, made to run on Vercel, no build step. Azerbaijani and English (notes for parents also in Russian).
 
 ## Run
 ```
 npm install
-cp .env.example .env   # set ANTHROPIC_API_KEY, ADMIN_EMAIL, ADMIN_PASSWORD
+cp .env.example .env   # set DATABASE_URL, ANTHROPIC_API_KEY, ADMIN_EMAIL, ADMIN_PASSWORD
 npm start              # http://localhost:3000
 npm test               # offline end-to-end test with a fake Anthropic API
+COPIES=2 npm test      # the same with two copies of the app sharing the work, as on Vercel
 ```
-Needs Node >= 22.5 (built-in `node:sqlite`). Put it behind HTTPS (e.g. Caddy) for the pilot; students connect from home.
+Needs Node 22.5 or newer and Postgres. The tests start a Postgres of their own when it is installed on the computer (`apt install postgresql`, `brew install postgresql@17`); otherwise set `TEST_DATABASE_URL`.
 
-## Flow
-- `/` the public home page for parents and kids (see "Home page" below). `/join` is where students join (class code) and teachers enter; `/join/<token>` is the room invite link, `/join#teacher` opens the teacher tab. During the trial nobody needs an account: the teacher side opens with one shared access code (see "Access code"). The admin (from `.env`) still logs in with email at `/admin.html`.
+## The tutor side
+| Address | What it is | Who opens it |
+| --- | --- | --- |
+| `/` | public home page for tutors, with the topic box | everyone |
+| `/login` | sign up (name, email, password) or log in | tutors, admin |
+| `/app` | the tutor's app: the box, groups, lessons, live grid, notes | tutors |
+| `/join/<token>` | a group's permanent link: a nickname and in | children |
+| `/play` | the child's page: live lesson, homework, results | children |
+| `/r/<token>` | one lesson of one child, with the tutor's note | the parent, from WhatsApp |
+| `/l/<token>` | a lesson one tutor gives to another, with "Use this lesson" | other tutors |
+| `/admin.html` | who uses the site, cost, new passwords, course library | admin |
+
+**How a lesson goes**
+1. **Make**: the tutor writes a topic or pastes a text (`POST /api/tutor/lessons/draft`). The AI writes 6, 10 or 15 exercises with answers, hints and explanations. The tutor can change, move, remove or add any of them, or start from one of the twelve ready-made lessons in `server/ready/`, which need no AI.
+2. **Teach**: "Start the lesson" opens it on the group's link. Each child works at their own pace and gets two tries. The tutor's grid shows every answer as it arrives, who is stuck for more than 90 seconds, who looks at something else and who raised a hand. A tap on a number shows everybody's answers, and the tutor can overrule any mark.
+3. **Send**: "Finish the lesson" writes a note for each parent and about five homework questions from that child's mistakes. The tutor reads and changes them, sends the note with one tap to WhatsApp, and gives the homework, which waits on the same link.
+4. **Remember**: every group and every child keeps a history. "Practise their mistakes" makes the next lesson from what the group got wrong.
+
+**Exercise types**: `choice`, `gap` (every accepted answer is listed; case, spaces, final punctuation and English short forms do not matter), `short` (the AI marks by meaning, and raises an alert when a child writes something worrying) and `build` (the child makes a small game or a card with the AI helper). Choices and gaps are marked by the server without the AI. Right answers are never sent to a child's browser before the exercise is over.
+
+**Where it lives**: `server/tutor.js` (routes and rules), `server/tutor-ai.js` (what the AI is asked and how its answers are checked), `public/tutor.*` (the app), `public/play.*` (the child's page). A group is a row in `classes` with `kind='group'`; lessons, played lessons, answers and notes are in `tutor_lessons`, `runs`, `answers` and `reports`.
+
+**Add a ready-made lesson**: put `server/ready/<slug>.json` next to the others. Every text is one string or `{ "az": "...", "en": "..." }`. `npm test` checks that every exercise can be marked in both languages.
+
+## Accounts
+Tutors make their own account on `/login`. There is no email sending yet: when somebody forgets their password, the admin presses "New password" on `/admin.html` and passes the new one on. Children never need an account. The admin account comes from `.env`; use an email address there that is not a tutor's.
+
+## Put it online
+The site runs on **Vercel**, its data is in a **Postgres** database from Neon, which is added inside Vercel. `vercel.json` has the settings, `api/index.js` is what Vercel starts. The plan must be Pro: lessons need live connections that last longer than the free plan allows.
+
+1. In Vercel choose **Add New, Project** and import this repository. There is nothing to change in the build settings.
+2. In the project open **Storage**, choose **Neon**, take the region **Frankfurt** (the app runs there too, and every request asks the database) and connect it to the project. This sets `DATABASE_URL` by itself. The app makes its tables when it first starts.
+3. Under **Settings, Environment Variables** add the variables below. The first three rows are the ones that matter.
+4. Under **Deployments** press **Redeploy**, because changes to the storage and the variables only count for a new deployment. From then on every push to `main` is put online by itself.
+
+**Previews**: Vercel also builds other branches, by default with the same variables. Give previews their own database (a Neon branch) or no database before trying things out there, or they work on the real data.
+
+**Your own server** works as well: Node, a Postgres database (15 or newer) in `DATABASE_URL`, `npm ci --omit=dev`, `npm start`, and Caddy or another HTTPS proxy in front. HTTPS is needed for the camera in video calls.
+
+| Variable | What for |
+| --- | --- |
+| `DATABASE_URL` | the database; set by Vercel when Neon is connected. With a pooled address like Neon's, `DATABASE_URL_UNPOOLED` is the direct one for live events (also set by itself) |
+| `ANTHROPIC_API_KEY` | everything the AI writes and checks. Without it ready-made and own lessons still work, except short answers and building with AI |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | the admin page |
+| `CONTACT` | an email address, phone number or link shown on the public pages |
+| `DAILY_SPEND_CAP` | US dollars a day for the AI, all tutors together (5 by default) |
+| `TUTOR_DAILY_CAP` | the same for one tutor with all their students (2 by default), so one person cannot use up everybody's day |
+| `TEACHER_DAILY_AI` | AI requests one tutor can make in a day (80 by default) |
+| `PUBLIC_URL` | the site's address, only needed when the host name the server sees is not the public one |
+
+**Backups**: Neon keeps a history of the database and can go back to a moment in it (how far depends on its plan). Also press "Download a backup" on `/admin.html` now and then: it is one file with everything on the site, and it does not depend on Neon. To put it back, make an empty database and run `DATABASE_URL='...' node scripts/restore.mjs <file>`. It refuses a database that is already in use.
+
+### How it works on Vercel
+Vercel starts more copies of the app when it is busy and stops them again, so nothing that matters is kept in memory:
+- **Live events** go through the database: `publish()` in `server/live.js` sends them with Postgres `NOTIFY`, and every copy passes them on to the pages it serves. Who is online, raised hands, calls, limits and places at the AI are rows in tables.
+- **Streams are renewed**: Vercel ends every request after 800 seconds, so the app ends a live stream after 12.5 minutes and the browser opens the next one within a second. Pages then ask for what they may have missed. In a video call the messages wait meanwhile, and picture and sound go straight between the browsers, so the call goes on.
+- **A copy that stops** without a goodbye is noticed by the others within a minute: they mark its pages as gone.
+- **Cleaning up** old messages runs when a copy starts and once a day (`crons` in `vercel.json`), at most once an hour.
+- `SESSION_GRACE_MS`, `STREAM_MS` and `BEAT_MS` change the times; the tests use that.
+
+## Course rooms
+The original side of the site, for tutors who teach computers and AI. It is linked from "More tools" in the app.
+- `/join` is where students enter with a class code; `/join/<token>` is a room's invite link.
 - **Education centre** (`/center`): the open library of the site. Four levels, each with printable teaching materials for teachers, missions children play on their own, and the AI courses that belong to it (see "Education centre").
 - **Courses** (`/course.html`): the teacher builds a course of levels in the browser, or uploads one as JSON. A starter course of 10 levels ships with the app (`server/starter-course.json`), and the **course library** (below) adds seven ready-made, bilingual courses. Each level has a story intro, a task, hidden guidance for the AI, completion criteria and an output type: `game` (HTML game), `creation` (a text card such as a superhero profile) or `chat` (conversation only).
 - **Course library** (`/library.html`): teachers browse ready-made courses, preview every level and open a room in a minute (see "Course library").
@@ -26,13 +90,6 @@ Needs Node >= 22.5 (built-in `node:sqlite`). Put it behind HTTPS (e.g. Caddy) fo
 - **Student view**: the 👁 button next to a student (or "Open their screen" on their progress card) opens the page that student sees in a large popup over the dashboard, read-only (`/student.html?student=<id>`, also usable on its own): the level they are working on, their chat, their game or creation and their gallery. New messages, AI replies and "typing…" appear live, so the teacher can guide a student over the built-in video call. It also works after the session, to review where a student got stuck.
 - **Away status**: the dashboard shows, as a calm status and never a warning, when a student's PromptPlay page is not in front of them (see "Away status").
 - **Video call**: the teacher can talk face to face with up to 3 students at once (4 people in total) right inside the room, free and without any accounts or outside service (see "Video call").
-
-## Access code
-While the site is being tried out, nobody has to make an account. Any teacher page (`/teacher.html`, `/library.html`, `/course.html`) shows a small popup asking for the access code, and the teacher tab of `/join` asks for the same code. The code is `1` unless `ACCESS_CODE` in `.env` says otherwise.
-- **What the code gives**: the whole teacher side (rooms, courses, the library, the dashboard). Everyone who enters it works as the same shared teacher, so they see and can change the same rooms and courses. It does not open the admin page.
-- **Students** never needed an account: they join with the room's link and a nickname. The education centre needs nothing at all.
-- **Before real classes**: a code of `1` is as good as no lock. Anyone who finds the site can open the teacher side, read what students wrote and spend the AI budget (the admin's spend cap still applies). Set a longer `ACCESS_CODE`, or set `ACCESS_CODE=` (empty) to turn the code off and go back to teacher accounts: the email login (the link under the code field on `/join#teacher`), "Add teacher" on the admin page and everything behind them are untouched.
-- **How it works**: `POST /api/access { code }` signs the browser in as the shared teacher (`shared@promptplay.local`, made on first use, with a random password nobody knows). `teacherGate()` and `codeForm()` in `public/common.js` draw the popup and the field.
 
 ## Course JSON
 ```json
@@ -253,56 +310,32 @@ Helps the teacher notice who may not be following along, without getting in the 
 - **Notifications**: a short notice ("🐼 Babek left the PromptPlay page") appears when a student leaves. It can be turned off with "🔔 Tell me when a student leaves the page" in the room's ⚙️ menu (remembered per browser).
 - **For the student nothing changes**: no warning, no pause, nothing blocks them. The banner on their page tells them openly that the teacher can see whether the page is in front of them.
 - **What it can and cannot see**: the page only knows whether it is the tab in front (switched tab or minimised browser counts as "another tab") and whether its window has focus (another app or window counts as "another window"). It never sees which other tab, site or app the student uses. Glances shorter than 3 seconds are not reported, and playing the game on the page counts as being on the page. Closing the page shows as offline, not away.
-- **Kept briefly**: the counts live in the server's memory for the current session only and start fresh when the session ends. Nothing is written to the database.
+- **Kept briefly**: the counts are for the current session only. They are set back to nothing when the session ends, and no history of them is kept.
 
 ## Safety model
-1. Every student message goes through a Haiku classifier first. Unsafe messages are logged, shown to the teacher as an alert (self-harm is highlighted red), and never reach the main AI. Classifier errors fail closed.
+1. Every message a child sends to the AI helper goes through a Haiku classifier first, and written answers are checked for anything worrying while they are marked. Unsafe messages are logged, shown to the teacher as an alert (self-harm is highlighted red), and never reach the main AI. Classifier errors fail closed.
 2. Lesson-scoped, child-safe system prompt (no personal info, refuse adult/off-topic).
 3. Games run in `<iframe sandbox="allow-scripts">` (opaque origin) with a CSP of `default-src 'none'`: no network, storage, cookies or access to the platform.
-4. Only a nickname, an avatar and, for students who join with the class code, a hashed PIN are stored. Wrong PINs lock that account for 5 minutes after 5 tries. Messages, games and idle students are deleted after the admin-set retention (default 30 days).
-5. Admin spend cap is checked before every chat; cost is logged per class/teacher.
+4. Only a nickname, an avatar and, for students who join with the class code, a hashed PIN are stored about a child, next to what they write and make. Wrong PINs lock that account for 5 minutes after 5 tries. Messages are deleted after the admin-set retention (default 30 days), and so are games and idle students of course rooms. In a tutor's group results, homework and games stay until the tutor removes the child or the group, or the child has been away for 180 days.
+5. The daily caps (whole site, one tutor) and the admin's total cap are checked before every AI request, and only a few requests run at once per child, per tutor and in all. Cost is logged per class and teacher.
 6. Video calls happen only inside a live room that the teacher opened, with the teacher always able to mute or remove anyone. Students start with camera and microphone off, and nothing is recorded or stored. Only browsers that hold a place in the call can send it setup messages.
 
-## Home page
-`public/index.html` is the public landing page. Plain HTML, CSS and ES modules: no framework, no build step, no CDN, fonts or trackers (zero third-party requests); the only images are the mascot files in `public/mascot/`. Page weight: about 155 KB of code in total (about 50 KB gzipped) plus about 15 KB of mascot art; `npm test` enforces both budgets.
-- **Layout**: a spacious, story-first page that opens and closes under a night sky (dark in both themes; the middle follows the light or dark theme). A welcome screen (one greeting, one headline, one sentence, one button, the mascot waving next to it above a glowing planet), a band of ideas drifting by in two rows, a scroll story of five chapters, a row of plain facts in big numbers (10 levels, 3 stars, 2 languages, 0 installs), a grid of six skill cards, the parent FAQ and one closing call to action with the mascot cheering.
-- **The story**: the chapters follow one child through a class: (1) a curious kid with ideas, who picks a player; (2) they learn to say exactly what they mean, and each better prompt makes a better game; (3) the AI builds the game and the child asks for a change (level 6 "Your First Game"); (4) "Check my work", stars and the ten levels of the starter course; (5) the teacher and the layers of protection. On wide screens the chapters scroll on the left while one sticky stage on the right plays the chapter being read; on phones the stage sticks under the top bar and the chapters slide up beneath it.
-- **Files**: `index.html` (markup), `home.css` (on top of the tokens in `style.css`), `home.js` (language, top bar, player picker, scroll reveal, loads the story and the motion), `home-story.js` (the scroll story: picks the current chapter and plays its scene), `home-mini.js` (the animated game preview used by chapters 2 and 3), `home-motion.js` (pointer effects, mascots, counters), `home-fx.js` (typewriter, star burst, avatar), `home-i18n.js` (all strings), `mascot/` (the mascot poses).
-- **Pointer effects** (mouse and trackpad only, off on touch screens and with reduced motion): the night sky moves in three parallax layers and a soft light follows the pointer, leaving a short trail of sparkles; the welcome mascot leans towards the pointer; the mascot peeking over the story stage slides along its top edge to stay near the pointer; cards light up under the pointer and tilt slightly; the two main buttons pull gently towards it. Every mascot pops in when its section arrives and hops with a burst of stars when clicked; the big numbers count up once.
-- **Languages**: Azerbaijani (default) and English, same `lang` localStorage key as the rest of the app; the toggle switches without a reload and the current scene starts over in the new language. Strings live in `home-i18n.js` and are registered into the shared dictionary of `common.js`, so `t()` and `applyI18n()` work as everywhere else. **The Azerbaijani copy needs a read-through by a native speaker before launch.**
-- **Static baseline**: the page is complete HTML in Azerbaijani before any script runs (no empty flash, no layout shift, readable without JavaScript; the stage only shows when scripts run). After editing the `az` strings run `npm run home:sync` to rewrite that text in `index.html`; `npm test` fails if it is out of date.
-- **Player**: the avatar chosen in chapter 1 is saved in localStorage (`avatar`), shown on the stage, and preselected on the join page.
-- **Motion**: animations only touch `transform` and `opacity` (including the `translate`, `scale` and `rotate` properties). The welcome text rises in and drifts away as the page scrolls (CSS scroll timelines where supported), scenes pause while the story is off screen or the tab is hidden, and with `prefers-reduced-motion` every scene shows its finished state, the ideas wrap into still rows, and the reveal, pointer effects and background drift are off. Colours reuse the `style.css` tokens; `home.css` adds a few AA-safe text shades and the night sky tokens (checked for both themes in `test/home.test.js`).
-- **Placeholders to fill in** (business details not decided yet; they are bracketed and highlighted on the page):
-
-| Placeholder | Where |
-| --- | --- |
-| `[PRIMARY CTA]` | button label: key `cta` in `home-i18n.js` (an example label is shown, "Book a free trial class") |
-| `[CTA LINK]` | `href` of the three primary buttons in `index.html` (until set, they scroll to the footer contact line) |
-| `[ORG NAME]`, `[CONTACT]` | footer in `index.html` |
-| `[PRIVACY POLICY LINK]` | footer `href` in `index.html` (until set, it jumps to the FAQ) and the text of FAQ answer `a7` |
-| `[PRICE]` | FAQ answer `a9` in `home-i18n.js` |
-| `[LOCATIONS AND SCHEDULE]` | FAQ answer `a8` in `home-i18n.js` |
-| `[OG IMAGE]` | `og:image` and `twitter:image` in the `<head>` of `index.html` |
-
-- **Mascot**: a friendly robot in five poses, one file each in `public/mascot/`. The current art is a hand drawn placeholder meant to be replaced.
-
-| File | Where | Pose | Shown at about |
-| --- | --- | --- | --- |
-| `hero.svg` | welcome screen | waving hello, full body | 330 px wide |
-| `peek.svg` | top edge of the story stage | head and both hands holding an edge, cut off at the chest (the bottom 15% of the image overlaps the card) | 150 px wide |
-| `think.svg` | on top of the skill cards | thinking, an idea above its head (the feet hide behind the cards) | 170 px wide |
-| `help.svg` | next to the FAQ heading | friendly, holding up a question bubble | 200 px wide |
-| `cheer.svg` | closing screen | both arms up, celebrating | 210 px wide |
-
-  To swap in new art: export each pose with a transparent background, square or close to the current shape, at twice the display width (for example 660 px for the hero), as WebP or AVIF under 200 KB each (600 KB in total). Either keep the file names, or change the `src` (and the `width`/`height`, which only set the shape) of the matching `<img>` in `index.html`. The welcome pose stands on the bottom edge of its image, so leave little empty space below the feet. The pointer effects move and tilt the whole image, so any art works without code changes. `npm test` checks that every mascot file exists, stays decorative (empty `alt`, inside an `aria-hidden` block) and fits the budget.
-
-  There is also a hidden social proof section (`#proof`) with a TODO: only add real, permitted quotes or numbers, never invented ones.
+## Public pages
+Plain HTML, CSS and ES modules: no framework, no build step, nothing loaded from other sites (`npm test` checks this, the page weight, the contrast and that every link leads somewhere).
+- **Home page** (`index.html`, `home.css`, `home.js`, `home-i18n.js`): one headline and the topic box, then the three steps (make, teach, send) with a live demo the visitor can play, what can be taught, questions and answers. The text in the box is kept in the browser (`draftTopic`) and becomes the first lesson right after sign-up.
+- **Everything shown as an example is labelled as one.** There are no quotes, user numbers or prices on the page. Add them only when they are real and permitted.
+- **Languages**: Azerbaijani first, English with one button. The page is complete Azerbaijani HTML before any script runs. After editing the `az` texts run `npm run home:sync`; `npm test` fails when the HTML is out of date. **The Azerbaijani texts need a read-through by a native speaker.**
+- **Contact and privacy**: the contact comes from `CONTACT` and stays hidden while it is empty. `/privacy` says what is kept, for how long and who sees it: change it whenever the code changes what is stored.
+- **Mascot**: `public/mascot/` holds `peek.svg` (over the box), `cheer.svg` (closing screen) and `think.svg` (links that no longer work).
 
 ## Known pilot limits
 - Replies stream to the student as they are generated; they are not re-checked after generation (input filter + system prompt only). If the pilot needs "zero unsafe replies" strictly, buffer and classify replies before display.
 - The level evaluator is an AI judgement: a student could try to talk it into a pass. The teacher sees every submission and can reset a level, or switch the room to "teacher approves".
 - Education centre: mission progress lives in the browser only (no sync between devices, the teacher does not see it), offline missions are confirmed by the child, and centre levels are files in the repository with no admin editor yet.
 - A self-paced room has no live supervision: alerts are collected for the teacher's next visit, not pushed to them.
-- The access code makes every visitor who knows it the same teacher (see "Access code"); change or switch it off before real classes.
-- No password reset (admin adds teachers; reset by editing the DB or re-adding), no rate limiting on login.
+- Sign-up is open to everybody. One account is limited to `TUTOR_DAILY_CAP`, but somebody who opens several accounts can still use up the site's day; ready-made lessons keep working until midnight. Look at `/admin.html` now and then.
+- A group holds up to 40 children, a tutor keeps up to 300 lessons.
+- No emails are sent: no confirmation of an address at sign-up, and a forgotten password goes through the admin.
+- A safety alert from homework is shown in the tutor's app on their next visit, not pushed to their phone.
+- The limits for login (10 tries in 15 minutes for one address from one place, 100 in all) and for sign-up (30 an hour from one place) are counted per address from which people come, so a whole school behind one connection shares them.
+- A parent's page is protected only by its long random link: whoever has the link can see that one lesson.
