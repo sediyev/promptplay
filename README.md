@@ -1,6 +1,8 @@
-# PromptPlay (pilot)
+# PromptPlay
 
-Classroom web app where kids learn prompting with Claude (Haiku 5.5 by default) by playing through a map of levels: inventing superheroes, building worlds, making games. The teacher writes the course, opens rooms from it, and sees and controls everything live. One Node process, SQLite file, no build step.
+A lesson tool for private tutors who teach children one to one or in small groups. The tutor writes today's topic in one box and gets a lesson of short exercises, every child answers on their own phone while the tutor sees all answers on one screen, and afterwards each parent gets a note on WhatsApp and each child gets homework made from their own mistakes. The site also has step by step AI courses, where children learn prompting and make games with Claude.
+
+One Node process, one SQLite file, no build step. Azerbaijani and English (notes for parents also in Russian).
 
 ## Run
 ```
@@ -11,29 +13,56 @@ npm test               # offline end-to-end test with a fake Anthropic API
 ```
 Needs Node >= 22.5 (built-in `node:sqlite`). Put it behind HTTPS (e.g. Caddy) for the pilot; students connect from home.
 
-## Flow
-- `/` the public home page for parents and kids (see "Home page" below). `/join` is where students join (class code) and teachers enter; `/join/<token>` is the room invite link, `/join#teacher` opens the teacher tab. During the trial nobody needs an account: the teacher side opens with one shared access code (see "Access code"). The admin (from `.env`) still logs in with email at `/admin.html`.
-- **Education centre** (`/center`): the open library of the site. Four levels, each with printable teaching materials for teachers, missions children play on their own, and the AI courses that belong to it (see "Education centre").
-- **Courses** (`/course.html`): the teacher builds a course of levels in the browser, or uploads one as JSON. A starter course of 10 levels ships with the app (`server/starter-course.json`), and the **course library** (below) adds seven ready-made, bilingual courses. Each level has a story intro, a task, hidden guidance for the AI, completion criteria and an output type: `game` (HTML game), `creation` (a text card such as a superhero profile) or `chat` (conversation only).
-- **Course library** (`/library.html`): teachers browse ready-made courses, preview every level and open a room in a minute (see "Course library").
-- **Rooms** (`/teacher.html`): one course can be opened as many rooms as needed. Each room has its own invite link (`/join/<token>`, also as a QR code), a short class code, consent checkbox, daily limit and approval mode. "New link" revokes the old one.
-- **Video meeting rooms**: a teacher who only wants to meet students face to face, like in a video call app, makes a "Video meeting" room on `/teacher.html`: a name and the consent checkbox, with no course to write or pick. It has the same invite link, QR code and class code as any room. "Start meeting" opens the call and takes the teacher straight into it; students open the link, write a nickname and press "Join call". The call fills the page instead of floating over it, and takes up to 8 people (see "Video call").
-- **Sessions**: students can only join while the teacher has started the session. "End session" logs every student out at once; accounts and progress stay for next time. If the teacher's dashboard is closed for 15 minutes (`SESSION_GRACE_MS`), the room closes by itself. A **self-paced room** is the exception: it stays open so children can work on their own (see "Self-paced rooms").
-- **Students** open the invite link, write a nickname and pick an avatar: no code and no PIN. The link is the room's key (share it only with the class; "New link" replaces it), and the same nickname logs back in from any device. Nobody can take a nickname that is in the lesson right now. A student who opens the link before the session starts can press Go and gets in by themselves as soon as the teacher starts; a logged-out student is sent back to the room's link with their nickname filled in.
-- **Class code**: joining with the short code (easy to guess) still needs a nickname and a 4-digit PIN, and the same nickname and PIN log back in from any device. The teacher can set a new PIN for a student ("New PIN").
-- **Level map** (`/student.html`): levels unlock in order. Inside a level the student chats with the AI on the left and sees the game or creation card on the right. "Check my work" saves the output and asks an AI evaluator to judge it against the level's criteria (1 to 3 stars). In "teacher approves" mode the result waits in the teacher's approval queue with the AI's suggestion. Finished levels can be replayed for more stars.
-- **Teacher dashboard**: class map with each student's avatar on their current level, online and typing indicators, live feed with AI replies streamed token by token, safety alerts, approval queue, per-student progress with Pass/Reset overrides, and a gallery of every game and creation (with "show to class").
-- **Student view**: the 👁 button next to a student (or "Open their screen" on their progress card) opens the page that student sees in a large popup over the dashboard, read-only (`/student.html?student=<id>`, also usable on its own): the level they are working on, their chat, their game or creation and their gallery. New messages, AI replies and "typing…" appear live, so the teacher can guide a student over the built-in video call. It also works after the session, to review where a student got stuck.
-- **Away status**: the dashboard shows, as a calm status and never a warning, when a student's PromptPlay page is not in front of them (see "Away status").
-- **Video call**: the teacher can talk face to face with up to 3 students at once (4 people in total) right inside the room, free and without any accounts or outside service (see "Video call").
+## The tutor side
+| Address | What it is | Who opens it |
+| --- | --- | --- |
+| `/` | public home page for tutors, with the topic box | everyone |
+| `/login` | sign up (name, email, password) or log in | tutors, admin |
+| `/app` | the tutor's app: the box, groups, lessons, live grid, notes | tutors |
+| `/join/<token>` | a group's permanent link: a nickname and in | children |
+| `/play` | the child's page: live lesson, homework, results | children |
+| `/r/<token>` | one lesson of one child, with the tutor's note | the parent, from WhatsApp |
+| `/l/<token>` | a lesson one tutor gives to another, with "Use this lesson" | other tutors |
+| `/admin.html` | who uses the site, cost, new passwords, course library | admin |
 
-## Access code
-While the site is being tried out, nobody has to make an account. Any teacher page (`/teacher.html`, `/library.html`, `/course.html`) shows a small popup asking for the access code, and the teacher tab of `/join` asks for the same code. The code is `1` unless `ACCESS_CODE` in `.env` says otherwise.
-- **What the code gives**: the whole teacher side (rooms, courses, the library, the dashboard). Everyone who enters it works as the same shared teacher, so they see and can change the same rooms and courses. It does not open the admin page.
-- **Students** never needed an account: they join with the room's link and a nickname. The education centre needs nothing at all.
-- **Before real classes**: a code of `1` is as good as no lock. Anyone who finds the site can open the teacher side, read what students wrote and spend the AI budget (the admin's spend cap still applies). Set a longer `ACCESS_CODE`, or set `ACCESS_CODE=` (empty) to turn the code off and go back to teacher accounts: the email login (the link under the code field on `/join#teacher`), "Add teacher" on the admin page and everything behind them are untouched.
-- **How it works**: `POST /api/access { code }` signs the browser in as the shared teacher (`shared@promptplay.local`, made on first use, with a random password nobody knows). `teacherGate()` and `codeForm()` in `public/common.js` draw the popup and the field.
+**How a lesson goes**
+1. **Make**: the tutor writes a topic or pastes a text (`POST /api/tutor/lessons/draft`). The AI writes 6, 10 or 15 exercises with answers, hints and explanations. The tutor can change, move, remove or add any of them, or start from one of the twelve ready-made lessons in `server/ready/`, which need no AI.
+2. **Teach**: "Start the lesson" opens it on the group's link. Each child works at their own pace and gets two tries. The tutor's grid shows every answer as it arrives, who is stuck for more than 90 seconds, who looks at something else and who raised a hand. A tap on a number shows everybody's answers, and the tutor can overrule any mark.
+3. **Send**: "Finish the lesson" writes a note for each parent and about five homework questions from that child's mistakes. The tutor reads and changes them, sends the note with one tap to WhatsApp, and gives the homework, which waits on the same link.
+4. **Remember**: every group and every child keeps a history. "Practise their mistakes" makes the next lesson from what the group got wrong.
 
+**Exercise types**: `choice`, `gap` (every accepted answer is listed; case, spaces, final punctuation and English short forms do not matter), `short` (the AI marks by meaning, and raises an alert when a child writes something worrying) and `build` (the child makes a small game or a card with the AI helper). Choices and gaps are marked by the server without the AI. Right answers are never sent to a child's browser before the exercise is over.
+
+**Where it lives**: `server/tutor.js` (routes and rules), `server/tutor-ai.js` (what the AI is asked and how its answers are checked), `public/tutor.*` (the app), `public/play.*` (the child's page). A group is a row in `classes` with `kind='group'`; lessons, played lessons, answers and notes are in `tutor_lessons`, `runs`, `answers` and `reports`.
+
+**Add a ready-made lesson**: put `server/ready/<slug>.json` next to the others. Every text is one string or `{ "az": "...", "en": "..." }`. `npm test` checks that every exercise can be marked in both languages.
+
+## Accounts
+Tutors make their own account on `/login`. There is no email sending yet: when somebody forgets their password, the admin presses "New password" on `/admin.html` and passes the new one on. Children never need an account. The admin account comes from `.env`; use an email address there that is not a tutor's.
+
+## Put it online
+The app needs one server that is always on and a disk that survives restarts, because everything is in one database file. Serverless hosting such as Vercel does not work: it has no lasting disk and cannot hold the live connections. Run one copy only.
+
+**Render** (`render.yaml` is ready): New, Blueprint, choose this repository, fill in the values it asks for. The disk needs a paid instance.
+
+**Any other host that runs containers**: build the `Dockerfile`, mount a disk at `/data`, set the variables below and `TRUST_PROXY=1`.
+
+**Your own server**: `npm ci --omit=dev`, a filled in `.env`, `npm start`, and Caddy or another HTTPS proxy in front. HTTPS is needed for the camera in video calls.
+
+| Variable | What for |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | everything the AI writes and checks. Without it ready-made and own lessons still work, except short answers and building with AI |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | the admin page |
+| `CONTACT` | an email address, phone number or link shown on the public pages |
+| `DAILY_SPEND_CAP` | US dollars a day for the AI, all tutors together (5 by default) |
+| `TEACHER_DAILY_AI` | AI requests one tutor can make in a day (80 by default) |
+| `PUBLIC_URL` | the site's address, only needed when the host name the server sees is not the public one |
+
+Back up the database file (`/data/promptplay.db`) once a day: it is the only copy of the tutors' work.
+
+## Course rooms
+The original side of the site, for tutors who teach computers and AI. It is linked from "More tools" in the app.
+- `/join` is where students enter with a class code; `/join/<token>` is a room's invite link.
 ## Course JSON
 ```json
 {

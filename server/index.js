@@ -867,7 +867,23 @@ const tutor = mountTutor(app, { fail, needTeacher, needStudent, own, publish, st
   lastOutput(sid, key, kind) { const html = newestOutput(sid, key, kind)?.slice(0, 200000); return html ? { html, title: outputTitle(html, kind) } : null; } });
 
 // ---------- admin ----------
-app.get('/api/admin/teachers', needAdmin, (_req, res) => res.json(all("SELECT id,email,name FROM users WHERE role='teacher' ORDER BY id")));
+// Who the tutors are and whether they really use it: children who joined, lessons played, notes that parents opened, the last lesson.
+app.get('/api/admin/teachers', needAdmin, (_req, res) => res.json(all(`SELECT u.id,u.email,u.name,u.created,
+    (SELECT COUNT(*) FROM students s JOIN classes c ON c.id=s.class_id WHERE c.teacher_id=u.id AND c.kind='group') children,
+    (SELECT COUNT(*) FROM runs r JOIN classes c ON c.id=r.class_id WHERE c.teacher_id=u.id AND r.kind='live' AND EXISTS (SELECT 1 FROM answers a WHERE a.run_id=r.id)) lessons,
+    (SELECT COUNT(*) FROM reports p JOIN runs r ON r.id=p.run_id JOIN classes c ON c.id=r.class_id WHERE c.teacher_id=u.id) notes,
+    (SELECT COUNT(*) FROM reports p JOIN runs r ON r.id=p.run_id JOIN classes c ON c.id=r.class_id WHERE c.teacher_id=u.id AND p.opened>0) opened,
+    (SELECT MAX(r.created) FROM runs r JOIN classes c ON c.id=r.class_id WHERE c.teacher_id=u.id) last,
+    (SELECT COALESCE(SUM(cost),0) FROM usage x WHERE x.user_id=u.id OR x.class_id IN (SELECT id FROM classes WHERE teacher_id=u.id)) cost
+  FROM users u WHERE u.role='teacher' ORDER BY u.id`)));
+// A forgotten password: the admin gets a new one to pass on, and the old sign-ins end.
+app.post('/api/admin/teachers/:id/password', needAdmin, (req, res) => {
+  const u = one("SELECT id FROM users WHERE id=? AND role='teacher'", +req.params.id), password = newToken().slice(0, 10);
+  if (!u) return fail(res, 404, 'not_found');
+  run('UPDATE users SET pass=? WHERE id=?', hashPassword(password), u.id);
+  run("DELETE FROM sessions WHERE kind='user' AND ref=?", u.id);
+  res.json({ password });
+});
 app.post('/api/admin/teachers', needAdmin, (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase(), name = String(req.body.name || '').trim(), pw = String(req.body.password || '');
   if (!email.includes('@') || !name || pw.length < 6) return fail(res, 400, 'invalid');

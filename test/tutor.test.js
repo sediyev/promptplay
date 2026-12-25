@@ -229,6 +229,17 @@ test('without the AI a lesson still works: ready-made lessons, a plain note, and
   assert.equal(r.note, 'Today Zed and I practised "Past". Result: 1 of 4 exercises right.'); assert.deepEqual(r.homework, []);
 });
 
+test('the admin sees who really uses it and can give a new password', async () => {
+  ok(await call('admin', 'POST', '/api/login', { email: 'a@x.com', password: 'adminpw' }));
+  const [a, b] = ok(await call('admin', 'GET', '/api/admin/teachers'));
+  assert.deepEqual([a.name, a.children, a.lessons, a.notes, a.opened], ['Aysel', 3, 2, 3, 1]); assert.ok(a.last > 0 && a.cost > 0);
+  for (const [method, url] of [['GET', '/api/admin/teachers'], ['POST', `/api/admin/teachers/${b.id}/password`]]) assert.equal((await call('t', method, url)).status, 401);
+  const { password } = ok(await call('admin', 'POST', `/api/admin/teachers/${b.id}/password`));
+  refuses(await call('t2', 'GET', '/api/tutor/home'), 401, 'auth');
+  refuses(await call('t2', 'POST', '/api/login', { email: 'two@example.com', password: 'longenough' }), 401, 'bad_login');
+  ok(await call('t2', 'POST', '/api/login', { email: 'two@example.com', password }));
+});
+
 test('removing a child or a group removes everything about them', async () => {
   const g = ok(await call('t', 'GET', `/api/tutor/groups/${group}`)), leo = g.students.find((s) => s.nickname === 'Leo').id;
   const db = new DatabaseSync(path.join(app.dir, 't.db')), rows = () => ['answers', 'reports', 'messages', 'games', 'students'].map((t) => db.prepare(`SELECT COUNT(*) n FROM ${t} WHERE ${t === 'students' ? 'id' : 'student_id'}=?`).get(leo).n);
