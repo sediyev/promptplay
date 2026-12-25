@@ -7,7 +7,7 @@
   <div class="card"><h3 data-t="usage"></h3><p id="tot"></p>
     <label data-t="cap"></label><input id="cap" type="number" min="0" step="1">
     <label data-t="retention"></label><input id="ret" type="number" min="1">
-    <p></p><button id="ss" data-t="save2"></button>
+    <p></p><button id="ss" data-t="save2"></button> <a class="btnlink" href="/api/admin/backup" data-t="adm_backup"></a><p class="muted" data-t="adm_backupP"></p>
     <h3 data-t="teachers"></h3><table id="tt"></table><h3 data-t="cls"></h3><table id="ct"></table></div>
   <div class="card"><h3 data-t="addTeacher"></h3>
     <label data-t="name"></label><input id="tn"><label data-t="email"></label><input id="te" type="email"><label data-t="password"></label><input id="tp" type="password">
@@ -21,8 +21,8 @@
 import { api, t, getLang, initPage, esc, $, addStrings } from '/common.js';
 import '/library-i18n.js';
 addStrings({
-  en: { adm_children: 'Children', adm_lessons: 'Lessons played', adm_notes: 'Notes opened by parents', adm_last: 'Last lesson', adm_newPw: 'New password', adm_newPwQ: 'Make a new password for this teacher? The old one stops working. The new one is shown once, here.' },
-  az: { adm_children: 'Uşaqlar', adm_lessons: 'Keçilmiş dərslər', adm_notes: 'Valideynin açdığı qeydlər', adm_last: 'Son dərs', adm_newPw: 'Yeni parol', adm_newPwQ: 'Bu müəllim üçün yeni parol hazırlansın? Köhnəsi işləməyəcək. Yenisi yalnız bir dəfə, burada görünəcək.' },
+  en: { adm_backup: '⬇ Download a backup', adm_backupP: 'One file with everything on the site. It holds the children\'s work, so keep it somewhere private.', adm_children: 'Children', adm_lessons: 'Lessons played', adm_notes: 'Notes opened by parents', adm_last: 'Last lesson', adm_newPw: 'New password', adm_newPwQ: 'Make a new password for this teacher? The old one stops working. The new one is shown once, here.' },
+  az: { adm_backup: '⬇ Ehtiyat nüsxəni endir', adm_backupP: 'Saytdakı hər şey bir faylda. İçində uşaqların işləri var, ona görə onu etibarlı yerdə saxlayın.', adm_children: 'Uşaqlar', adm_lessons: 'Keçilmiş dərslər', adm_notes: 'Valideynin açdığı qeydlər', adm_last: 'Son dərs', adm_newPw: 'Yeni parol', adm_newPwQ: 'Bu müəllim üçün yeni parol hazırlansın? Köhnəsi işləməyəcək. Yenisi yalnız bir dəfə, burada görünəcək.' },
 });
 initPage();
 $('#out').onclick = async () => { await api('/api/logout', 'POST'); location = '/login'; };

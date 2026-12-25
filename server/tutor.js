@@ -7,11 +7,12 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { one, all, run, now, newInvite, newClassCode, dayStart, hashPassword, removeStudent } from './db.js';
+import { one, all, run, now, newInvite, newClassCode, dayStart, hashPassword, removeStudent, nextId } from './db.js';
 import { draftLesson, moreItems, cleanItems, checkShort, wrapUp, matches } from './tutor-ai.js';
 
 const LANGS = ['az', 'en'], NOTE_LANGS = ['az', 'en', 'ru'], COUNTS = [6, 10, 15];
 const DAILY_AI = +process.env.TEACHER_DAILY_AI || 80; // AI requests one tutor can make in a day
+const MAX_LESSONS = 300, MAX_ALERTS = 20; // lessons one tutor keeps; answers of one child in a day that raise an alert, before the AI stops reading them
 const token = (n = 12) => crypto.randomBytes(n).toString('base64url');
 const str = (v, max) => String(v ?? '').trim().slice(0, max);
 const json = (v, d) => { try { return JSON.parse(v) ?? d; } catch { return d; } };
@@ -21,7 +22,8 @@ const oneOf = (list, v) => (list.includes(v) ? v : list[0]);
 export function limiter(max, ms) {
   const hits = new Map();
   setInterval(() => { for (const [k, h] of hits) if (h.until < now()) hits.delete(k); }, ms).unref();
-  return (key) => { const h = hits.get(key); if (!h || h.until < now()) { hits.set(key, { n: 1, until: now() + ms }); return true; } return ++h.n <= max; };
+  return (key) => { const h = hits.get(key); if (!h && hits.size >= 20000) hits.delete(hits.keys().next().value); // never more than this in memory
+     if (!h || h.until < now()) { hits.set(key, { n: 1, until: now() + ms }); return true; } return ++h.n <= max; };
 }
 
 // ---------- ready-made lessons: server/ready/<slug>.json, every text either one string or { az, en } ----------
@@ -37,7 +39,7 @@ export function loadReady(dir) {
 }
 
 export function mountTutor(app, x) {
-  const { fail, needTeacher, needStudent, own, publish, startSession, overBudget, costOf, origin, pick, studentConns, attentionOf, callSummary, studentCall, endCall, hangUp, lastOutput, saveGame } = x;
+  const { fail, needTeacher, needStudent, own, publish, startSession, overBudget, overTutorBudget, reserve, reserved, studentPlaces, tutorPlaces, costOf, origin, pick, studentConns, attentionOf, callSummary, studentCall, endCall, endStudentCall, hangUp, lastOutput, saveGame } = x;
   const READY = loadReady(path.join(import.meta.dirname, 'ready'));
 
   // ---------- accounts ----------
@@ -56,13 +58,17 @@ export function mountTutor(app, x) {
   app.get('/api/site', (_req, res) => res.json({ contact: str(process.env.CONTACT, 200) || null }));
 
   // ---------- AI requests of a tutor ----------
-  const spend = (u, { user = null, cls = null, stu = null }) => u?.input_tokens && run('INSERT INTO usage(class_id,student_id,user_id,tokens_in,tokens_out,cost,created) VALUES(?,?,?,?,?,?,?)', cls, stu, user, u.input_tokens, u.output_tokens, costOf(u), now());
+  const spend = (u, { user = null, room = null, stu = null }) => u?.input_tokens && run('INSERT INTO usage(class_id,student_id,user_id,teacher_id,tokens_in,tokens_out,cost,created) VALUES(?,?,?,?,?,?,?,?)', room?.id ?? null, stu, user, user ?? room.teacher_id, u.input_tokens, u.output_tokens, costOf(u), now());
   const usedAi = (id) => one('SELECT COUNT(*) n FROM usage WHERE user_id=? AND created>=?', id, dayStart()).n;
   function aiReady(req, res, next) {
     if (overBudget()) return fail(res, 503, 'ai_budget');
-    if (usedAi(req.user.id) >= DAILY_AI) return fail(res, 429, 'ai_limit');
+    if (usedAi(req.user.id) >= DAILY_AI || overTutorBudget(req.user.id)) return fail(res, 429, 'ai_limit');
     next();
   }
+  const twoAtOnce = (handler) => reserved((req) => tutorPlaces(req.user), handler);
+  // Making things is quick and free, so it needs its own brake: nobody makes this many by hand.
+  const making = limiter(120, 3600e3), notTooMany = (req, res, next) => (making(req.user.id) ? next() : fail(res, 429, 'too_many'));
+  const roomForLesson = (req, res, next) => (one('SELECT COUNT(*) n FROM tutor_lessons WHERE teacher_id=?', req.user.id).n < MAX_LESSONS ? next() : fail(res, 400, 'lessons_full'));
   function aiFailed(res, e, who) {
     spend(e.usage, who); console.error('tutor AI:', e.message);
     fail(res, 502, e.refused ? 'ai_refused' : 'ai_failed');
@@ -85,13 +91,13 @@ export function mountTutor(app, x) {
       .map((l) => ({ ...pick(l, 'id', 'title', 'updated'), count: json(l.items, []).length, shared: !!l.share }));
     res.json({ name: req.user.name, groups, lessons, ready: READY.map((l) => ({ ...pick(l, 'slug', 'emoji', 'subject', 'level', 'title'), count: l.items.length })) });
   });
-  app.post('/api/tutor/groups', needTeacher, (req, res) => {
+  app.post('/api/tutor/groups', needTeacher, notTooMany, (req, res) => {
     const name = str(req.body?.name, 60);
     if (!name) return fail(res, 400, 'name');
     if (req.body.consent !== true) return fail(res, 400, 'consent');
     // mode 'self' keeps the link open when the tutor's page is closed, so homework works at any hour
-    const id = +run("INSERT INTO classes(teacher_id,name,note,code,consent_at,daily_limit,invite,approval,kind,mode,live,created) VALUES(?,?,?,?,?,60,?,'ai','group','self',1,?)",
-      req.user.id, name, str(req.body.note, 200), newClassCode(), now(), newInvite(), now()).lastInsertRowid;
+    const id = +run("INSERT INTO classes(id,teacher_id,name,note,code,consent_at,daily_limit,invite,approval,kind,mode,live,created) VALUES(?,?,?,?,?,?,60,?,'ai','group','self',1,?)",
+      nextId('classes'), req.user.id, name, str(req.body.note, 200), newClassCode(), now(), newInvite(), now()).lastInsertRowid;
     res.json({ id });
   });
   app.get('/api/tutor/groups/:id', needTeacher, groupOf, (req, res) => {
@@ -108,7 +114,11 @@ export function mountTutor(app, x) {
     const { name, note, new_link, seen } = req.body || {}, set = (col, v) => run(`UPDATE classes SET ${col}=? WHERE id=?`, v, req.cls.id);
     if (str(name, 60)) set('name', str(name, 60));
     if (note !== undefined) set('note', str(note, 200));
-    if (new_link) set('invite', newInvite());
+    if (new_link) { // whoever came in with the old link is out; the children come back with the new one and their nickname
+      set('invite', newInvite()); endCall(req.cls.id);
+      for (const s of students(req.cls.id)) { run("DELETE FROM sessions WHERE kind='student' AND ref=?", s.id); signOut(s.id); }
+      changed(req.cls.id);
+    }
     if (seen) set('seen_at', now());
     res.json({ ok: true });
   });
@@ -116,19 +126,21 @@ export function mountTutor(app, x) {
     const id = req.cls.id; endCall(id);
     for (const s of students(id)) dropStudent(s.id);
     run('DELETE FROM runs WHERE class_id=?', id); run('DELETE FROM classes WHERE id=?', id);
+    hangUp(`t:${id}`); hangUp(`s:${id}`); // pages still open on this group
     res.json({ ok: true });
   });
-  function dropStudent(id) { removeStudent(id); at.delete(id); hands.delete(id); publish(`u:${id}`, { type: 'closed' }); hangUp(`u:${id}`); }
+  function signOut(id) { at.delete(id); hands.delete(id); endStudentCall(id); publish(`u:${id}`, { type: 'closed' }); hangUp(`u:${id}`); }
+  function dropStudent(id) { removeStudent(id); signOut(id); }
 
   // ---------- lessons ----------
   const ownLesson = own('lesson', 'SELECT * FROM tutor_lessons WHERE id=? AND teacher_id=?');
   function saveLesson(teacherId, { title, passage, items, lang, source }) {
-    return +run('INSERT INTO tutor_lessons(teacher_id,title,passage,items,lang,source,created,updated) VALUES(?,?,?,?,?,?,?,?)',
-      teacherId, title || '…', passage || '', JSON.stringify(items), oneOf(LANGS, lang), source, now(), now()).lastInsertRowid;
+    return +run('INSERT INTO tutor_lessons(id,teacher_id,title,passage,items,lang,source,created,updated) VALUES(?,?,?,?,?,?,?,?,?)',
+      nextId('tutor_lessons'), teacherId, title || '…', passage || '', JSON.stringify(items), oneOf(LANGS, lang), source, now(), now()).lastInsertRowid;
   }
   const shareLink = (req, l) => (l.share ? `${origin(req)}/l/${l.share}` : null);
   // The one box: the tutor's words, the AI's lesson. With a group and no words it is made from what that group got wrong.
-  app.post('/api/tutor/lessons/draft', needTeacher, aiReady, async (req, res) => {
+  app.post('/api/tutor/lessons/draft', needTeacher, roomForLesson, aiReady, twoAtOnce(async (req, res) => {
     const request = str(req.body?.text, 12000), lang = oneOf(LANGS, req.body?.lang), group = req.body?.group_id
       && one("SELECT * FROM classes WHERE id=? AND teacher_id=? AND kind='group'", +req.body.group_id, req.user.id);
     const wrong = req.body?.mistakes && group ? mistakesOf(group.id) : [];
@@ -138,13 +150,17 @@ export function mountTutor(app, x) {
       spend(r.usage, { user: req.user.id });
       res.json({ id: saveLesson(req.user.id, { ...r, lang, source: wrong.length ? 'mistakes' : 'ai' }) });
     } catch (e) { aiFailed(res, e, { user: req.user.id }); }
-  });
-  app.post('/api/tutor/lessons', needTeacher, (req, res) => res.json({ id: saveLesson(req.user.id, { title: str(req.body?.title, 80), passage: '', items: cleanItems(req.body?.items), lang: req.body?.lang, source: 'own' }) }));
-  app.post('/api/tutor/ready/:slug', needTeacher, (req, res) => {
+  }));
+  app.post('/api/tutor/lessons', needTeacher, notTooMany, roomForLesson, (req, res) => res.json({ id: saveLesson(req.user.id, { title: str(req.body?.title, 80), passage: '', items: cleanItems(req.body?.items), lang: req.body?.lang, source: 'own' }) }));
+  // Looking at a ready-made lesson again opens the copy made the first time, unless the tutor has changed that one.
+  const bare = (items) => JSON.stringify(items.map(({ id, ...it }) => it));
+  app.post('/api/tutor/ready/:slug', needTeacher, notTooMany, (req, res, next) => {
     const l = READY.find((r) => r.slug === req.params.slug), lang = oneOf(LANGS, req.body?.lang);
     if (!l) return fail(res, 404, 'not_found');
-    const f = flat(l, lang);
-    res.json({ id: saveLesson(req.user.id, { title: f.title, passage: f.passage, items: cleanItems(f.items), lang, source: 'ready:' + l.slug }) });
+    const f = flat(l, lang), items = cleanItems(f.items), passage = str(f.passage, 6000), source = 'ready:' + l.slug;
+    const old = all('SELECT * FROM tutor_lessons WHERE teacher_id=? AND source=? AND lang=? AND title=?', req.user.id, source, lang, f.title).find((o) => o.passage.trim() === passage && bare(json(o.items, [])) === bare(items));
+    if (old) return res.json({ id: old.id });
+    roomForLesson(req, res, () => res.json({ id: saveLesson(req.user.id, { title: f.title, passage, items, lang, source }) }));
   });
   app.get('/api/tutor/lessons/:id', needTeacher, ownLesson, (req, res) =>
     res.json({ ...pick(req.lesson, 'id', 'title', 'passage', 'lang'), items: json(req.lesson.items, []), share: shareLink(req, req.lesson) }));
@@ -154,17 +170,19 @@ export function mountTutor(app, x) {
     run('UPDATE tutor_lessons SET title=?,passage=?,items=?,updated=? WHERE id=?', title, str(req.body?.passage, 6000), JSON.stringify(items), now(), req.lesson.id);
     res.json({ items });
   });
-  app.post('/api/tutor/lessons/:id/more', needTeacher, ownLesson, aiReady, async (req, res) => {
+  app.post('/api/tutor/lessons/:id/more', needTeacher, ownLesson, aiReady, twoAtOnce(async (req, res) => {
     const items = json(req.lesson.items, []);
     if (items.length >= 25) return fail(res, 400, 'lesson_full');
     try {
       const r = await moreItems({ ...req.lesson, items, wish: str(req.body?.text, 500) });
       spend(r.usage, { user: req.user.id });
-      const next = cleanItems([...items, ...r.items]);
+      const fresh = one('SELECT items FROM tutor_lessons WHERE id=?', req.lesson.id); // it may have been changed while the AI was writing
+      if (!fresh) return fail(res, 404, 'not_found');
+      const next = cleanItems([...json(fresh.items, []), ...r.items]);
       run('UPDATE tutor_lessons SET items=?,updated=? WHERE id=?', JSON.stringify(next), now(), req.lesson.id);
       res.json({ items: next });
     } catch (e) { aiFailed(res, e, { user: req.user.id }); }
-  });
+  }));
   app.delete('/api/tutor/lessons/:id', needTeacher, ownLesson, (req, res) => { run('DELETE FROM tutor_lessons WHERE id=?', req.lesson.id); res.json({ ok: true }); });
   // A lesson another tutor can look at and copy.
   app.post('/api/tutor/lessons/:id/share', needTeacher, ownLesson, (req, res) => {
@@ -174,7 +192,7 @@ export function mountTutor(app, x) {
   });
   const shared = (req, res, next) => ((req.lesson = one('SELECT l.*,u.name teacher FROM tutor_lessons l JOIN users u ON u.id=l.teacher_id WHERE l.share=?', req.params.token)) ? next() : fail(res, 404, 'not_found'));
   app.get('/api/shared/:token', shared, (req, res) => res.json({ ...pick(req.lesson, 'title', 'passage', 'teacher'), items: json(req.lesson.items, []).map(forChild) }));
-  app.post('/api/shared/:token/copy', needTeacher, shared, (req, res) => res.json({ id: saveLesson(req.user.id, { ...req.lesson, items: cleanItems(json(req.lesson.items, [])), source: 'shared' }) }));
+  app.post('/api/shared/:token/copy', needTeacher, notTooMany, roomForLesson, shared, (req, res) => res.json({ id: saveLesson(req.user.id, { ...req.lesson, items: cleanItems(json(req.lesson.items, [])), source: 'shared' }) }));
 
   // ---------- runs ----------
   const at = new Map(), hands = new Set(); // student id -> { run, item, since } they are on; raised hands. This server's memory only.
@@ -183,8 +201,8 @@ export function mountTutor(app, x) {
   const rightOf = (list) => list.filter((a) => a.state === 'right').length;
   const ownRun = own('run', 'SELECT r.* FROM runs r JOIN classes c ON c.id=r.class_id WHERE r.id=? AND c.teacher_id=?');
   function startRun(classId, l, kind, studentId = null, fromRun = null) {
-    return +run('INSERT INTO runs(class_id,lesson_id,title,passage,items,lang,kind,student_id,from_run,created) VALUES(?,?,?,?,?,?,?,?,?,?)',
-      classId, l.id ?? null, l.title, l.passage || '', typeof l.items === 'string' ? l.items : JSON.stringify(l.items), l.lang, kind, studentId, fromRun, now()).lastInsertRowid;
+    return +run('INSERT INTO runs(id,class_id,lesson_id,title,passage,items,lang,kind,student_id,from_run,created) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+      nextId('runs'), classId, l.id ?? null, l.title, l.passage || '', typeof l.items === 'string' ? l.items : JSON.stringify(l.items), l.lang, kind, studentId, fromRun, now()).lastInsertRowid;
   }
   function closeRun(r) {
     run('UPDATE runs SET closed=? WHERE id=? AND closed IS NULL', now(), r.id);
@@ -196,7 +214,7 @@ export function mountTutor(app, x) {
     const stu = r.student_id && one('SELECT nickname,avatar FROM students WHERE id=?', r.student_id);
     return { ...pick(r, 'id', 'title', 'kind', 'created', 'closed', 'from_run'), student: stu || null, students: who.size, total, right: rightOf(list), answered: list.filter((a) => a.state !== 'retry').length };
   }
-  const reportLine = (r, req) => ({ ...pick(r, 'id', 'student_id', 'note', 'lang', 'opened', 'homework_run'), link: `${origin(req)}/r/${r.token}`, weak: json(r.weak, []), homework: json(r.homework, []) });
+  const reportLine = (r, req) => ({ ...pick(r, 'id', 'student_id', 'note', 'lang', 'opened', 'homework_run'), sent: !!r.sent, link: `${origin(req)}/r/${r.token}`, weak: json(r.weak, []), homework: json(r.homework, []) });
   // Everything about a run for the tutor: the exercises with their answers and one row per child.
   function runDetail(r, req) {
     const list = answersOf(r.id), by = Map.groupBy(list, (a) => a.student_id);
@@ -211,10 +229,12 @@ export function mountTutor(app, x) {
   }
   const cell = (a) => pick(a, 'state', 'answer', 'first', 'tries', 'feedback', 'by_teacher', 'output_id');
 
-  app.post('/api/tutor/groups/:id/runs', needTeacher, groupOf, (req, res) => {
+  app.post('/api/tutor/groups/:id/runs', needTeacher, notTooMany, groupOf, (req, res) => {
     const l = one('SELECT * FROM tutor_lessons WHERE id=? AND teacher_id=?', +req.body?.lesson_id, req.user.id), kind = req.body?.kind === 'homework' ? 'homework' : 'live';
     if (!l) return fail(res, 404, 'not_found');
     if (!json(l.items, []).length) return fail(res, 400, 'no_items');
+    const twin = one('SELECT id FROM runs WHERE class_id=? AND lesson_id=? AND kind=? AND items=? AND closed IS NULL AND created>?', req.cls.id, l.id, kind, l.items, now() - 5000);
+    if (twin) return res.json({ id: twin.id }); // pressed twice
     const open = kind === 'live' && liveRun(req.cls.id); if (open) closeRun(open);
     const id = startRun(req.cls.id, l, kind);
     changed(req.cls.id); res.json({ id });
@@ -222,8 +242,12 @@ export function mountTutor(app, x) {
   app.get('/api/tutor/runs/:id', needTeacher, ownRun, (req, res) => res.json(runDetail(req.run, req)));
   app.post('/api/tutor/runs/:id/finish', needTeacher, ownRun, (req, res) => { closeRun(req.run); changed(req.run.class_id); res.json({ ok: true }); });
   app.delete('/api/tutor/runs/:id', needTeacher, ownRun, (req, res) => {
-    for (const table of ['answers', 'reports']) run(`DELETE FROM ${table} WHERE run_id=?`, req.run.id);
-    run('DELETE FROM runs WHERE id=?', req.run.id); changed(req.run.class_id); res.json({ ok: true });
+    const id = req.run.id;
+    run('DELETE FROM games WHERE id IN (SELECT output_id FROM answers WHERE run_id=?)', id);
+    run('DELETE FROM messages WHERE class_id=? AND thread LIKE ?', req.run.class_id, `${id}:%`);
+    for (const table of ['answers', 'reports']) run(`DELETE FROM ${table} WHERE run_id=?`, id);
+    run('UPDATE reports SET homework_run=NULL WHERE homework_run=?', id); // deleted homework can be given again
+    run('DELETE FROM runs WHERE id=?', id); changed(req.run.class_id); res.json({ ok: true });
   });
   // The tutor has the last word on every mark.
   app.post('/api/tutor/runs/:id/mark', needTeacher, ownRun, (req, res) => {
@@ -248,35 +272,40 @@ export function mountTutor(app, x) {
     ru: (n, t, r, all) => `Сегодня мы с ${n} занимались темой «${t}». Результат: ${r} из ${all} заданий выполнено верно.` };
   const wrapping = new Set();
   // Writes the note and the homework of every child who answered something. A child whose note exists is left alone unless
-  // `again` asks for new ones (another language); a note whose homework was already given is never replaced.
-  app.post('/api/tutor/runs/:id/wrap', needTeacher, ownRun, async (req, res) => {
+  // `again` asks for new ones (another language); homework that was already given stays as it is.
+  app.post('/api/tutor/runs/:id/wrap', needTeacher, ownRun, twoAtOnce(async (req, res) => {
     const r = req.run, noteLang = oneOf(NOTE_LANGS, req.body?.note_lang), items = json(r.items, []), about = one('SELECT note FROM classes WHERE id=?', r.class_id)?.note;
     if (r.kind !== 'live' || !r.closed) return fail(res, 400, 'not_finished');
     if (wrapping.has(r.id)) return fail(res, 409, 'busy');
     wrapping.add(r.id);
     try {
       const by = Map.groupBy(answersOf(r.id), (a) => a.student_id);
-      let left = overBudget() ? 0 : DAILY_AI - usedAi(req.user.id);
-      await Promise.all(students(r.class_id).filter((s) => by.has(s.id)).map(async (s) => {
+      let left = overBudget(req.user.id) ? 0 : DAILY_AI - usedAi(req.user.id);
+      if (req.body?.again && left <= 0) return fail(res, 429, 'ai_limit');
+      const writeFor = async (s) => {
         const old = one('SELECT * FROM reports WHERE run_id=? AND student_id=?', r.id, s.id);
-        if (old && (!req.body?.again || old.homework_run)) return;
+        if (old && !req.body?.again) return;
         const mine = by.get(s.id), right = rightOf(mine);
         const results = items.map((it) => { const a = mine.find((m) => m.item_id === it.id); return `- [${!a ? 'not answered' : a.state === 'right' ? (a.first ? 'right on the second try' : 'right') : 'wrong'}] ${it.q}${it.answers[0] ? ` | right answer: ${it.answers[0]}` : ''}${a?.first || a?.state === 'wrong' ? ` | child wrote: ${a.first || a.answer}` : ''}`; }).join('\n');
         let w = { note: FALLBACK[noteLang](s.nickname, r.title, right, items.length), weak: [], homework: [] };
         if (left-- > 0) try {
           const made = await wrapUp({ nickname: s.nickname, title: r.title, passage: r.passage, about, results, right, total: items.length, lang: r.lang, noteLang });
           spend(made.usage, { user: req.user.id }); w = { ...made, note: made.note || w.note };
-        } catch (e) { spend(e.usage, { user: req.user.id }); console.error('wrap-up:', e.message); }
+        } catch (e) { spend(e.usage, { user: req.user.id }); console.error('wrap-up:', e.message); if (old) return; } // a good note is not replaced by a plain one
+        if (!one('SELECT 1 FROM runs WHERE id=?', r.id) || !one('SELECT 1 FROM students WHERE id=?', s.id)) return; // deleted while the AI was writing
         run(`INSERT INTO reports(run_id,student_id,token,note,weak,homework,lang,created) VALUES(?,?,?,?,?,?,?,?)
-          ON CONFLICT(run_id,student_id) DO UPDATE SET note=excluded.note,weak=excluded.weak,homework=excluded.homework,lang=excluded.lang`,
+          ON CONFLICT(run_id,student_id) DO UPDATE SET note=excluded.note,weak=excluded.weak,homework=CASE WHEN homework_run IS NULL THEN excluded.homework ELSE homework END,lang=excluded.lang,sent=0`,
           r.id, s.id, token(), w.note, JSON.stringify(w.weak), JSON.stringify(w.homework), noteLang, now());
-      }));
+      };
+      const waiting = students(r.class_id).filter((s) => by.has(s.id)); // eight notes at a time
+      await Promise.all(Array.from({ length: 8 }, async () => { while (waiting.length) await writeFor(waiting.shift()); }));
       res.json(runDetail(r, req));
     } catch (e) { console.error('wrap-up:', e); fail(res, 500, 'ai_failed'); } finally { wrapping.delete(r.id); }
-  });
+  }));
   const ownReport = own('report', 'SELECT p.*,r.class_id,r.title,r.lang run_lang FROM reports p JOIN runs r ON r.id=p.run_id JOIN classes c ON c.id=r.class_id WHERE p.id=? AND c.teacher_id=?');
   app.put('/api/tutor/reports/:id', needTeacher, ownReport, (req, res) => {
     if (req.body?.note !== undefined) run('UPDATE reports SET note=? WHERE id=?', str(req.body.note, 1500), req.report.id);
+    if (req.body?.sent !== undefined) run('UPDATE reports SET sent=? WHERE id=?', req.body.sent ? 1 : 0, req.report.id);
     if (Array.isArray(req.body?.homework) && !req.report.homework_run) run('UPDATE reports SET homework=? WHERE id=?', JSON.stringify(cleanItems(req.body.homework)), req.report.id);
     res.json({ ok: true });
   });
@@ -302,7 +331,7 @@ export function mountTutor(app, x) {
     const hw = p.homework_run && one('SELECT * FROM runs WHERE id=?', p.homework_run);
     res.json({ ...pick(p, 'title', 'nickname', 'avatar', 'teacher', 'note', 'lang'), date: p.played, weak: json(p.weak, []), marks, right: rightOf(mine), total: items.length,
       homework: hw ? { done: answersOf(hw.id, p.student_id).filter((a) => a.state !== 'retry').length, total: json(hw.items, []).length } : null,
-      outputs: mine.filter((a) => a.output_id).map((a) => one('SELECT title,kind,html FROM games WHERE id=?', a.output_id)).filter(Boolean) });
+      outputs: mine.filter((a) => a.output_id).map((a) => one('SELECT title,kind,html FROM games WHERE id=? AND student_id=?', a.output_id, p.student_id)).filter(Boolean) });
   });
 
   // ---------- one child over time ----------
@@ -367,7 +396,8 @@ export function mountTutor(app, x) {
     const { run: r, student: s, room } = req, it = req.items.find((i) => i.id === req.body?.item_id), answer = str(req.body?.answer, 600);
     if (!it) return fail(res, 404, 'not_found');
     if (r.closed) return fail(res, 403, 'run_closed');
-    const old = one('SELECT * FROM answers WHERE run_id=? AND student_id=? AND item_id=?', r.id, s.id, it.id);
+    const saved = () => one('SELECT * FROM answers WHERE run_id=? AND student_id=? AND item_id=?', r.id, s.id, it.id);
+    let old = saved();
     if (old && old.state !== 'retry') return res.json(resultFor(it, old)); // already over: answer again with the same result
     if (old && it.type !== 'build' && old.answer === answer) return res.json(resultFor(it, old)); // sent again because the reply got lost: not a second try
     if (it.type !== 'build' && !answer) return fail(res, 400, 'empty');
@@ -383,14 +413,17 @@ export function mountTutor(app, x) {
         output = saveGame(room.id, s.id, null, it.make, made.title || r.title, made.html); ok = true;
       } else if (matches(it, answer)) ok = true;
       else {
-        if (overBudget()) return fail(res, 503, 'ai_budget');
-        let c;
+        if (overBudget(room.teacher_id)) return fail(res, 503, 'ai_budget');
+        if (one("SELECT COUNT(*) n FROM messages WHERE student_id=? AND role='blocked' AND created>=?", s.id, dayStart()).n >= MAX_ALERTS) return fail(res, 429, 'limit');
+        const free = reserve(studentPlaces(s, room)); let c;
+        if (!free) return fail(res, 409, 'busy');
         try { c = await checkShort({ item: it, passage: r.passage, answer, lang: oneOf(LANGS, req.body.lang) }); }
         catch (e) {
-          if (!e.refused) { spend(e.usage, { cls: room.id, stu: s.id }); console.error('answer check:', e.message); return fail(res, 502, 'try_again'); }
+          if (!e.refused) { spend(e.usage, { room, stu: s.id }); console.error('answer check:', e.message); return fail(res, 502, 'try_again'); }
           c = { ok: false, feedback: '', alert: 'other', usage: e.usage }; // the model would not even read it: the tutor should
-        }
-        spend(c.usage, { cls: room.id, stu: s.id }); ({ ok, feedback } = c);
+        } finally { free(); }
+        spend(c.usage, { room, stu: s.id }); ({ ok, feedback } = c);
+        if (!one('SELECT 1 FROM students WHERE id=?', s.id)) return fail(res, 401, 'auth'); // removed while the AI was reading
         if (c.alert !== 'none') { // shown to the tutor as an alert; the child gets the same kind words as in the AI chat
           run("INSERT INTO messages(class_id,student_id,role,content,flag,created) VALUES(?,?,'blocked',?,?,?)", room.id, s.id, answer, c.alert, now());
           publish(`t:${room.id}`, { type: 'alert' });
@@ -398,6 +431,7 @@ export function mountTutor(app, x) {
         }
       }
       if (one('SELECT closed FROM runs WHERE id=?', r.id)?.closed !== null) return fail(res, 403, 'run_closed'); // finished while the AI was reading
+      old = saved(); if (old && old.state !== 'retry') return res.json(resultFor(it, old)); // the tutor has marked it meanwhile, and has the last word
       // Two tries, except when the second one could only be right.
       const tries = (old?.tries || 0) + 1, last = tries >= 2 || it.options?.length === 2, state = ok ? 'right' : last ? 'wrong' : 'retry';
       run(`INSERT INTO answers(run_id,student_id,item_id,answer,first,state,tries,feedback,output_id,created) VALUES(?,?,?,?,?,?,?,?,?,?)

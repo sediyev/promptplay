@@ -55,10 +55,11 @@ The app needs one server that is always on and a disk that survives restarts, be
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | the admin page |
 | `CONTACT` | an email address, phone number or link shown on the public pages |
 | `DAILY_SPEND_CAP` | US dollars a day for the AI, all tutors together (5 by default) |
+| `TUTOR_DAILY_CAP` | the same for one tutor with all their students (2 by default), so one person cannot use up everybody's day |
 | `TEACHER_DAILY_AI` | AI requests one tutor can make in a day (80 by default) |
 | `PUBLIC_URL` | the site's address, only needed when the host name the server sees is not the public one |
 
-Back up the database file (`/data/promptplay.db`) once a day: it is the only copy of the tutors' work.
+**Backups**: press "Download a backup" on `/admin.html` regularly, best every day while lessons run. It is one complete file. Do not copy `promptplay.db` itself while the app runs: the newest data sits in a second file next to it, and the copy would miss it. To restore, stop the app, put the file in place of `/data/promptplay.db`, delete `promptplay.db-wal` and `promptplay.db-shm` next to it, and start again.
 
 ## Course rooms
 The original side of the site, for tutors who teach computers and AI. It is linked from "More tools" in the app.
@@ -303,7 +304,7 @@ Helps the teacher notice who may not be following along, without getting in the 
 2. Lesson-scoped, child-safe system prompt (no personal info, refuse adult/off-topic).
 3. Games run in `<iframe sandbox="allow-scripts">` (opaque origin) with a CSP of `default-src 'none'`: no network, storage, cookies or access to the platform.
 4. Only a nickname, an avatar and, for students who join with the class code, a hashed PIN are stored about a child, next to what they write and make. Wrong PINs lock that account for 5 minutes after 5 tries. Messages are deleted after the admin-set retention (default 30 days), and so are games and idle students of course rooms. In a tutor's group results, homework and games stay until the tutor removes the child or the group, or the child has been away for 180 days.
-5. The daily spend cap and the admin's total cap are checked before every AI request; cost is logged per class and teacher.
+5. The daily caps (whole site, one tutor) and the admin's total cap are checked before every AI request, and only a few requests run at once per child, per tutor and in all. Cost is logged per class and teacher.
 6. Video calls happen only inside a live room that the teacher opened, with the teacher always able to mute or remove anyone. Students start with camera and microphone off, and nothing is recorded or stored. Only browsers that hold a place in the call can send it setup messages.
 
 ## Public pages
@@ -319,7 +320,9 @@ Plain HTML, CSS and ES modules: no framework, no build step, nothing loaded from
 - The level evaluator is an AI judgement: a student could try to talk it into a pass. The teacher sees every submission and can reset a level, or switch the room to "teacher approves".
 - Education centre: mission progress lives in the browser only (no sync between devices, the teacher does not see it), offline missions are confirmed by the child, and centre levels are files in the repository with no admin editor yet.
 - A self-paced room has no live supervision: alerts are collected for the teacher's next visit, not pushed to them.
+- Sign-up is open to everybody. One account is limited to `TUTOR_DAILY_CAP`, but somebody who opens several accounts can still use up the site's day; ready-made lessons keep working until midnight. Look at `/admin.html` now and then.
+- A group holds up to 40 children, a tutor keeps up to 300 lessons.
 - No emails are sent: no confirmation of an address at sign-up, and a forgotten password goes through the admin.
 - A safety alert from homework is shown in the tutor's app on their next visit, not pushed to their phone.
-- The login limit (10 tries per address in 15 minutes) and the sign-up limit are kept in memory and start again after a restart.
+- The limits for login (10 tries in 15 minutes for one address from one place, 100 in all) and for sign-up (30 an hour from one place) are kept in memory and start again after a restart.
 - A parent's page is protected only by its long random link: whoever has the link can see that one lesson.

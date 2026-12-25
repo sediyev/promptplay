@@ -40,12 +40,12 @@ const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 export function cleanItems(list) {
   const seen = new Set();
   return (Array.isArray(list) ? list : []).slice(0, MAX_ITEMS).map((it) => {
-    const type = TYPES.includes(it?.type) ? it.type : null, answers = (Array.isArray(it?.answers) ? it.answers : []).map((a) => text(a, 400)).filter(Boolean).slice(0, 12);
+    const type = TYPES.includes(it?.type) ? it.type : null, answers = (Array.isArray(it?.answers) ? it.answers : []).slice(0, 12).map((a) => text(a, 400)).filter(Boolean);
     let id = /^[\w]{3,16}$/.test(it?.id || '') && !seen.has(it.id) ? it.id : newItemId(); seen.add(id);
     const base = { id, type, q: text(it?.q, 800), answers, hint: text(it?.hint, 300), why: text(it?.why, 400) };
     if (!type || !base.q) return null;
     if (type === 'choice') {
-      const options = []; for (const o of (Array.isArray(it.options) ? it.options : []).map((v) => text(v, 200)).filter(Boolean)) if (!options.some((x) => same(x, o))) options.push(o);
+      const options = []; for (const o of (Array.isArray(it.options) ? it.options : []).slice(0, 12).map((v) => text(v, 200)).filter(Boolean)) if (!options.some((x) => same(x, o))) options.push(o);
       const right = options.find((o) => answers[0] && same(o, answers[0]));
       return right && options.length >= 2 ? { ...base, options: options.slice(0, 6), answers: [right] } : null;
     }

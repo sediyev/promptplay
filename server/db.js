@@ -37,7 +37,8 @@ CREATE INDEX IF NOT EXISTS run_class ON runs(class_id, id);
 CREATE TABLE IF NOT EXISTS answers (run_id INTEGER, student_id INTEGER, item_id TEXT, answer TEXT, first TEXT, state TEXT, tries INTEGER DEFAULT 0, feedback TEXT DEFAULT '',
   output_id INTEGER, by_teacher INTEGER DEFAULT 0, created INTEGER, PRIMARY KEY(run_id, student_id, item_id));
 CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY, run_id INTEGER, student_id INTEGER, token TEXT UNIQUE, note TEXT, weak TEXT, homework TEXT, homework_run INTEGER,
-  lang TEXT, opened INTEGER DEFAULT 0, created INTEGER, UNIQUE(run_id, student_id));
+  lang TEXT, opened INTEGER DEFAULT 0, sent INTEGER DEFAULT 0, created INTEGER, UNIQUE(run_id, student_id));
+CREATE INDEX IF NOT EXISTS usage_day ON usage(created);
 `);
 
 // ---------- migrations (columns added after the pilot) ----------
@@ -58,6 +59,7 @@ addCol('students', 'avatar', "TEXT DEFAULT '🙂'");
 addCol('messages', 'level_id', 'INTEGER');
 addCol('messages', 'thread', 'TEXT'); // '<run>:<item>' for a "build" exercise of a tutor's lesson, which has no level
 addCol('usage', 'user_id', 'INTEGER'); // the teacher whose request it was, when no student is involved
+addCol('usage', 'teacher_id', 'INTEGER'); // whose budget it came out of; stays when the class is deleted
 addCol('games', 'level_id', 'INTEGER');
 addCol('games', 'kind', "TEXT DEFAULT 'game'"); // 'game' (html) or 'creation' (text card); content lives in games.html
 // A teacher's course made from the course library remembers where it came from (for "pristine copy" reuse and the "next adventure" hint).
@@ -70,6 +72,14 @@ db.exec('CREATE UNIQUE INDEX IF NOT EXISTS class_invite ON classes(invite)');
 export const now = () => Date.now();
 export const getSetting = (k, d) => one('SELECT value FROM settings WHERE key=?', k)?.value ?? d;
 export const setSetting = (k, v) => run('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', k, String(v));
+
+// The id for a new row. SQLite gives the id of a deleted newest row to the next one, but an open page, an AI answer on its way or a
+// saved link may still hold the old id and would then point at somebody else's child, group or game. These ids are never used twice.
+export function nextId(table) {
+  const key = 'last_id_' + table, id = Math.max(+getSetting(key, 0), one(`SELECT COALESCE(MAX(id),0) m FROM ${table}`).m) + 1;
+  setSetting(key, id);
+  return id;
+}
 
 export function hashPassword(pw) {
   const salt = crypto.randomBytes(16).toString('hex');
