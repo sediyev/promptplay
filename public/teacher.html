@@ -6,7 +6,7 @@
 <div id="root"></div>
 <dialog id="modal" class="modal" aria-labelledby="mt"><div><div class="row"><b class="grow" id="mt"></b><button class="ghost" id="mc" data-t="close"></button></div><div id="mb" class="pane grow"></div></div></dialog>
 <script type="module">
-import { api, teacherGate, t, getLang, initPage, esc, $, onEvents, gameFrame, creationCard, stars, toast, addStrings } from '/common.js';
+import { api, teacherGate, t, getLang, initPage, esc, $, onEvents, whenRefused, gameFrame, creationCard, stars, toast, addStrings } from '/common.js';
 import { modeOptions, approvalOptions, consentBox } from '/library-i18n.js';
 import { joinCall, inCall } from '/call.js';
 addStrings({
@@ -346,7 +346,7 @@ async function roomPage(id) {
   setInterval(() => { if (cls.students.some(awayNow)) { renderStudents(); renderMap(); renderProgress(); } }, 20000); // keeps "away · 2 min" current
   let rt, gt;
   const soon = () => { clearTimeout(rt); rt = setTimeout(refresh, 300); };
-  onEvents(`/api/classes/${id}/events`, (ev) => {
+  const es = onEvents(`/api/classes/${id}/events`, (ev) => {
     if (ev.type === 'room') soon();
     if (ev.type === 'attention') {
       const s = stu(ev.student_id); if (!s) return;
@@ -385,6 +385,7 @@ async function roomPage(id) {
       if (m.role === 'blocked') { alerts.unshift(m); alerts = alerts.slice(0, 5); renderAlerts(); }
       if (shows(m)) { const stick = nearBottom(); $('#feed > p.muted')?.remove(); $('#feed').insertAdjacentHTML('beforeend', msgHtml(m)); if (stick) bottom(); }
     }
-  });
+  }, (again) => { soon(); if (again) { live.clear(); loadFeed(); loadGames(); } });
+  whenRefused(es, '/api/me', () => location.reload()); // signed out: the page leads to the login
 }
 </script></body></html>

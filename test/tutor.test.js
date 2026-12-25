@@ -1,8 +1,6 @@
 // The tutor side from sign-up to the parent's page, against a fake AI.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { DatabaseSync } from 'node:sqlite';
-import path from 'node:path';
 import { sleep, fakeAnthropic, startApp } from './helpers.js';
 import { cleanItems, matches, norm } from '../server/tutor-ai.js';
 
@@ -245,14 +243,14 @@ test('the admin sees who really uses it and can give a new password', async () =
 
 test('removing a child or a group removes everything about them', async () => {
   const g = ok(await call('t', 'GET', `/api/tutor/groups/${group}`)), leo = g.students.find((s) => s.nickname === 'Leo').id;
-  const db = new DatabaseSync(path.join(app.dir, 't.db')), rows = () => ['answers', 'reports', 'messages', 'games', 'students'].map((t) => db.prepare(`SELECT COUNT(*) n FROM ${t} WHERE ${t === 'students' ? 'id' : 'student_id'}=?`).get(leo).n);
-  assert.ok(rows().every((n) => n > 0));
+  const rows = () => Promise.all(['answers', 'reports', 'messages', 'games', 'students'].map(async (t) => (await app.sql(`SELECT COUNT(*) n FROM ${t} WHERE ${t === 'students' ? 'id' : 'student_id'}=$1`, leo))[0].n));
+  assert.ok((await rows()).every((n) => n > 0));
   assert.equal((await call('t2', 'DELETE', `/api/tutor/students/${leo}`)).status, 404);
   ok(await call('t', 'DELETE', `/api/tutor/students/${leo}`));
-  assert.deepEqual(rows(), [0, 0, 0, 0, 0]);
+  assert.deepEqual(await rows(), [0, 0, 0, 0, 0]);
   assert.equal((await call('k1', 'GET', '/api/play/me')).status, 401);
   assert.equal((await call('parent', 'GET', '/api/report/' + report.link.split('/').pop())).status, 404);
   ok(await call('t', 'DELETE', `/api/tutor/groups/${group}`));
   assert.equal((await call('k2', 'GET', '/api/play/me')).status, 401);
-  assert.equal(db.prepare('SELECT COUNT(*) n FROM runs WHERE class_id=?').get(group).n, 0); db.close();
+  assert.deepEqual(await app.sql('SELECT id FROM runs WHERE class_id=$1', group), []);
 });

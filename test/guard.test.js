@@ -2,9 +2,11 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
-import { fakeAnthropic, startApp, sleep } from './helpers.js';
+import { execFile } from 'node:child_process';
+import { fakeAnthropic, startApp, sleep, ROOT } from './helpers.js';
+import { freshDatabase } from './postgres.js';
 import { cleanItems } from '../server/tutor-ai.js';
 
 const SHORT = { id: 'short1', type: 'short', q: 'What did you do yesterday?', answers: ['I played.'], hint: '', why: '' };
@@ -21,12 +23,12 @@ const invite = async (who, id) => ok(await call(who, 'GET', '/api/tutor/groups/'
 const join = async (kid, link, nickname = kid) => call(kid, 'POST', '/api/join', { invite: link, nickname });
 const newLesson = async (who, items, title = 'L') => ok(await call(who, 'POST', '/api/tutor/lessons', { title, items })).id;
 const start = async (who, group, lesson, kind = 'live') => ok(await call(who, 'POST', `/api/tutor/groups/${group}/runs`, { lesson_id: lesson, kind })).id;
-const db = () => new DatabaseSync(path.join(app.dir, 't.db'));
+const firstRow = async (...q) => (await app.sql(...q))[0];
 
 before(async () => {
   const fake = fakeAnthropic({ usage: { input_tokens: 1000, output_tokens: 1000 }, chat: () => work('Hi!'),
     tutor: (kind) => work(kind === 'mark' ? mark : kind === 'wrap' ? { note: 'AI note', weak: ['past'], homework: [{ ...CHOICE, id: '' }] } : { title: 'T', passage: '', items: [CHOICE, SHORT] }) });
-  app = await startApp(fake, { DAILY_SPEND_CAP: '5,00$', TUTOR_DAILY_CAP: '0.02', TRUST_PROXY: '1' }, 5200); call = app.call;
+  app = await startApp(fake, { DAILY_SPEND_CAP: '5,00$', TUTOR_DAILY_CAP: '0.02', TRUST_PROXY: '1' }); call = app.call;
   for (const t of ['ann', 'bob']) ok(await signUp(t));
 });
 after(() => app.stop());
@@ -63,7 +65,7 @@ test('one child cannot send many chat messages at once', async () => {
 });
 
 test('a tutor\'s group: no way in by class code, and a new link puts everybody out until they get it', async () => {
-  const g = await newGroup('ann', 'Link'), old = await invite('ann', g), code = db().prepare('SELECT code FROM classes WHERE id=?').get(g).code;
+  const g = await newGroup('ann', 'Link'), old = await invite('ann', g), { code } = await firstRow('SELECT code FROM classes WHERE id=$1', g);
   refuses(await call('x', 'POST', '/api/join', { code, nickname: 'Stranger', pin: '1234' }), 404, 'bad_code');
   ok(await join('lia', old)); ok(await call('lia', 'GET', '/api/play/me'));
   ok(await call('ann', 'PATCH', '/api/tutor/groups/' + g, { new_link: true }));
@@ -95,7 +97,7 @@ test('a child removed while the AI reads the answer leaves nothing behind, and t
   await sleep(100); ok(await call('ann', 'DELETE', '/api/tutor/students/' + sid)); refuses(await late, 401, 'auth'); slow = 0;
   ok(await join('oli', link)); const [row] = ok(await call('ann', 'GET', '/api/tutor/runs/' + run)).rows;
   assert.notEqual(row.id, sid); assert.deepEqual(row.cells, {});
-  assert.equal(db().prepare('SELECT COUNT(*) n FROM answers WHERE student_id=?').get(sid).n, 0);
+  assert.equal((await firstRow('SELECT COUNT(*) n FROM answers WHERE student_id=$1', sid)).n, 0);
 });
 
 test('pressed twice: one lesson, one homework; deleted homework can be given again; notes in another language keep it', async () => {
@@ -125,15 +127,13 @@ test('"+5" keeps what the tutor changed meanwhile, and a ready lesson is copied 
 
 test('answers that raise an alert cannot be sent all day', async () => {
   const g = await newGroup('bob', 'Alerts'); ok(await join('ray', await invite('bob', g))); const run = await start('bob', g, await newLesson('bob', [SHORT]));
-  const d = db(), kid = d.prepare("SELECT id,class_id FROM students WHERE nickname='ray'").get();
-  for (let i = 0; i < 20; i++) d.prepare("INSERT INTO messages(class_id,student_id,role,content,flag,created) VALUES(?,?,'blocked','x','hate',?)").run(kid.class_id, kid.id, Date.now());
-  d.close(); const n = asked;
+  await app.sql("INSERT INTO messages(class_id,student_id,role,content,flag,created) SELECT class_id,id,'blocked','x','hate',$1 FROM students, generate_series(1,20) WHERE nickname='ray'", Date.now());
+  const n = asked;
   refuses(await call('ray', 'POST', `/api/play/runs/${run}/answer`, { item_id: 'short1', answer: 'again' }), 429, 'limit'); assert.equal(asked, n, 'the AI is not asked');
 });
 
 test('one tutor who has used up their day does not stop the others, even after deleting the group', async () => {
-  const d = db(), bob = d.prepare("SELECT id FROM users WHERE name='bob'").get().id;
-  d.prepare('INSERT INTO usage(class_id,teacher_id,tokens_in,tokens_out,cost,created) VALUES(999,?,1,1,0.03,?)').run(bob, Date.now()); d.close();
+  await app.sql("INSERT INTO usage(class_id,teacher_id,tokens_in,tokens_out,cost,created) SELECT 999,id,1,1,0.03,$1 FROM users WHERE name='bob'", Date.now());
   refuses(await call('bob', 'POST', '/api/tutor/lessons/draft', { text: 'past simple' }), 429, 'ai_limit');
   ok(await signUp('cat')); ok(await call('cat', 'POST', '/api/tutor/lessons/draft', { text: 'past simple' }));
 });
@@ -144,11 +144,22 @@ test('a stranger guessing a password is stopped, the tutor still gets in from th
   assert.equal(await login('9.9.9.9', 'longenough'), 429); assert.equal(await login('8.8.8.8', 'longenough'), 200);
 });
 
-test('the admin can download a complete copy of the database, nobody else can; odd requests get a short answer', async () => {
+test('the admin can download a complete copy of the site and put it into an empty database, nobody else can', async () => {
   assert.equal((await call('ann', 'GET', '/api/admin/backup')).status, 401); ok(await call('adm', 'POST', '/api/login', { email: 'a@x.com', password: 'adminpw' }));
-  const r = await fetch(app.base + '/api/admin/backup', { headers: { cookie: app.jar.adm } }), file = path.join(app.dir, 'copy.db');
-  assert.match(r.headers.get('content-disposition'), /promptplay-\d{4}-\d\d-\d\d\.db/); fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
-  const copy = new DatabaseSync(file); assert.ok(copy.prepare('SELECT COUNT(*) n FROM users').get().n >= 4); copy.close();
+  const r = await fetch(app.base + '/api/admin/backup', { headers: { cookie: app.jar.adm } }), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pp-')), file = path.join(dir, 'copy.gz');
+  assert.match(r.headers.get('content-disposition'), /promptplay-\d{4}-\d\d-\d\d\.jsonl\.gz/); fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
+  const empty = await freshDatabase(), restore = () => new Promise((done) => execFile('node', ['scripts/restore.mjs', file], { cwd: ROOT, env: { ...process.env, DATABASE_URL: empty.url } }, (e, out, err) => done(e ? err : out)));
+  assert.match(await restore(), /^\d+ rows are back/);
+  for (const [table, key] of [['users', 'id'], ['classes', 'id'], ['students', 'id'], ['tutor_lessons', 'id'], ['runs', 'id'], ['answers', 'run_id,student_id,item_id'], ['reports', 'id'], ['usage', 'id'], ['messages', 'id']]) {
+    const q = `SELECT * FROM ${table} ORDER BY ${key}`, before = await app.sql(q); assert.ok(before.length, table); assert.deepEqual(await empty.sql(q), before, table);
+  }
+  assert.deepEqual(await empty.sql('SELECT * FROM sessions'), [], 'a copy signs nobody in');
+  const last = (await empty.sql('SELECT MAX(id) n FROM users'))[0].n;
+  assert.equal((await empty.sql("INSERT INTO users(email) VALUES('new@example.com') RETURNING id"))[0].id, last + 1, 'new rows go on after the old ones');
+  assert.match(await restore(), /already in use/); await empty.drop(); fs.rmSync(dir, { recursive: true });
+});
+
+test('odd requests get a short answer', async () => {
   for (const url of ['/api/login', '/api/join']) { const r = await fetch(app.base + url, { method: 'POST' }); assert.ok(r.status < 500, url); }
   const bad = await fetch(app.base + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{oops' }); assert.equal(bad.status, 400); assert.deepEqual(await bad.json(), { error: 'invalid' });
 });

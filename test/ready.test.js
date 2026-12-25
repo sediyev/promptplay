@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 
-process.env.DB_PATH = ':memory:'; process.env.ANTHROPIC_API_KEY ||= 'x'; // tutor.js opens the database and the AI client when it loads
+process.env.ANTHROPIC_API_KEY ||= 'x'; // tutor.js makes the AI client when it loads
 const { loadReady } = await import('../server/tutor.js');
 const { cleanItems, matches, TYPES } = await import('../server/tutor-ai.js');
 

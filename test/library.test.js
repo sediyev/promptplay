@@ -154,7 +154,7 @@ test('README lists every library course and explains how to add one', () => {
 const seen = [];
 const fake = fakeAnthropic({ chat: (_body, sys) => (seen.push(sys), 'Salam!') });
 let app, call;
-before(async () => { app = await startApp(fake, {}, 3600); ({ call } = app); });
+before(async () => { app = await startApp(fake, {}); ({ call } = app); });
 after(() => app.stop());
 
 test('library: access, browsing, filters and preview', async () => {

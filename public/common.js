@@ -210,10 +210,20 @@ export async function teacherGate() {
   return new Promise(() => {}); // the rest of the page never runs
 }
 
-export function onEvents(url, handler) {
-  const es = new EventSource(url); // browser auto-reconnects
+// A live stream of events. The browser opens it again by itself after a gap (the server ends every stream after some minutes). Nothing is sent
+// twice, so opened(again) runs each time it is open and the page asks for what it may have missed; `again` is false the first time.
+export function onEvents(url, handler, opened) {
+  const es = new EventSource(url); let again = false;
   es.onmessage = (e) => handler(JSON.parse(e.data));
+  es.onopen = () => { opened?.(again); again = true; };
   return es;
+}
+// A stream that is closed for good after an error was refused: out() when nobody is signed in any more (`who` says 401). Otherwise the site
+// was away for a moment, and the page starts again when it is back.
+export function whenRefused(es, who, out) {
+  es.onerror = () => setTimeout(() => {
+    if (es.readyState === EventSource.CLOSED) api(who).then(() => setTimeout(() => location.reload(), 3000), (x) => (x.status === 401 ? out() : setTimeout(es.onerror, 4000)));
+  }, 500);
 }
 
 // Last complete ```html (or ```creation) block in an AI reply, or null

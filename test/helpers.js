@@ -1,9 +1,8 @@
 // Shared by the end-to-end tests: a fake Anthropic API, and the app started on a throwaway database.
 import http from 'node:http';
 import { spawn } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
+import { freshDatabase, freePort } from './postgres.js';
 
 export const ROOT = path.join(import.meta.dirname, '..');
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -37,20 +36,28 @@ export function fakeAnthropic({ filter = () => '{"ok":true}', evaluate = () => '
   });
 }
 
-// Starts the app on a random port from `lo` with an empty database. `env` adds or replaces variables; given a function, it gets the fake's URL.
+// Starts the app on a free port with an empty database. `env` adds or replaces variables; given a function, it gets the fake's URL.
 // call(who, method, url, body) keeps one cookie per name in `jar`, so one test can be a teacher, a student and an admin at once.
-export async function startApp(fake, env = {}, lo = 3100, { redirect = 'follow' } = {}) {
+// sql(text, ...values) looks into the database. With `copies: 2` a second copy of the app shares it (as on Vercel): bases[1] is its
+// address, and call() takes turns between them. COPIES=2 npm test runs everything that way.
+export async function startApp(fake, env = {}, { redirect = 'follow', copies = +process.env.COPIES || 1 } = {}) {
   if (fake) await new Promise((r) => fake.listen(0, r));
-  const ai = fake && `http://localhost:${fake.address().port}`, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pp-'));
-  const port = lo + Math.floor(Math.random() * 300), base = `http://localhost:${port}`, jar = {};
-  const server = spawn('node', ['server/index.js'], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, PORT: port, DB_PATH: path.join(dir, 't.db'), ANTHROPIC_API_KEY: 'x',
-    ...(ai ? { ANTHROPIC_BASE_URL: ai } : {}), ADMIN_EMAIL: 'a@x.com', ADMIN_PASSWORD: 'adminpw', ...(typeof env === 'function' ? env(ai) : env) } });
-  for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/me'); break; } catch { await sleep(100); } }
+  const ai = fake && `http://localhost:${fake.address().port}`, db = await freshDatabase(), jar = {};
+  const start = (port) => {
+    const base = `http://localhost:${port}`;
+    const child = spawn('node', ['server/index.js'], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, PORT: port, DATABASE_URL: db.url, ANTHROPIC_API_KEY: 'x',
+      ...(ai ? { ANTHROPIC_BASE_URL: ai } : {}), ADMIN_EMAIL: 'a@x.com', ADMIN_PASSWORD: 'adminpw', ...(typeof env === 'function' ? env(ai) : env) } });
+    return { base, child };
+  };
+  const apps = (await Promise.all(Array.from({ length: copies }, freePort))).map(start), bases = apps.map((a) => a.base);
+  for (const b of bases) for (let i = 0; i < 100; i++) { try { await fetch(b + '/api/me'); break; } catch { await sleep(100); } }
+  let turn = 0;
   async function call(who, method, url, body) {
-    const r = await fetch(base + url, { method, redirect, headers: { 'Content-Type': 'application/json', ...(jar[who] ? { cookie: jar[who] } : {}) }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(8000) })
+    const r = await fetch(bases[turn++ % copies] + url, { method, redirect, headers: { 'Content-Type': 'application/json', ...(jar[who] ? { cookie: jar[who] } : {}) }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(8000) })
       .catch((e) => { throw new Error(`${method} ${url}: ${e.message}`); });
     const sc = r.headers.get('set-cookie'); if (sc) jar[who] = sc.split(';')[0];
     return { status: r.status, location: r.headers.get('location'), data: (r.headers.get('content-type') || '').includes('json') ? await r.json() : await r.text() };
   }
-  return { base, jar, call, dir, stop() { server.kill(); fake?.close(); fs.rmSync(dir, { recursive: true, force: true }); } };
+  return { base: bases[0], bases, apps, jar, call, sql: db.sql, databaseUrl: db.url,
+    async stop() { fake?.close(); await Promise.all(apps.map((a) => a.child.exitCode ?? new Promise((r) => { a.child.on('exit', r); a.child.kill('SIGKILL'); }))); await db.drop(); } };
 }

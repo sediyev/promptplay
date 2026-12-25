@@ -1,6 +1,5 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, sleep, fakeAnthropic, startApp } from './helpers.js';
@@ -36,10 +35,10 @@ const fake = fakeAnthropic({
   },
 });
 
-let app, base, jar, call, dir;
+let app, base, jar, call;
 before(async () => {
   app = await startApp(fake, (ai) => ({ SESSION_GRACE_MS: '600', SUBMIT_COOLDOWN_MS: '1000', CLOUDFLARE_TURN_API: ai, CLOUDFLARE_TURN_KEY_ID: 'key1', CLOUDFLARE_TURN_API_TOKEN: 'tok1' }));
-  ({ base, jar, call, dir } = app);
+  ({ base, jar, call } = app);
 });
 after(() => app.stop());
 
@@ -458,29 +457,4 @@ test('attention: the teacher sees when a student is away from the page, as a sta
   await call('tw', 'PATCH', '/api/classes/' + id, { live: false });
   assert.equal((await student()).away_count, 0);
   feed.close();
-});
-
-test('pilot database: lessons become a course, history keeps its level', async () => {
-  const { DatabaseSync } = await import('node:sqlite');
-  const file = path.join(dir, 'pilot.db'), old = new DatabaseSync(file);
-  old.exec(`CREATE TABLE classes (id INTEGER PRIMARY KEY, teacher_id INTEGER, name TEXT, code TEXT UNIQUE, consent_at INTEGER,
-      daily_limit INTEGER DEFAULT 30, paused INTEGER DEFAULT 0, active_lesson INTEGER, created INTEGER);
-    CREATE TABLE lessons (id INTEGER PRIMARY KEY, class_id INTEGER, title TEXT, goal TEXT, created INTEGER);
-    CREATE TABLE students (id INTEGER PRIMARY KEY, class_id INTEGER, nickname TEXT, paused INTEGER DEFAULT 0, created INTEGER, last_seen INTEGER, UNIQUE(class_id, nickname));
-    CREATE TABLE messages (id INTEGER PRIMARY KEY, class_id INTEGER, student_id INTEGER, lesson_id INTEGER, role TEXT, content TEXT, flag TEXT, created INTEGER);
-    CREATE TABLE games (id INTEGER PRIMARY KEY, class_id INTEGER, student_id INTEGER, title TEXT, html TEXT, shared INTEGER DEFAULT 0, created INTEGER);
-    INSERT INTO classes(id,teacher_id,name,code) VALUES(1,7,'Old','ABCDE');
-    INSERT INTO lessons(id,class_id,title,goal) VALUES(1,1,'Guess','Build a guessing game'),(2,1,'Quiz','Build a quiz');
-    INSERT INTO messages(class_id,student_id,lesson_id,role,content,created) VALUES(1,1,2,'user','hi',${Date.now()});`);
-  old.close();
-  const out = await new Promise((resolve, reject) => {
-    const p = spawn('node', ['-e', `import('./server/db.js').then(({ db, migrateLessons }) => { migrateLessons(); migrateLessons();
-      console.log(JSON.stringify({ c: db.prepare('SELECT course_id, invite FROM classes').get(), l: db.prepare('SELECT title, task, position FROM levels ORDER BY position').all(),
-        m: db.prepare('SELECT level_id FROM messages').get(), n: db.prepare('SELECT COUNT(*) n FROM courses').get().n })); })`], { env: { ...process.env, DB_PATH: file } });
-    let s = ''; p.stdout.on('data', (d) => (s += d)); p.on('close', (code) => (code ? reject(new Error('exit ' + code)) : resolve(JSON.parse(s))));
-  });
-  assert.equal(out.n, 1, 'migration is idempotent');
-  assert.ok(out.c.course_id && out.c.invite);
-  assert.deepEqual(out.l, [{ title: 'Guess', task: 'Build a guessing game', position: 1 }, { title: 'Quiz', task: 'Build a quiz', position: 2 }]);
-  assert.ok(out.m.level_id, 'old messages point at the new level');
 });

@@ -386,9 +386,10 @@ const es = onEvents('/api/student/events', (ev) => {
     if (view === 'done') showDone(); else if (view === 'item') { paintDots(); if (run.items[cur].id === ev.item_id && !sending) paintItem(run.items[cur]); }
   }
 });
-es.onopen = () => { $('#offline').hidden = true; if (opened) { toldAt = ''; if (view === 'item') tellAt(run.items[cur].id); } opened = true; refresh(); }; // something may have been missed: before this stream opened, or in a gap
+let gap; // a gap of a moment is normal and nothing to worry about
+es.onopen = () => { clearTimeout(gap); $('#offline').hidden = true; if (opened) { toldAt = ''; if (view === 'item') tellAt(run.items[cur].id); } opened = true; refresh(); }; // something may have been missed: before this stream opened, or in a gap
 // A closed stream after an error means the server refused it: signed out. Anything else is the network, and the browser tries again.
-es.onerror = () => { $('#offline').hidden = false; setTimeout(() => { if (es.readyState === EventSource.CLOSED) ask('/api/play/me').then(() => setTimeout(() => location.reload(), 3000), () => setTimeout(es.onerror, 4000)); }, 500); };
+es.onerror = () => { clearTimeout(gap); gap = setTimeout(() => { $('#offline').hidden = es.readyState === EventSource.OPEN; }, 3000); setTimeout(() => { if (es.readyState === EventSource.CLOSED) ask('/api/play/me').then(() => setTimeout(() => location.reload(), 3000), () => setTimeout(es.onerror, 4000)); }, 500); };
 addEventListener('offline', () => ($('#offline').hidden = false)); addEventListener('online', () => { $('#offline').hidden = es.readyState === EventSource.OPEN; refresh(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); // phones stop the stream while the screen is off
 

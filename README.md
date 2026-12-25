@@ -2,16 +2,17 @@
 
 A lesson tool for private tutors who teach children one to one or in small groups. The tutor writes today's topic in one box and gets a lesson of short exercises, every child answers on their own phone while the tutor sees all answers on one screen, and afterwards each parent gets a note on WhatsApp and each child gets homework made from their own mistakes. The site also has step by step AI courses, where children learn prompting and make games with Claude.
 
-One Node process, one SQLite file, no build step. Azerbaijani and English (notes for parents also in Russian).
+A Node app (Express) with a Postgres database, made to run on Vercel, no build step. Azerbaijani and English (notes for parents also in Russian).
 
 ## Run
 ```
 npm install
-cp .env.example .env   # set ANTHROPIC_API_KEY, ADMIN_EMAIL, ADMIN_PASSWORD
+cp .env.example .env   # set DATABASE_URL, ANTHROPIC_API_KEY, ADMIN_EMAIL, ADMIN_PASSWORD
 npm start              # http://localhost:3000
 npm test               # offline end-to-end test with a fake Anthropic API
+COPIES=2 npm test      # the same with two copies of the app sharing the work, as on Vercel
 ```
-Needs Node >= 22.5 (built-in `node:sqlite`). Put it behind HTTPS (e.g. Caddy) for the pilot; students connect from home.
+Needs Node 22.5 or newer and Postgres. The tests start a Postgres of their own when it is installed on the computer (`apt install postgresql`, `brew install postgresql@17`); otherwise set `TEST_DATABASE_URL`.
 
 ## The tutor side
 | Address | What it is | Who opens it |
@@ -41,16 +42,20 @@ Needs Node >= 22.5 (built-in `node:sqlite`). Put it behind HTTPS (e.g. Caddy) fo
 Tutors make their own account on `/login`. There is no email sending yet: when somebody forgets their password, the admin presses "New password" on `/admin.html` and passes the new one on. Children never need an account. The admin account comes from `.env`; use an email address there that is not a tutor's.
 
 ## Put it online
-The app needs one server that is always on and a disk that survives restarts, because everything is in one database file. Serverless hosting such as Vercel does not work: it has no lasting disk and cannot hold the live connections. Run one copy only.
+The site runs on **Vercel**, its data is in a **Postgres** database from Neon, which is added inside Vercel. `vercel.json` has the settings, `api/index.js` is what Vercel starts. The plan must be Pro: lessons need live connections that last longer than the free plan allows.
 
-**Render** (`render.yaml` is ready): New, Blueprint, choose this repository, fill in the values it asks for. The disk needs a paid instance.
+1. In Vercel choose **Add New, Project** and import this repository. There is nothing to change in the build settings.
+2. In the project open **Storage**, choose **Neon**, take the region **Frankfurt** (the app runs there too, and every request asks the database) and connect it to the project. This sets `DATABASE_URL` by itself. The app makes its tables when it first starts.
+3. Under **Settings, Environment Variables** add the variables below. The first three rows are the ones that matter.
+4. Under **Deployments** press **Redeploy**, because changes to the storage and the variables only count for a new deployment. From then on every push to `main` is put online by itself.
 
-**Any other host that runs containers**: build the `Dockerfile`, mount a disk at `/data`, set the variables below and `TRUST_PROXY=1`.
+**Previews**: Vercel also builds other branches, by default with the same variables. Give previews their own database (a Neon branch) or no database before trying things out there, or they work on the real data.
 
-**Your own server**: `npm ci --omit=dev`, a filled in `.env`, `npm start`, and Caddy or another HTTPS proxy in front. HTTPS is needed for the camera in video calls.
+**Your own server** works as well: Node, a Postgres database (15 or newer) in `DATABASE_URL`, `npm ci --omit=dev`, `npm start`, and Caddy or another HTTPS proxy in front. HTTPS is needed for the camera in video calls.
 
 | Variable | What for |
 | --- | --- |
+| `DATABASE_URL` | the database; set by Vercel when Neon is connected. With a pooled address like Neon's, `DATABASE_URL_UNPOOLED` is the direct one for live events (also set by itself) |
 | `ANTHROPIC_API_KEY` | everything the AI writes and checks. Without it ready-made and own lessons still work, except short answers and building with AI |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | the admin page |
 | `CONTACT` | an email address, phone number or link shown on the public pages |
@@ -59,7 +64,15 @@ The app needs one server that is always on and a disk that survives restarts, be
 | `TEACHER_DAILY_AI` | AI requests one tutor can make in a day (80 by default) |
 | `PUBLIC_URL` | the site's address, only needed when the host name the server sees is not the public one |
 
-**Backups**: press "Download a backup" on `/admin.html` regularly, best every day while lessons run. It is one complete file. Do not copy `promptplay.db` itself while the app runs: the newest data sits in a second file next to it, and the copy would miss it. To restore, stop the app, put the file in place of `/data/promptplay.db`, delete `promptplay.db-wal` and `promptplay.db-shm` next to it, and start again.
+**Backups**: Neon keeps a history of the database and can go back to a moment in it (how far depends on its plan). Also press "Download a backup" on `/admin.html` now and then: it is one file with everything on the site, and it does not depend on Neon. To put it back, make an empty database and run `DATABASE_URL='...' node scripts/restore.mjs <file>`. It refuses a database that is already in use.
+
+### How it works on Vercel
+Vercel starts more copies of the app when it is busy and stops them again, so nothing that matters is kept in memory:
+- **Live events** go through the database: `publish()` in `server/live.js` sends them with Postgres `NOTIFY`, and every copy passes them on to the pages it serves. Who is online, raised hands, calls, limits and places at the AI are rows in tables.
+- **Streams are renewed**: Vercel ends every request after 800 seconds, so the app ends a live stream after 12.5 minutes and the browser opens the next one within a second. Pages then ask for what they may have missed. In a video call the messages wait meanwhile, and picture and sound go straight between the browsers, so the call goes on.
+- **A copy that stops** without a goodbye is noticed by the others within a minute: they mark its pages as gone.
+- **Cleaning up** old messages runs when a copy starts and once a day (`crons` in `vercel.json`), at most once an hour.
+- `SESSION_GRACE_MS`, `STREAM_MS` and `BEAT_MS` change the times; the tests use that.
 
 ## Course rooms
 The original side of the site, for tutors who teach computers and AI. It is linked from "More tools" in the app.
@@ -297,7 +310,7 @@ Helps the teacher notice who may not be following along, without getting in the 
 - **Notifications**: a short notice ("🐼 Babek left the PromptPlay page") appears when a student leaves. It can be turned off with "🔔 Tell me when a student leaves the page" in the room's ⚙️ menu (remembered per browser).
 - **For the student nothing changes**: no warning, no pause, nothing blocks them. The banner on their page tells them openly that the teacher can see whether the page is in front of them.
 - **What it can and cannot see**: the page only knows whether it is the tab in front (switched tab or minimised browser counts as "another tab") and whether its window has focus (another app or window counts as "another window"). It never sees which other tab, site or app the student uses. Glances shorter than 3 seconds are not reported, and playing the game on the page counts as being on the page. Closing the page shows as offline, not away.
-- **Kept briefly**: the counts live in the server's memory for the current session only and start fresh when the session ends. Nothing is written to the database.
+- **Kept briefly**: the counts are for the current session only. They are set back to nothing when the session ends, and no history of them is kept.
 
 ## Safety model
 1. Every message a child sends to the AI helper goes through a Haiku classifier first, and written answers are checked for anything worrying while they are marked. Unsafe messages are logged, shown to the teacher as an alert (self-harm is highlighted red), and never reach the main AI. Classifier errors fail closed.
@@ -324,5 +337,5 @@ Plain HTML, CSS and ES modules: no framework, no build step, nothing loaded from
 - A group holds up to 40 children, a tutor keeps up to 300 lessons.
 - No emails are sent: no confirmation of an address at sign-up, and a forgotten password goes through the admin.
 - A safety alert from homework is shown in the tutor's app on their next visit, not pushed to their phone.
-- The limits for login (10 tries in 15 minutes for one address from one place, 100 in all) and for sign-up (30 an hour from one place) are kept in memory and start again after a restart.
+- The limits for login (10 tries in 15 minutes for one address from one place, 100 in all) and for sign-up (30 an hour from one place) are counted per address from which people come, so a whole school behind one connection shares them.
 - A parent's page is protected only by its long random link: whoever has the link can see that one lesson.

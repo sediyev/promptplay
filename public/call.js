@@ -122,7 +122,9 @@ class Call {
   // ---------- server events ----------
   onEvent(ev) {
     if (['ended', 'full', 'removed', 'replaced'].includes(ev.type)) return this.leave(ev.type);
-    if (ev.type === 'welcome') { // also after a reconnect: start every connection again with the new id
+    // The server ends every stream after some minutes and keeps the place for a moment: the call itself goes straight between the browsers and goes on.
+    if (ev.type === 'welcome' && ev.resumed && ev.id === this.id) { this.ice = ev.iceServers || []; this.sendState(); return; }
+    if (ev.type === 'welcome') { // the first time, and after the network was gone: start every connection again with the new id
       for (const p of this.peers.values()) this.closePeer(p);
       this.id = ev.id; this.ice = ev.iceServers || []; this.max = ev.max; this.relay = !!ev.relay; this.infos.clear();
       ev.peers.forEach((info) => this.infos.set(info.id, info));
