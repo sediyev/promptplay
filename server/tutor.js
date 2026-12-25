@@ -76,10 +76,10 @@ export function mountTutor(app, x) {
   const changed = (classId) => { publish(`t:${classId}`, { type: 'room' }); publish(`s:${classId}`, { type: 'run' }); };
 
   app.get('/api/tutor/home', needTeacher, (req, res) => {
-    const groups = all("SELECT id,name,note,invite FROM classes WHERE teacher_id=? AND kind='group' ORDER BY id DESC", req.user.id).map((g) => {
+    const groups = all("SELECT id,name,note,invite,seen_at FROM classes WHERE teacher_id=? AND kind='group' ORDER BY id DESC", req.user.id).map(({ seen_at, ...g }) => {
       const list = students(g.id), live = liveRun(g.id);
       return { ...g, link: `${origin(req)}/join/${g.invite}`, students: list.map((s) => pick(s, 'nickname', 'avatar')), online: list.filter((s) => studentConns.get(s.id)).length,
-        live: live ? pick(live, 'id', 'title') : null, last: one('SELECT MAX(created) t FROM runs WHERE class_id=?', g.id).t };
+        live: live ? pick(live, 'id', 'title') : null, alerts: one("SELECT COUNT(*) n FROM messages WHERE class_id=? AND role='blocked' AND created>?", g.id, seen_at || 0).n, last: one('SELECT MAX(created) t FROM runs WHERE class_id=?', g.id).t };
     });
     const lessons = all('SELECT id,title,items,share,updated FROM tutor_lessons WHERE teacher_id=? ORDER BY updated DESC LIMIT 200', req.user.id)
       .map((l) => ({ ...pick(l, 'id', 'title', 'updated'), count: json(l.items, []).length, shared: !!l.share }));

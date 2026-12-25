@@ -149,6 +149,7 @@ test('live: every answer reaches the tutor, and a child never gets the right ans
   assert.deepEqual([row('Leo').right, row('Leo').done, row('Mia').hand, row('Leo').online], [3, 4, true, true]);
   assert.equal(ok(await call('t', 'GET', `/api/tutor/outputs/${row('Leo').cells[build.id].output_id}`)).title, 'Cat Jump');
   assert.equal(ok(await call('t', 'GET', `/api/tutor/groups/${group}`)).alerts[0].flag, 'self_harm');
+  assert.equal(ok(await call('t', 'GET', '/api/tutor/home')).groups[0].alerts, 1);
   assert.equal((await call('t2', 'GET', `/api/tutor/runs/${runId}`)).status, 404);
 
   ok(await call('t', 'POST', `/api/tutor/runs/${runId}/mark`, { student_id: row('Leo').id, item_id: short.id, ok: true }));
